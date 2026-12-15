@@ -65,6 +65,8 @@ const TOP = 10;
  *  badge hangs above it) and below the bottom one */
 const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
+/** how far "+N more" (and Fold) reach below a plate's bottom edge, in world units */
+const STUB_DROP = 40;
 /** a traced line's bottom plate may sit this share of its height under the sheet's edge */
 const TUCK = 0.24;
 /** on narrow screens a traced run may overhang the sides by this share of a plate's width */
@@ -649,15 +651,18 @@ export function Scene(props: Props) {
     [],
   );
 
-  /** how far below a person (world units) their lowest drawn preferred parent sits */
+  /** how far below a person (world units) the bottom of what focus shows with them reaches,
+   *  less a plate: their lowest drawn preferred parent, and any "+N more" under them or it */
   const parentsDrop = (id: string) => {
     const L = layoutRef.current;
     const n = L.byId.get(id);
-    let drop = 0;
+    // "+N more" (or Fold) hangs this far below a plate
+    const under = (m: LayoutNode) => (m.hiddenAncestors || foldRef.current.has(m.id) ? STUB_DROP : 0);
+    let drop = n ? under(n) : 0;
     for (const l of L.links) {
       if (l.child !== id || l.ghost) continue;
       const p = L.byId.get(l.parent);
-      if (n && p) drop = Math.max(drop, p.y - n.y);
+      if (n && p) drop = Math.max(drop, p.y - n.y + under(p));
     }
     return drop;
   };
