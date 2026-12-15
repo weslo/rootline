@@ -91,10 +91,14 @@
 .lens-key li { display: flex; align-items: center; gap: 8px; }
 /* small plates in the highlight's own fills (see the lens rules in base.css) */
 .lens-key .sw { flex: none; width: 28px; height: 17px; border-radius: 4px; background: var(--card); border: 1px solid var(--stone-edge); }
-.lens-key .sw-documented { background: #f6f3ea; border: 2px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
-.lens-key .sw-published { background: #e4e1d8; }
-.lens-key .sw-compiled { background: #c9c5ba; }
-.lens-key .sw-tradition { background: #aeaaa1; }
+/* confidence swatches mirror the plates: same fills (base.css) and edges (stone.css) */
+.lens-key .sw-plate { flex: none; overflow: visible; }
+.lens-key .sw-r { stroke: var(--ink); stroke-linecap: round; fill: #aeaaa1; }
+.lens-key .sw-documented { fill: #f6f3ea; stroke-width: 3.2; }
+.lens-key .sw-published { fill: #e4e1d8; stroke-width: 2; }
+.lens-key .sw-compiled { fill: #c9c5ba; stroke-width: 2.4; stroke-dasharray: 8 6; }
+.lens-key .sw-tradition { stroke-width: 2.8; stroke-dasharray: 1.5 7; }
+.lens-key .sw-legend { stroke-width: 2.8; stroke-dasharray: 1 10; }
 .lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-key .sw-faded { opacity: .3; }
 .lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
@@ -154,3 +158,8 @@
 .boot-error details { color: var(--cut-dim); font-size: 15px; text-align: left; }
 .boot-error summary { min-height: 44px; padding: 11px 8px; text-align: center; cursor: pointer; }
 .boot-error code { display: block; max-width: 34rem; padding: 10px 12px; border-radius: var(--radius); background: var(--slate-800); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* beside a side panel the highlight key stops at the panel's edge, so Stop highlighting stays whole */
+@media (min-width: 901px) {
+  .stage:has(.pane) .lens-key { max-width: min(620px, calc(100vw - var(--pane-w) - 16px)); }
+}

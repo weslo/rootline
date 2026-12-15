@@ -163,10 +163,15 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
         <ul>
           {lens === 'confidence' && (
             <>
-              <li><i className="sw sw-documented" />Documented</li>
-              <li><i className="sw sw-published" />Published</li>
-              <li><i className="sw sw-compiled" />Compiled</li>
-              <li><i className="sw sw-tradition" />Family story or legend</li>
+              {/* each swatch is a small plate with the same edge as the stone draws under this highlight */}
+              {(['documented', 'published', 'compiled', 'tradition', 'legend'] as const).map((t) => (
+                <li key={t}>
+                  <svg className="sw-plate" width="30" height="19" aria-hidden="true">
+                    <rect className={`sw-r sw-${t}`} x="2" y="2" width="26" height="15" rx="3" />
+                  </svg>
+                  {{ documented: 'Documented', published: 'Published', compiled: 'Compiled', tradition: 'Family story', legend: 'Legend' }[t]}
+                </li>
+              ))}
             </>
           )}
           {lens === 'documents' && (
