@@ -410,8 +410,11 @@ button { cursor: pointer; }
 .toggle { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; margin: 4px 0; cursor: pointer; }
 .toggle input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--slate-700); }
 .transcription { margin-top: 14px; padding: 12px 14px; background: var(--card); border-radius: 4px; }
-.tx-head { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 650; margin-bottom: 6px; }
-.tx-head .muted { font-weight: 400; }
+.tx-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 8px; font-size: 15px; }
+.tx-title { font-weight: 650; }
+/* a draft is tagged where the reading starts: a small slate tag, and why, beside it */
+.tx-tag { padding: 2px 9px; border-radius: var(--radius); background: var(--slate-900); color: var(--cut); font-size: 14px; font-weight: 650; letter-spacing: .03em; }
+.tx-why { color: var(--ink-soft); }
 /* each transcribed line is a button: tap to mark it on the page and keep it marked */
 .tx-line { display: block; width: 100%; margin: 0; padding: 10px 8px; min-height: 44px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 16px; line-height: 1.5; color: var(--ink); }
 p.tx-line { min-height: 0; padding: 4px 8px; }

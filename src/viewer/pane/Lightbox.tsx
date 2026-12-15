@@ -123,8 +123,16 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
           )}
           {(lines.length > 0 || media.transcription) && (
             <div className="transcription">
+              {/* a draft says so at its head, plainly, before a word of it is read */}
               <div className="tx-head">
-                Transcription <span className="muted">· {media.transcriptionStatus === 'draft' ? 'draft, not yet checked' : media.transcriptionStatus}</span>
+                <span className="tx-title">Transcription</span>
+                {media.transcriptionStatus === 'draft' && (
+                  <>
+                    <span className="tx-tag">Draft</span>
+                    <span className="tx-why">Not yet checked against the page.</span>
+                  </>
+                )}
+                {media.transcriptionStatus === 'reviewed' && <span className="tx-why">Checked against the page.</span>}
               </div>
               {lines.length > 0
                 ? lines.map((r) => (
