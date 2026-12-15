@@ -337,17 +337,22 @@ button { cursor: pointer; }
 .version { margin-top: 6px; }
 .version-what { margin-top: 0; margin-bottom: 0; font-size: 17px; color: var(--ink-soft); }
 .family { list-style: none; padding: 0; margin: 0; }
-.family li { padding: 0 0 4px; border-top: 1px solid var(--rule); }
-.family li:first-child { border-top: 0; }
+/* rows 44px apart, so each name's 44px target meets the next without overlapping it */
+.family > li { padding: 8px 0; border-top: 1px solid var(--rule); }
+.family > li:first-child { border-top: 0; padding-top: 0; }
 .family .role { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .family .who { font-size: 18px; }
-/* a name to open: underlined text, with a 44px-tall target around it */
+/* a name to open: underlined text in the line, its target grown to 44px tall by padding that a
+   matching negative margin takes back, so the line keeps its own height and rhythm */
 .namebtn {
-  display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: var(--ink);
+  display: inline-block; vertical-align: baseline; border: 0; background: none; font: inherit; color: var(--ink);
+  padding: 8.5px 6px; margin: -8.5px -6px;
+  padding-block: max(0px, (44px - 1lh) / 2); margin-block: min(0px, (1lh - 44px) / 2);
   text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left;
 }
+.pane .namebtn:focus-visible { outline-offset: -4px; }
 @media (hover: hover) { .namebtn:hover { text-decoration-color: var(--accent); } }
-.family .who small { display: block; margin-top: -6px; font-size: 14px; color: var(--ink-soft); }
+.family .who small { display: block; font-size: 14px; color: var(--ink-soft); }
 /* another possible parent, directly under the parent it would replace */
 .kin-alt { margin-top: 2px; }
 .kin-alt-what { margin: 0 0 0 calc(var(--kind-w) + 12px); font-size: 17px; color: var(--ink-soft); }
