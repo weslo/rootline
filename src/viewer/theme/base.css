@@ -171,8 +171,7 @@ button { cursor: pointer; }
 .badge-conflict .bg { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linejoin: round; }
 .badge-conflict .mark { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
 .person.ghost .badge-conflict .bg, .person.ghost .badge-conflict .mark { stroke: var(--cut-dim); }
-.badge-tag circle { stroke: var(--card); stroke-width: 1.5; }
-.badge-tag text { font-family: var(--font-text); font-size: 9.5px; font-weight: 700; fill: #fff; letter-spacing: .02em; }
+.badge-tag circle { stroke: var(--stone-edge); stroke-width: 1; }
 .card-thumb { display: none; }
 .card-thumb rect { fill: var(--stone-hi); stroke: var(--stone-edge); }
 .lod-near .card-thumb { display: block; }
@@ -344,7 +343,7 @@ button { cursor: pointer; }
 .guide .key-list li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
 .guide .key-list .other line { opacity: .45; }
-.guide .key-list .tier-gold line { stroke: #b8902f; stroke-width: 3.5; }
+.guide .key-list .tier-gold line { stroke: var(--accent); stroke-width: 3.5; }
 .guide .glyph { display: inline-block; vertical-align: -3px; margin-right: 2px; }
 .guide .sources-list li { font-size: 16px; }
 .guide .setting-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 16px; }

@@ -613,10 +613,9 @@ const PersonNode = memo(function PersonNode(props: {
             </g>
           )}
           {badgeTags.slice(0, 3).map((t, i) => (
-            <g key={t} className="badge-tag" transform={`translate(${w - 18 - i * 23},${h - 15})`}>
+            <g key={t} className="badge-tag" transform={`translate(${w - 16 - i * 17},${h - 15})`}>
               <title>{props.badges[t].label}</title>
-              <circle r={9.5} style={{ fill: props.badges[t].color }} />
-              <text textAnchor="middle" dy="0.35em">{props.badges[t].short ?? props.badges[t].label[0]}</text>
+              <circle r={6} style={{ fill: props.badges[t].color }} />
             </g>
           ))}
         </g>

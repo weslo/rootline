@@ -64,6 +64,7 @@ export function Guide(props: {
             <li><strong>+12 more</strong> under a name means more ancestors are folded away. Tap it to open them.</li>
             <li><strong>×2</strong> means the same person is {rootName}'s ancestor along two different lines.</li>
             <li><span className="glyph"><DisagreeIcon size={17} /></span> on a name means the sources disagree about that person. Every version is kept.</li>
+            <li>Small coloured dots in the corner of a name are society memberships. Open the person to see their names.</li>
             <li>Faint, dashed branches are other possible parents. <strong>Other versions</strong> shows or hides them.</li>
             <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold.</li>
           </ul>
