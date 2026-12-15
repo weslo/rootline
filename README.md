@@ -67,8 +67,8 @@ export default defineConfig({
   styles show how sure each link is. Other possible parents are drawn as faint,
   dashed branches. Someone reached along two lines appears once, with a ×2 badge.
   Deep branches fold into "+N more" stubs.
-- **Zoom levels:** zoomed out you see surnames; closer in, name plates; closest,
-  document thumbnails.
+- **Zoom levels:** zoomed out every person is a dot (hover one for its name); closer
+  in, name plates; closest, document thumbnails.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
   "Trace the line", search, and highlights (how sure, documents, societies).
