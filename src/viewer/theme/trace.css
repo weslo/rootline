@@ -69,15 +69,26 @@
   position: static; min-height: 48px; padding: 0 18px 0 16px; border-radius: 0 var(--radius) 0 0;
   border-width: 1px 1px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
 }
+/* two short rows, as wide as they need up to about half the stage: what it shows,
+   how many and where, Show them; then the swatches and Stop */
 .lens-key {
-  padding: 12px 18px 2px 16px; background: var(--slate-950); color: var(--cut); font-size: 15px; line-height: 1.35;
+  width: max-content; max-width: min(620px, 100%); padding: 4px 18px 0 16px;
+  background: var(--slate-950); color: var(--cut); font-size: 15px; line-height: 1.35;
   border: 1px solid rgba(255, 255, 255, .14); border-width: 1px 1px 0 0; border-radius: 0 var(--radius) 0 0;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
 }
 .lens-key + .key-btn { border-radius: 0; border-top-color: rgba(255, 255, 255, .08); box-shadow: none; }
-.lens-key .lk-title { margin: 0 0 8px; font-weight: 650; }
-.lens-key ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.lens-key li { display: flex; align-items: center; gap: 10px; }
+.lk-head, .lk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.lens-key .lk-title { margin: 0; padding: 8px 0; font-weight: 650; }
+.lens-key .lk-count { margin: 0; padding: 8px 0; color: var(--cut-dim); }
+.lk-show, .lens-stop {
+  min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--cut); font-size: 15px;
+  text-decoration: underline; text-decoration-color: rgba(230, 226, 216, .5); text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.lk-show { font-weight: 650; }
+.lk-show:hover, .lens-stop:hover { text-decoration-color: var(--cut); }
+.lens-key ul { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.lens-key li { display: flex; align-items: center; gap: 8px; }
 /* small plates in the highlight's own fills (see the lens rules in base.css) */
 .lens-key .sw { flex: none; width: 28px; height: 17px; border-radius: 4px; background: var(--card); border: 1px solid var(--stone-edge); }
 .lens-key .sw-documented { background: #f6f3ea; border: 2px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
@@ -86,12 +97,8 @@
 .lens-key .sw-tradition { background: #aeaaa1; }
 .lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-key .sw-faded { opacity: .3; }
-.lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 8px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
-.lens-stop {
-  display: block; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--cut); font-size: 15px;
-  text-decoration: underline; text-decoration-color: rgba(230, 226, 216, .5); text-decoration-thickness: 1px; text-underline-offset: 4px;
-}
-.lens-stop:hover { text-decoration-color: var(--cut); }
+.lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
+.lens-stop { margin-left: auto; }
 @media (max-width: 900px) {
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }

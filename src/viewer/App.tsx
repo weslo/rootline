@@ -106,43 +106,86 @@ export function App() {
   );
 }
 
-/** While a highlight is on, what it shows, in plain words, and a way to stop it. */
-function LensKey({ lens, badges, onStop }: { lens: string; badges: Bundle['meta']['badges']; onStop: () => void }) {
+/** Who a highlight marks: people with documents, or members of a society ("how sure"
+ *  shades everyone, so it marks no one in particular). */
+function lensMarks(lens: string, b: Bundle): ((p: BundlePerson) => boolean) | null {
+  if (lens === 'documents') return (p) => p.hasDocuments;
+  if (lens === 'badges') return (p) => p.tags.some((t) => b.meta.badges[t]);
+  return null;
+}
+
+/** Where the people a highlight marks are: how many there are, and how many of them
+ *  are in view (not under the panel or the key itself). */
+interface LensSeen {
+  total: number;
+  inView: number;
+}
+
+/**
+ * While a highlight is on: what it shows, in plain words, how many people it marks
+ * and how many of them are in view, a way to bring them into view, and a way to stop.
+ * Kept to two short rows in the corner so it covers as little of the stone as it can.
+ */
+function LensKey({ lens, badges, seen, onShow, onStop }: {
+  lens: string;
+  badges: Bundle['meta']['badges'];
+  seen?: LensSeen;
+  onShow: () => void;
+  onStop: () => void;
+}) {
   const societies = Object.values(badges);
+  const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
+  const where = !seen || !seen.total ? '' : seen.inView === seen.total ? (seen.total === 1 ? 'in view' : 'all in view') : seen.inView ? `${seen.inView} in view` : 'none in view';
   return (
     <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
-      {lens === 'confidence' && (
-        <>
-          <p className="lk-title">How sure each person is</p>
-          <ul>
-            <li><i className="sw sw-documented" />Documented</li>
-            <li><i className="sw sw-published" />Published</li>
-            <li><i className="sw sw-compiled" />Compiled</li>
-            <li><i className="sw sw-tradition" />Family story or legend</li>
-          </ul>
-        </>
-      )}
-      {lens === 'documents' && (
-        <>
-          <p className="lk-title">People with documents</p>
-          <ul>
-            <li><i className="sw sw-marked" />Has a document to see</li>
-            <li><i className="sw sw-faded" />No document yet</li>
-          </ul>
-        </>
-      )}
-      {lens === 'badges' && (
-        <>
-          <p className="lk-title">Society members</p>
-          <ul>
-            <li><i className="sw sw-marked" />A member of a society</li>
-            {societies.map((b) => (
-              <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
+      <div className="lk-head">
+        <p className="lk-title">
+          {lens === 'confidence' && 'How sure each person is'}
+          {lens === 'documents' && 'People with documents'}
+          {lens === 'badges' && 'Society members'}
+        </p>
+        {seen && (
+          <p className="lk-count" role="status">
+            {seen.total
+              ? `${people(seen.total)} · ${where}`
+              : lens === 'documents'
+                ? 'No one has a document to see yet'
+                : 'No one is marked as a society member yet'}
+          </p>
+        )}
+        {seen && seen.total > 0 && seen.inView < seen.total && (
+          <button className="lk-show" onClick={onShow}>
+            {seen.inView ? 'Show the others' : 'Show them'}
+          </button>
+        )}
+      </div>
+      <div className="lk-foot">
+        <ul>
+          {lens === 'confidence' && (
+            <>
+              <li><i className="sw sw-documented" />Documented</li>
+              <li><i className="sw sw-published" />Published</li>
+              <li><i className="sw sw-compiled" />Compiled</li>
+              <li><i className="sw sw-tradition" />Family story or legend</li>
+            </>
+          )}
+          {lens === 'documents' && (
+            <>
+              <li><i className="sw sw-marked" />Has a document to see</li>
+              <li><i className="sw sw-faded" />No document yet</li>
+            </>
+          )}
+          {lens === 'badges' && (
+            <>
+              <li><i className="sw sw-marked" />A member</li>
+              {societies.map((b) => (
+                <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
+              ))}
+            </>
+          )}
+        </ul>
+        <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
+      </div>
     </section>
   );
 }
@@ -172,6 +215,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const pathRef = useRef(path);
   pathRef.current = path;
   const [lens, setLens] = useState('none');
+  const [lensSeen, setLensSeen] = useState<LensSeen | undefined>();
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
   const [query, setQuery] = useState('');
   // the results drop closes when the reader taps or tabs away (the query stays) and
@@ -309,6 +353,97 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       if (p.length > 1) void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id });
       else void sceneRef.current?.focus(id, 1.05);
     }, 80);
+  };
+  // the people the highlight marks, and how many of them are in view as the view moves
+  const marks = useMemo(() => {
+    const is = lensMarks(lens, bundle);
+    return is ? bundle.people.filter(is).map((p) => p.id) : null;
+  }, [lens, bundle]);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+  /** a marked person's plate is in view: most of it on the open stone, clear of the
+   *  panel and of the key itself */
+  const plate = useRef({ w: CARD_W, h: CARD_H });
+  plate.current = { w: CARD_W, h: CARD_H };
+  const inView = useCallback((id: string) => {
+    const n = layoutRef.current.byId.get(id);
+    const at = n && !n.ghost ? sceneRef.current?.screenPos(id) : null;
+    const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
+    if (!at || !svg) return false;
+    const pane = document.querySelector('.pane')?.getBoundingClientRect();
+    const right = pane && window.innerWidth > 900 ? pane.left : svg.right;
+    const bottom = pane && window.innerWidth <= 900 ? pane.top : svg.bottom;
+    const key = document.querySelector('.stage-dock')?.getBoundingClientRect();
+    if (key && key.width && at.x > key.left && at.x < key.right && at.y > key.top && at.y < key.bottom) return false;
+    // allow a fifth of the plate past an edge
+    const dx = 0.3 * plate.current.w * at.k;
+    const dy = 0.3 * plate.current.h * at.k;
+    return at.x - dx > svg.left && at.x + dx < right && at.y - dy > svg.top && at.y + dy < bottom;
+  }, []);
+  // who "Show them" has brought into view since the highlight came on, so each press
+  // moves on to people not yet shown
+  const shownMarks = useRef(new Set<string>());
+  useEffect(() => shownMarks.current.clear(), [lens]);
+  useEffect(() => {
+    if (!marks) return setLensSeen(undefined);
+    let raf = 0;
+    const count = () => {
+      raf = 0;
+      const next = { total: marks.length, inView: marks.filter(inView).length };
+      setLensSeen((s) => (s && s.total === next.total && s.inView === next.inView ? s : next));
+    };
+    const soon = () => {
+      if (!raf) raf = requestAnimationFrame(count);
+    };
+    // after the layout has settled, then whenever the view moves
+    const t = window.setTimeout(soon, 400);
+    soon();
+    const off = sceneRef.current?.camera()?.watch(soon);
+    window.addEventListener('resize', soon);
+    return () => {
+      off?.();
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      window.removeEventListener('resize', soon);
+    };
+  }, [marks, layout, selectedId, guideOpen, inView]);
+  /** bring the marked people into view, a group at a time from the top: unfold any
+   *  that are folded away, then frame the highest one not yet in view with those
+   *  nearest it, as many as fit at reading size clear of the key */
+  const showMarks = () => {
+    if (!marks?.length) return;
+    const folded = marks.filter((id) => !layout.byId.has(id));
+    if (folded.length) setExpanded((s) => withAll(s, folded.flatMap((id) => lineDown(data, id))));
+    window.setTimeout(() => {
+      const L = layoutRef.current;
+      const at = (id: string) => L.byId.get(id)!;
+      const drawn = marks.filter((id) => L.byId.has(id) && !at(id).ghost);
+      const unseen = drawn.filter((id) => !inView(id)).sort((a, b) => at(a).y - at(b).y || at(a).x - at(b).x);
+      // start from someone not yet shown; once everyone has been, start again
+      let fresh = unseen.filter((id) => !shownMarks.current.has(id));
+      if (!fresh.length) {
+        shownMarks.current.clear();
+        fresh = unseen;
+      }
+      const first = fresh[0];
+      const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
+      if (!first || !svg) return;
+      // the open stone at reading size, less the key's height above and below so the
+      // group, centred, stays clear of it
+      const pane = document.querySelector('.pane')?.getBoundingClientRect();
+      const dock = document.querySelector('.stage-dock')?.getBoundingClientRect();
+      const w = (pane && window.innerWidth > 900 ? pane.left - svg.left : svg.width) / 0.9 - 120;
+      const h = ((pane && window.innerWidth <= 900 ? pane.top : svg.bottom) - svg.top - 2 * (dock?.height ?? 0)) / 0.9 - 80;
+      const near = [...drawn].sort((a, b) => Math.hypot(at(a).x - at(first).x, at(a).y - at(first).y) - Math.hypot(at(b).x - at(first).x, at(b).y - at(first).y));
+      const group: string[] = [];
+      for (const id of near) {
+        const xs = [...group, id].map((g) => at(g).x);
+        const ys = [...group, id].map((g) => at(g).y);
+        if (Math.max(...xs) - Math.min(...xs) + CARD_W <= w && Math.max(...ys) - Math.min(...ys) + CARD_H <= h) group.push(id);
+      }
+      for (const id of group.length ? group : [first]) shownMarks.current.add(id);
+      void sceneRef.current?.fit(group.length ? group : [first], { maxK: 0.95, pad: 60 });
+    }, folded.length ? 160 : 0);
   };
   const root = data.people.get(bundle.meta.rootId);
   const nBands = layout.bands.length;
@@ -473,7 +608,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
 
         {/* docked in the corner, like the header: the scene keeps era names and focused plates clear of it */}
         <div className="stage-dock">
-          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} onStop={() => setLens('none')} />}
+          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
           <button className="key-btn" onClick={() => { setGuideAtKey(true); setGuideOpen(true); }}>
             <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
             What the lines mean

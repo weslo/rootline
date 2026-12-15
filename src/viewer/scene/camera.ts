@@ -14,6 +14,8 @@ export interface Camera {
   /** the furthest the reader can zoom out (set so the whole tree just fits) */
   setMinZoom: (k: number) => void;
   cancel: () => void;
+  /** be told of every change of view (flights, pans, gestures); returns the unsubscribe */
+  watch: (fn: (t: ZoomTransform) => void) => () => void;
 }
 
 const MAX_K = 3.2;
@@ -27,6 +29,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean, onMove?: () => void): Camera {
   let current = zoomIdentity;
   let raf = 0;
+  const watchers = new Set<(t: ZoomTransform) => void>();
   const behavior = d3zoom<SVGSVGElement, unknown>()
     .scaleExtent([0.05, MAX_K])
     .filter((ev: Event) => {
@@ -41,6 +44,7 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
       current = ev.transform;
       if (ev.sourceEvent) cancelAnimationFrame(raf);
       onTransform(current);
+      for (const fn of watchers) fn(current);
     });
   const sel = select(svg);
   sel.call(behavior).on('dblclick.zoom', null);
@@ -115,6 +119,10 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
     },
     cancel() {
       cancelAnimationFrame(raf);
+    },
+    watch(fn) {
+      watchers.add(fn);
+      return () => void watchers.delete(fn);
     },
   };
   return camera;
