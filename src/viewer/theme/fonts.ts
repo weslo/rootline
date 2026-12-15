@@ -1,28 +1,17 @@
-// Self-hosted variable fonts (latin + latin-ext only), emitted as the bundle's own
-// files: no network requests, works in sandboxed artifact frames.
-import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
-import frauncesLatinExt from '@fontsource-variable/fraunces/files/fraunces-latin-ext-wght-normal.woff2?url';
-import frauncesItalic from '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url';
-import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
-import serifLatinExt from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-wght-normal.woff2?url';
-import serifItalic from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url';
+// Self-hosted display face (Marcellus, OFL: Roman inscriptional capitals, the cut
+// letter of the slate world). Body text uses the platform's UI sans for clarity.
+// Files ship as the bundle's own assets: no network requests, artifact-safe.
+import marcellusLatin from './fonts/marcellus-400-latin.woff2?url';
+import marcellusLatinExt from './fonts/marcellus-400-latin-ext.woff2?url';
 
 const LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
-const LATIN_EXT = 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF';
+const LATIN_EXT = 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF';
 
 export function installFonts() {
-  const face = (family: string, url: string, range: string, style = 'normal') =>
-    `@font-face{font-family:'${family}';font-style:${style};font-display:swap;font-weight:100 900;src:url(${JSON.stringify(url)}) format('woff2');unicode-range:${range}}`;
-  const css = [
-    face('Fraunces Variable', frauncesLatin, LATIN),
-    face('Fraunces Variable', frauncesLatinExt, LATIN_EXT),
-    face('Fraunces Variable', frauncesItalic, LATIN, 'italic'),
-    face('Source Serif 4 Variable', serifLatin, LATIN),
-    face('Source Serif 4 Variable', serifLatinExt, LATIN_EXT),
-    face('Source Serif 4 Variable', serifItalic, LATIN, 'italic'),
-  ].join('\n');
+  const face = (url: string, range: string) =>
+    `@font-face{font-family:'Marcellus';font-style:normal;font-weight:400;font-display:swap;src:url(${JSON.stringify(url)}) format('woff2');unicode-range:${range}}`;
   const el = document.createElement('style');
   el.id = 'rootline-fonts';
-  el.textContent = css;
+  el.textContent = [face(marcellusLatin, LATIN), face(marcellusLatinExt, LATIN_EXT)].join('\n');
   document.head.prepend(el);
 }
