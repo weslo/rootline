@@ -206,7 +206,15 @@ export function Scene(props: Props) {
     if (!svg) return null;
     const W = svg.clientWidth || window.innerWidth;
     const H = svg.clientHeight || window.innerHeight;
-    const { w, h } = openStone();
+    const { w } = openStone();
+    let { h } = openStone();
+    // a wide dock along the bottom (a highlight's key, two or three rows of it) is the
+    // open stone's lower edge, as it is for a line: the generations framed stay above
+    // it, and only those beyond the frame pass under it, as under any edge
+    measureDock();
+    const d = dockBox.current;
+    const wideDock = !!d && d[1] < h && d[2] - d[0] > w * 0.3;
+    if (wideDock) h = Math.max(h / 2, d[1] - 8);
     const L = layoutRef.current;
     const { w: cw, h: ch } = cardRef.current;
     const side = W > 900 ? 40 : 14;
@@ -277,7 +285,7 @@ export function Scene(props: Props) {
     let best = { k: k0, tx: w / 2 - f.cx * k0, ty: -f.y0 * k0, cost: Infinity };
     for (const dk of cropped ? [0] : [0, -0.03, 0.03, -0.06, 0.06, -0.09, -0.12]) {
       const k = Math.min(1.1, Math.max(READABLE_K, k0 + dk));
-      const c = clearDock(k, w / 2 - f.cx * k, -f.y0 * k, f.pts, { w, h });
+      const c = clearDock(k, w / 2 - f.cx * k, -f.y0 * k, f.pts, { w, h }, wideDock ? f.pts : undefined);
       const cost = c.cost + Math.abs(k - k0) * 20000;
       if (cost < best.cost) best = { k, tx: c.tx, ty: c.ty, cost };
       if (!best.cost) break;
