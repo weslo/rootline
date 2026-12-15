@@ -261,7 +261,9 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
     const child = byId.get(d.parent.data.id)!;
     if (self.y < child.y + minDy) {
       self.y = child.y + minDy;
-      self.clamped = true;
+      // flag only chronology that is impossible (a parent born after, or within
+      // 12 years of, the child), not ordinary spacing between generations
+      self.clamped = self.year > child.year - 12;
     }
   });
 

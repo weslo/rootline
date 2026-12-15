@@ -51,19 +51,20 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-::selection { background: var(--gold); color: var(--slate-950); }
+::selection { background: var(--accent-soft); color: var(--ink); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--cut); outline-offset: 2px; border-radius: 4px; }
+.pane :focus-visible, .results :focus-visible, .lightbox-inner :focus-visible { outline-color: var(--ink); }
 .icon { display: block; flex: none; }
 .boot { display: grid; place-items: center; height: 100%; padding: 24px; text-align: center; font-family: var(--font-display); font-size: 24px; color: var(--cut-dim); background: var(--slate-900); }
 .boot.error { color: var(--cut); font-family: var(--font-text); font-size: 18px; }
 
-/* cut letters: incised into slate (shadow above, catch-light below) */
-.cut, .brand-title, .era-label .era-name {
+/* lettering on the stone: inscriptional capitals, set plainly (no faked carving) */
+.brand-title, .era-label .era-name {
   font-family: var(--font-display);
   color: var(--cut);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .14);
+  text-transform: uppercase;
 }
 
 /* ---------------------------------------------------------------- header */
@@ -75,15 +76,15 @@ button { cursor: pointer; }
   border-bottom: 1px solid rgba(0, 0, 0, .5); box-shadow: 0 1px 0 rgba(255, 255, 255, .05), 0 6px 18px rgba(0, 0, 0, .28);
 }
 .brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
-.brand .oak-mark { color: var(--gold); flex: none; }
-.brand-title { margin: 0; font-size: 24px; font-weight: 400; letter-spacing: .05em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .oak-mark { color: var(--cut); flex: none; }
+.brand-title { margin: 0; font-size: 21px; font-weight: 400; letter-spacing: .12em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search { position: relative; flex: 1 1 320px; min-width: 200px; max-width: 420px; margin-left: auto; }
 .search-field {
   display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: var(--radius);
   background: var(--slate-800); border: 1px solid rgba(255, 255, 255, .1); color: var(--cut-dim);
 }
-.search-field:focus-within { border-color: var(--gold); color: var(--cut); }
-.search input { flex: 1; height: 100%; border: 0; background: transparent; color: var(--cut); font-size: 17px; outline: none; caret-color: var(--gold); }
+.search-field:focus-within { border-color: var(--cut); color: var(--cut); }
+.search input { flex: 1; height: 100%; border: 0; background: transparent; color: var(--cut); font-size: 17px; outline: none; caret-color: var(--cut); }
 .search input::placeholder { color: var(--cut-dim); opacity: 1; }
 .search input::-webkit-search-cancel-button { filter: invert(.8); }
 .results {
@@ -101,7 +102,7 @@ button { cursor: pointer; }
   background: transparent; border: 1px solid transparent; color: var(--cut); font-size: 15px; white-space: nowrap;
 }
 .hbtn:hover { background: var(--slate-800); }
-.hbtn[aria-pressed="true"] { border-color: rgba(212, 174, 85, .55); color: var(--gold); }
+.hbtn[aria-pressed="true"] { border-color: rgba(230, 226, 216, .5); background: var(--slate-800); }
 .hbtn[aria-pressed="false"] { color: var(--cut-dim); }
 .hselect { position: relative; display: inline-flex; align-items: center; }
 .hselect select {
@@ -124,12 +125,11 @@ button { cursor: pointer; }
 
 /* era names cut into the left edge of each layer */
 .era-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 0; pointer-events: none; }
-.era-label {
-  position: absolute; left: 12px; top: 0; white-space: nowrap; line-height: 1.15; padding: 6px 12px 7px; border-radius: var(--radius);
-  background: rgba(26, 30, 34, .78); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06);
-}
-.era-label .era-name { display: block; font-size: 19px; letter-spacing: .04em; }
-.era-label .era-years { display: block; font-size: 14px; color: var(--cut-dim); margin-top: 3px; }
+.era-label { position: absolute; left: 20px; top: 0; white-space: nowrap; line-height: 1.2; }
+/* a slate halo keeps a name legible where a line crosses it */
+.era-label .era-name, .era-label .era-years { text-shadow: 0 0 3px var(--slate-900), 0 0 7px var(--slate-900), 0 0 12px var(--slate-900); }
+.era-label .era-name { display: block; font-size: 16px; letter-spacing: .16em; }
+.era-label .era-years { display: block; font-size: 14px; color: var(--cut-dim); margin-top: 2px; letter-spacing: .02em; }
 
 /* lines: grooves in the stone, styled by how sure we are */
 .link { fill: none; stroke: var(--compiled); stroke-width: 2.4; stroke-linecap: round; opacity: .9; }
@@ -149,12 +149,12 @@ button { cursor: pointer; }
 .person { cursor: pointer; outline: none; }
 .person .lift { transition: transform .25s var(--ease-out); }
 .person:hover .lift, .person.hovered .lift { transform: translateY(-2px); }
-.person:focus-visible .card-bg { stroke: var(--gold); stroke-width: 3; }
+.person:focus-visible .card-bg { stroke: var(--ink); stroke-width: 3; }
 .card-shadow { fill: #0d1013; }
 .card-bg { fill: var(--card); stroke: var(--stone-edge); stroke-width: 1; }
 .card-hi { stroke: rgba(255, 255, 255, .8); stroke-width: 1.2; }
 .card-name { font-family: var(--font-text); font-weight: 650; fill: var(--card-ink); }
-.card-dates { font-family: var(--font-text); font-size: 15px; fill: var(--ink-soft); }
+.card-dates { font-family: var(--font-text); font-size: 16.5px; fill: var(--ink-soft); }
 .person.living .card-bg { fill: var(--stone-hi); }
 .person.placeholder .card-name { font-style: italic; font-weight: 500; fill: var(--ink-soft); }
 .person.ghost .card-bg { fill: rgba(236, 232, 222, .1); stroke: var(--cut-dim); stroke-dasharray: 5 4; }
@@ -165,10 +165,12 @@ button { cursor: pointer; }
 .person.selected .card-bg { stroke: var(--gold); stroke-width: 4; }
 .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; }
 .person.clamped .card-dates { font-style: italic; }
-.badge-multi rect { fill: var(--slate-950); stroke: var(--gold); stroke-width: 1.5; }
-.badge-multi text { font-family: var(--font-text); font-size: 13px; font-weight: 700; fill: var(--gold); }
-.badge-conflict .bg { fill: var(--gold); stroke: var(--slate-950); stroke-width: 1.5; }
-.badge-conflict .mark { fill: none; stroke: var(--slate-950); stroke-width: 2.2; stroke-linecap: round; }
+.badge-multi rect { fill: var(--slate-950); stroke: rgba(230, 226, 216, .45); stroke-width: 1.2; }
+.badge-multi text { font-family: var(--font-text); font-size: 13px; font-weight: 700; fill: var(--cut); }
+/* sources disagree: a quiet mark cut into the face of the plate */
+.badge-conflict .bg { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linejoin: round; }
+.badge-conflict .mark { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+.person.ghost .badge-conflict .bg, .person.ghost .badge-conflict .mark { stroke: var(--cut-dim); }
 .badge-tag circle { stroke: var(--card); stroke-width: 1.5; }
 .badge-tag text { font-family: var(--font-text); font-size: 9.5px; font-weight: 700; fill: #fff; letter-spacing: .02em; }
 .card-thumb { display: none; }
@@ -178,7 +180,7 @@ button { cursor: pointer; }
 .stub line { stroke: var(--cut-dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
 .stub rect { fill: var(--slate-950); stroke: rgba(255, 255, 255, .28); }
 .stub text { font-family: var(--font-text); font-size: 14px; font-weight: 600; fill: var(--cut); }
-.stub:hover rect { stroke: var(--gold); }
+.stub:hover rect { stroke: var(--cut); }
 .dot { fill: var(--card); stroke: var(--slate-950); stroke-width: 2; display: none; }
 .person.ghost .dot { fill: transparent; stroke: var(--cut-dim); }
 
@@ -202,19 +204,20 @@ button { cursor: pointer; }
 .lens-confidence .person.tier-tradition .card-bg, .lens-confidence .person.tier-legend .card-bg { fill: #aeaaa1; }
 .lens-confidence .link:not(.tier-documented):not(.tier-published) { opacity: .4; }
 .lens-documents .person.no-docs { opacity: .3; }
-.lens-documents .person.has-docs .card-bg { stroke: var(--gold); stroke-width: 3.5; }
+.lens-documents .person.has-docs .card-bg { stroke: var(--ink); stroke-width: 3.5; }
 .lens-documents .link { opacity: .35; }
 .lens-badges .person.no-badges { opacity: .3; }
-.lens-badges .person.has-badges .card-bg { stroke: var(--gold); stroke-width: 3.5; }
+.lens-badges .person.has-badges .card-bg { stroke: var(--ink); stroke-width: 3.5; }
 
-/* key: a recessed panel in the bottom-left of the stone */
-.key {
-  position: absolute; left: 16px; bottom: 16px; z-index: 5; display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; max-width: calc(100% - 32px);
-  padding: 9px 14px; border-radius: var(--radius); background: var(--slate-950); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .05);
-  font-size: 14px; color: var(--cut-dim); pointer-events: none;
+/* the line key lives in "How to read"; this opens it */
+.key-btn {
+  position: absolute; left: 16px; bottom: 16px; z-index: 5; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px;
+  border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .14); background: var(--slate-950); color: var(--cut); font-size: 15px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
-.key-item { display: inline-flex; gap: 7px; align-items: center; }
-.app.has-pane .key { display: none; }
+.key-btn:hover { background: var(--slate-800); }
+.key-btn svg line { stroke: var(--cut); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; }
+.app.has-pane .key-btn { display: none; }
 
 .tooltip {
   position: fixed; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; z-index: 40; max-width: 320px;
@@ -239,15 +242,14 @@ button { cursor: pointer; }
   border: 0; border-radius: 50%; background: rgba(26, 30, 34, .6); color: var(--cut);
 }
 .pane-close:hover { background: var(--slate-950); }
-.pane-band { position: relative; height: 84px; overflow: hidden; background: var(--slate-800); }
+.pane-band { position: relative; height: 64px; overflow: hidden; background: var(--slate-800); }
 .pane-band svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pane-band .cut { position: absolute; left: 24px; bottom: 13px; font-size: 18px; letter-spacing: .04em; line-height: 1.15; }
-.pane-band .cut span { display: block; margin-top: 2px; font-family: var(--font-text); font-size: 14px; color: var(--cut-dim); text-shadow: none; letter-spacing: 0; }
 .pane-body { padding: 22px 24px 56px; }
 .pane-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 1.08; letter-spacing: .005em; text-wrap: balance; }
 .pane-head h2.placeholder { font-style: italic; color: var(--ink-soft); }
 .pane-head .aka { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
 .pane-head .life { margin-top: 8px; font-size: 19px; }
+.pane-head .era-note { color: var(--ink-soft); }
 .pane-head .relation { margin-top: 4px; font-size: 17px; font-weight: 650; color: var(--accent); }
 .pane-head .relation-note { font-weight: 400; color: var(--ink-soft); font-size: 15px; }
 .pane-head .living-note { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
@@ -318,8 +320,8 @@ button { cursor: pointer; }
 .lb-image.zoomed .lb-frame { width: 220%; cursor: zoom-out; }
 .lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: rgba(26, 30, 34, .85); color: var(--cut); font-size: 15px; }
 .region { position: absolute; border: 2px solid transparent; border-radius: 3px; transition: background .15s, border-color .15s; }
-.region-signature { border-color: rgba(212, 174, 85, .75); }
-.region.active { background: rgba(212, 174, 85, .3); border-color: var(--gold); }
+.region-signature { border-color: rgba(127, 93, 20, .7); }
+.region.active { background: rgba(239, 227, 194, .45); border-color: var(--accent); }
 .lb-text h3 { margin: 0 52px 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 27px; line-height: 1.15; }
 .lb-text p { font-size: 16px; }
 .toggle { display: flex; gap: 10px; align-items: center; font-size: 15px; margin: 8px 0; }
@@ -341,6 +343,8 @@ button { cursor: pointer; }
 .guide .key-list { list-style: none; padding: 0; }
 .guide .key-list li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
+.guide .key-list .other line { opacity: .45; }
+.guide .key-list .tier-gold line { stroke: #b8902f; stroke-width: 3.5; }
 .guide .glyph { display: inline-block; vertical-align: -3px; margin-right: 2px; }
 .guide .sources-list li { font-size: 16px; }
 .guide .setting-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 16px; }
@@ -364,9 +368,9 @@ button { cursor: pointer; }
   .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 6px auto; border-radius: 3px; background: rgba(230, 226, 216, .75); }
   .lightbox-inner { grid-template-columns: 1fr; }
 }
+/* below 1100px the view settings live in "How to read"; Top and How to read keep their words */
 @media (max-width: 1100px) {
-  .hbtn .label { display: none; }
-  .hbtn { padding: 0 11px; }
+  .controls .wide-only { display: none; }
 }
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
@@ -374,20 +378,25 @@ button { cursor: pointer; }
   .controls { margin-left: auto; gap: 0; }
 }
 @media (max-width: 760px) {
-  .brand { flex: 1 1 0; gap: 8px; }
-  .brand-title { font-size: clamp(16px, 4.6vw, 20px); letter-spacing: 0; }
+  /* two rows: title and How to read; search and Top */
+  .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand guide" "search top"; align-items: center; }
+  .controls { display: contents; }
+  .brand { grid-area: brand; gap: 8px; }
+  .guide-btn { grid-area: guide; }
+  .search { grid-area: search; }
+  .top-btn { grid-area: top; }
+  .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; }
   .brand .oak-mark { width: 26px; height: 26px; }
   .hbtn { padding: 0 10px; }
-  /* on phones the view settings live in "How to read" */
-  .controls .wide-only { display: none; }
+  .guide-btn .icon { display: none; }
   .pane-head h2 { font-size: 31px; }
   .pane-body { padding: 18px 18px 48px; }
   .fact-line, .family li { grid-template-columns: 1fr; gap: 0; }
   .fact-note, .sources { margin-left: 0; }
-  .era-label { left: 8px; padding: 5px 9px 6px; }
-  .era-label .era-name { font-size: 16px; }
+  .era-label { left: 12px; }
+  .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 13px; }
-  .key { display: none; }
+  .key-btn { left: 12px; bottom: 12px; }
   .lightbox { padding: 8px; }
   .lightbox-inner { padding: 12px; }
 }

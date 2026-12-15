@@ -1,8 +1,6 @@
 /**
- * Fit a person's name onto a stone plate: one line when it fits, otherwise two
- * lines broken between words, and only then shortened with an ellipsis. Every
- * plate uses the same size so names read as one set. Measured with a canvas,
- * cached per name.
+ * Fit a person's name onto a stone plate, wrapped between words. Every plate
+ * uses the same size so names read as one set. Measured with a canvas, cached.
  */
 const FAMILY = getComputedStyleSafe('--font-text') || "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
@@ -28,23 +26,28 @@ export interface FittedName {
 }
 
 const cache = new Map<string, FittedName>();
-export const NAME_SIZE = 17.5;
+export const NAME_SIZE = 20;
 
-export function fitName(name: string, maxW: number): FittedName {
-  const key = `${maxW}|${name}`;
+/**
+ * Greedy wrap between words into at most `maxLines` lines; the first line may be
+ * narrower (it shares the top-right corner with the disagreement mark). Only a
+ * name that still doesn't fit is shortened, on its last line.
+ */
+export function fitName(name: string, maxW: number, firstW = maxW, maxLines = 2): FittedName {
+  const key = `${maxW}|${firstW}|${maxLines}|${name}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  let out: FittedName;
-  if (measure(name, NAME_SIZE) <= maxW) out = { lines: [name], size: NAME_SIZE };
-  else {
-    const words = name.split(/\s+/);
-    // the longest first line that fits; the rest goes on line two
-    let i = words.length - 1;
-    while (i > 1 && measure(words.slice(0, i).join(' '), NAME_SIZE) > maxW) i--;
-    const a = words.slice(0, i).join(' ');
-    const b = words.slice(i).join(' ');
-    out = { lines: [clip(a, NAME_SIZE, maxW), clip(b, NAME_SIZE, maxW)].filter(Boolean), size: NAME_SIZE };
+  const words = name.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let i = 0;
+  while (i < words.length && lines.length < maxLines) {
+    const width = lines.length === 0 ? firstW : maxW;
+    let line = words[i++];
+    while (i < words.length && measure(`${line} ${words[i]}`, NAME_SIZE) <= width) line += ` ${words[i++]}`;
+    lines.push(line);
   }
+  if (i < words.length) lines[lines.length - 1] += ` ${words.slice(i).join(' ')}`;
+  const out = { lines: lines.map((l, j) => clip(l, NAME_SIZE, j === 0 ? firstW : maxW)), size: NAME_SIZE };
   cache.set(key, out);
   return out;
 }

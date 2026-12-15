@@ -12,11 +12,12 @@ import { Pane } from './pane/Pane';
 import { Scene, type SceneHandle } from './scene/Scene';
 import { Guide } from './pane/Guide';
 
-const CARD_W = 224;
-const CARD_H = 74;
+/** Name plates: wide and short on big screens; narrower and taller below 900px,
+ *  so the first person and two generations fit an iPad at full reading size. */
+const PLATE = { wide: { w: 236, h: 82 }, narrow: { w: 188, h: 98 } };
 
-function usePrefersReducedMotion() {
-  const q = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : undefined;
+function useMediaQuery(query: string) {
+  const q = typeof window !== 'undefined' ? window.matchMedia(query) : undefined;
   const [v, setV] = useState(!!q?.matches);
   useEffect(() => {
     if (!q) return;
@@ -26,6 +27,8 @@ function usePrefersReducedMotion() {
   }, [q]);
   return v;
 }
+
+const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 
 export function App() {
   const [bundle, setBundle] = useState<Bundle | null>(null);
@@ -62,6 +65,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const prefersReduced = usePrefersReducedMotion();
   const [calm, setCalm] = useState(() => safeStorage.get('calm') === 'on');
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideAtKey, setGuideAtKey] = useState(false);
+  const narrow = useMediaQuery('(max-width: 900px)');
+  const { w: CARD_W, h: CARD_H } = narrow ? PLATE.narrow : PLATE.wide;
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
@@ -93,7 +99,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         collapseDepth: bundle.meta.collapseDepth,
         pinned: [...bundle.meta.pinned, ...(selectedId ? [selectedId] : [])],
       }),
-    [bundle, showAlternates, expanded, collapsed, selectedId],
+    [bundle, showAlternates, expanded, collapsed, selectedId, CARD_W, CARD_H],
   );
 
   // select from the URL hash → fly there
@@ -161,7 +167,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             <SearchIcon />
             <input
               type="search"
-              placeholder="Find a person, place or year"
+              placeholder={narrow ? 'Find a name or place' : 'Find a person, place or year'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -201,17 +207,17 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             </select>
           </span>
           <button
-            className="hbtn"
+            className="hbtn top-btn"
             onClick={() => {
               setPathIds(new Set());
               if (selectedId) setHash('');
-              if (root) sceneRef.current?.focus(root.id, 0.9);
+              if (root) sceneRef.current?.focus(root.id, 1);
             }}
-            aria-label={`Back to ${root?.given ?? 'the top'}`}
+            title={`Back to ${root?.given ?? 'the top'}`}
           >
             <TopIcon /><span className="label">Top</span>
           </button>
-          <button className="hbtn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)} aria-label="How to read this tree">
+          <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => { setGuideAtKey(false); setGuideOpen(!guideOpen); }}>
             <BookIcon /><span className="label">How to read</span>
           </button>
         </div>
@@ -246,7 +252,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           handleRef={sceneRef}
         />
 
-        <Key />
+        <button className="key-btn" onClick={() => { setGuideAtKey(true); setGuideOpen(true); }}>
+          <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
+          What the lines mean
+        </button>
 
         {selectedId && data.people.get(selectedId) && (
           <Pane
@@ -269,6 +278,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             lens={lens}
             onLens={setLens}
             calm={calm}
+            atKey={guideAtKey}
             onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
             onClose={() => setGuideOpen(false)}
           />
@@ -302,25 +312,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       {mediaOpen && data.media.get(mediaOpen.id) && (
         <Lightbox media={data.media.get(mediaOpen.id)!} initialRegion={mediaOpen.region} onClose={() => setMediaOpen(null)} />
       )}
-    </div>
-  );
-}
-
-/** How the lines are drawn, in a recessed panel at the bottom-left of the stone. */
-function Key() {
-  const tiers = ['documented', 'published', 'compiled', 'tradition', 'legend'] as const;
-  return (
-    <div className="key" aria-label="What the lines mean">
-      {tiers.map((t) => (
-        <span key={t} className="key-item">
-          <svg width="30" height="10" aria-hidden="true"><line x1="2" x2="28" y1="5" y2="5" className={`link tier-${t}`} /></svg>
-          {TIER_LABEL[t]}
-        </span>
-      ))}
-      <span className="key-item">
-        <svg width="30" height="10" aria-hidden="true"><line x1="2" x2="28" y1="5" y2="5" className="link tier-compiled ghost" /></svg>
-        Other version
-      </span>
     </div>
   );
 }

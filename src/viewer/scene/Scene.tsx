@@ -1,5 +1,5 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { memo, useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
+import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { Indexed } from '../lib/data';
 import { shortSpan } from '../lib/data';
@@ -42,6 +42,8 @@ const LOD = [
   { cls: 'lod-mid', max: 1.35 },
   { cls: 'lod-near', max: Infinity },
 ];
+/** the zoom at which name plates are at reading size; the first view never goes below it */
+const READABLE_K = 0.9;
 /** the scene sits below the header; era labels keep this much clear of its top edge */
 const TOP = 10;
 
@@ -101,14 +103,17 @@ export function Scene(props: Props) {
         const pts = L.nodes.filter((n) => !n.ghost && n.depth <= depth);
         const x0 = Math.min(...pts.map((p) => p.x)) - props.cardW / 2 - 40;
         const x1 = Math.max(...pts.map((p) => p.x)) + props.cardW / 2 + 40;
-        const y0 = Math.min(...pts.map((p) => p.y)) - props.cardH / 2 - 56;
+        // room above the first person for the era name
+        const y0 = Math.min(...pts.map((p) => p.y)) - props.cardH / 2 - 64;
         const y1 = Math.max(...pts.map((p) => p.y)) + props.cardH / 2 + 70;
         const k = Math.min(1.05, w / (x1 - x0), h / (y1 - y0));
         return { k, cx: (x0 + x1) / 2, y0 };
       };
+      // names stay at reading size (20px plates at k ≥ 0.9): show fewer generations
+      // rather than shrink them
       let f = frame(2);
-      if (f.k < 0.7) f = frame(1);
-      const k = Math.max(0.5, f.k);
+      if (f.k < READABLE_K) f = frame(1);
+      const k = Math.min(1.1, Math.max(READABLE_K, f.k));
       // world y0 lands at the top edge of the scene
       cameraRef.current?.jumpTo(f.cx, f.y0 + h / 2 / k, k, 0.5, 0.5);
     };
@@ -151,7 +156,8 @@ export function Scene(props: Props) {
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
         if (x - cw > 300 || x + cw < 0 || y + ch < 0 || y - ch > h) continue;
-        cards.push([x - cw, y - ch - 12 * t.k, x + cw, y + ch + (n.hiddenAncestors ? 46 * t.k : 0)]);
+        // the ×N badge is the only mark that hangs above a plate
+        cards.push([x - cw, y - ch - (n.person.paths > 1 ? 20 * t.k : 0), x + cw, y + ch + (n.hiddenAncestors ? 46 * t.k : 0)]);
       }
     }
     let lastBottom = -Infinity;
@@ -264,7 +270,7 @@ export function Scene(props: Props) {
       if (!n || !cameraRef.current) return;
       const wide = window.innerWidth > 900;
       placed.current = true;
-      const kk = wide ? k : Math.min(k, 0.8);
+      const kk = Math.max(READABLE_K, k);
       const fx = wide ? 0.4 : 0.5;
       const fy = wide ? 0.45 : 0.24;
       if (instant) cameraRef.current.jumpTo(n.x, n.y, kk, fx, fy);
@@ -302,14 +308,37 @@ export function Scene(props: Props) {
 
   const span = { x0: layout.minX - 60000, w: layout.width + 120000 };
   const mistBands = layout.bands.filter((b) => b.era.mist);
-  // one annotation per alternate parent set where it leaves the preferred tree
-  const altStarts = new Map<string, LayoutLink>();
-  for (const l of layout.links) {
-    if (!l.ghost || l.extra) continue;
-    const child = layout.byId.get(l.child);
-    if (child && !child.ghost && !altStarts.has(l.child)) altStarts.set(l.child, l);
-  }
-
+  // one note per alternate parent set where it leaves the preferred tree, placed
+  // along its link at the first spot that covers no plate (or not at all)
+  const altNotes = useMemo(() => {
+    const cw = props.cardW / 2;
+    const ch = props.cardH / 2;
+    const taken: Array<[number, number, number, number]> = layout.nodes.map((n) => [n.x - cw - 6, n.y - ch - 16, n.x + cw + 6, n.y + ch + (n.hiddenAncestors ? 50 : 6)]);
+    const out: Array<{ id: string; x: number; y: number }> = [];
+    const seen = new Set<string>();
+    for (const l of layout.links) {
+      if (!l.ghost || l.extra || seen.has(l.child)) continue;
+      const c = layout.byId.get(l.child);
+      const p = layout.byId.get(l.parent);
+      if (!c || c.ghost || !p) continue;
+      seen.add(l.child);
+      const y0 = c.y + ch;
+      const y1 = p.y - ch;
+      const my = (y0 + y1) / 2;
+      for (const t of [0.5, 0.38, 0.62, 0.26, 0.74]) {
+        const u = 1 - t;
+        // the link's own cubic (see linkPath): (cx,y0) (cx,my) (px,my) (px,y1)
+        const x = (u * u * u + 3 * u * u * t) * c.x + (3 * u * t * t + t * t * t) * p.x;
+        const y = u * u * u * y0 + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * y1;
+        const box: [number, number, number, number] = [x - 88, y - 15, x + 88, y + 13];
+        if (taken.some(([a, b, cc, d]) => box[0] < cc && box[2] > a && box[1] < d && box[3] > b)) continue;
+        taken.push(box);
+        out.push({ id: l.id, x, y });
+        break;
+      }
+    }
+    return out;
+  }, [layout, props.cardW, props.cardH]);
   return (
     <div ref={wrapRef} className={`scene lens-${props.lens}`}>
       <svg ref={svgRef} className="scene-svg" onClick={(e) => e.target === svgRef.current && props.onBackground()}>
@@ -374,11 +403,6 @@ export function Scene(props: Props) {
                 ))}
             </g>
           )}
-          <g className="alt-notes">
-            {[...altStarts.values()].map((l) => (
-              <AltNote key={`a-${l.id}`} link={l} pos={pos} cardH={props.cardH} />
-            ))}
-          </g>
           <g className="surnames" ref={surnameRef}>
             {layout.nodes
               .filter((n) => n.person.surname && (!childOf.get(n.id) || data.people.get(childOf.get(n.id)!)?.surname !== n.person.surname))
@@ -404,6 +428,14 @@ export function Scene(props: Props) {
                 onHover={props.onHover}
                 onToggle={props.onToggle}
               />
+            ))}
+          </g>
+          <g className="alt-notes">
+            {altNotes.map((a) => (
+              <g key={`a-${a.id}`} className="alt-note" transform={`translate(${a.x},${a.y})`}>
+                <rect x={-84} y={-13} width={168} height={24} rx={12} />
+                <text textAnchor="middle" dy="4.5">other possible parents</text>
+              </g>
             ))}
           </g>
         </g>
@@ -462,19 +494,6 @@ const LinkPath = memo(function LinkPath(props: {
   );
 });
 
-const AltNote = memo(function AltNote({ link, pos, cardH }: { link: LayoutLink; pos: Map<string, Pos>; cardH: number }) {
-  const c = pos.get(link.child)!;
-  const p = pos.get(link.parent)!;
-  const x = useTransform([c.x, p.x], ([cx, px]: number[]) => cx + (px - cx) * 0.5);
-  const y = useTransform([c.y, p.y], ([cy, py]: number[]) => cy + cardH / 2 + (py - cy - cardH) * 0.5);
-  return (
-    <motion.g style={{ x, y }} className="alt-note">
-      <rect x={-84} y={-13} width={168} height={24} rx={12} />
-      <text textAnchor="middle" dy="4.5">other possible parents</text>
-    </motion.g>
-  );
-});
-
 const SurnameLabel = memo(function SurnameLabel({ node, pos }: { node: LayoutNode; pos: Pos }) {
   return (
     <motion.g style={{ x: pos.x, y: pos.y }} className={`surname${node.ghost ? ' ghost' : ''}`} data-id={node.id}>
@@ -520,12 +539,14 @@ const PersonNode = memo(function PersonNode(props: {
   ].join(' ');
   // a lone surname standing in for an unknown first name reads as "[?] Lockwood"
   const name = p.placeholder && !p.surname && !/^(unknown|mrs)/i.test(p.name) ? `[?] ${p.name}` : p.name;
-  // badges along the bottom-right edge leave the dates line alone; names get the full width
-  const fitted = fitName(name, w - 28);
+  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
+  const fitted = fitName(name, w - 28, w - 28 - (p.conflicts ? 20 : 0), h >= 96 ? 3 : 2);
   const dates = shortSpan(p);
-  // the block of name lines (20px apart) and dates (23px below) sits centred on the plate
-  const block = (fitted.lines.length - 1) * 20 + (dates ? 23 : 0);
-  const nameY = Math.round(h / 2 - block / 2 + 6);
+  // the block of name lines (LINE apart) and dates (DATES below) sits centred on the plate
+  const LINE = 23;
+  const DATES = 25;
+  const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
+  const nameY = Math.round(h / 2 - block / 2 + 7);
   return (
     <motion.g
       style={{ x: pos.x, y: pos.y }}
@@ -553,12 +574,12 @@ const PersonNode = memo(function PersonNode(props: {
           <rect className="card-bg" width={w} height={h} rx={6} />
           <line className="card-hi" x1={6} x2={w - 6} y1={1.2} y2={1.2} />
           {fitted.lines.map((line, i) => (
-            <text key={i} className="card-name" x={14} y={nameY + i * 20} style={{ fontSize: fitted.size }}>
+            <text key={i} className="card-name" x={14} y={nameY + i * LINE} style={{ fontSize: fitted.size }}>
               {line}
             </text>
           ))}
           {dates && (
-            <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * 20 + 23}>
+            <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
               {dates}
             </text>
           )}
@@ -576,10 +597,10 @@ const PersonNode = memo(function PersonNode(props: {
             </g>
           )}
           {p.conflicts > 0 && (
-            <g className="badge-conflict" transform={`translate(${w - (p.paths > 1 ? 54 : 16)},${-8})`}>
+            <g className="badge-conflict" transform={`translate(${w - 18},${p.paths > 1 ? 24 : 18})`}>
               <title>The sources disagree about this person</title>
-              <path className="bg" d="M0,-12 L12,0 L0,12 L-12,0 Z" />
-              <path className="mark" d="M0,-5 V1.5 M0,5.2 V5.4" />
+              <path className="bg" d="M0,-9 L9,0 L0,9 L-9,0 Z" />
+              <path className="mark" d="M0,-4 V1 M0,4 V4.2" />
             </g>
           )}
           {badgeTags.slice(0, 3).map((t, i) => (

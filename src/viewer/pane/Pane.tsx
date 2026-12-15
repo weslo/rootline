@@ -3,7 +3,6 @@ import type { BundleCitation, BundleClaim, BundlePerson } from '../../schema/bun
 import type { Tier } from '../../schema/records';
 import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
-import { eraYears } from '../scene/Scene';
 
 export interface PaneEra {
   label: string;
@@ -56,7 +55,12 @@ export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSel
         <header className="pane-head">
           <h2 className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
           {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
-          {lifeSpan(p) && <div className="life">{lifeSpan(p)}</div>}
+          {(lifeSpan(p) || era) && (
+            <div className="life">
+              {lifeSpan(p)}
+              {era && <span className="era-note">{lifeSpan(p) ? ' · ' : ''}{era.label}</span>}
+            </div>
+          )}
           {p.relation && p.relation !== 'root' && (
             <div className="relation">
               {rootName}'s {p.relation}
@@ -183,7 +187,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSel
   );
 }
 
-/** The head of the panel: a band of the person's layer of stone, with its era cut in. */
+/** The head of the panel: a plain sample of the person's layer of stone. */
 function EraBand({ era }: { era?: PaneEra }) {
   return (
     <div className="pane-band" style={{ background: era ? `var(--stratum-${era.stratum})` : undefined }}>
@@ -194,12 +198,6 @@ function EraBand({ era }: { era?: PaneEra }) {
         <rect width="440" height="84" fill="url(#face-grad)" />
         <line x1="0" x2="440" y1="83.5" y2="83.5" stroke="#000" strokeOpacity=".35" />
       </svg>
-      {era && (
-        <div className="cut">
-          {era.label}
-          <span>{eraYears(era.from, era.to)}</span>
-        </div>
-      )}
     </div>
   );
 }

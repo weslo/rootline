@@ -14,11 +14,16 @@ export function Guide(props: {
   lens: string;
   onLens: (v: string) => void;
   calm: boolean;
+  /** open scrolled to the line key */
+  atKey?: boolean;
   onCalm: (v: boolean) => void;
   onClose: () => void;
 }) {
   const { data, onClose } = props;
   const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (props.atKey) document.getElementById('guide-key')?.scrollIntoView({ block: 'start' });
+  }, [props.atKey]);
   const b = data.b;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -42,7 +47,6 @@ export function Guide(props: {
           <path d="M0,22 C140,17 280,28 440,20" stroke="#fff" strokeOpacity=".06" fill="none" />
           <path d="M0,58 C150,62 310,52 440,57" stroke="#fff" strokeOpacity=".05" fill="none" />
         </svg>
-        <div className="cut">{b.meta.title}</div>
       </div>
       <div className="pane-body">
         <header className="pane-head">
@@ -59,14 +63,14 @@ export function Guide(props: {
             <li>Tap a name to read about that person. Under each fact is the source it comes from; tap the source for the page reference, a quote, or the page itself.</li>
             <li><strong>+12 more</strong> under a name means more ancestors are folded away. Tap it to open them.</li>
             <li><strong>×2</strong> means the same person is {rootName}'s ancestor along two different lines.</li>
-            <li><DisagreeIcon size={16} /> on a name means the sources disagree about that person. Every version is kept.</li>
+            <li><span className="glyph"><DisagreeIcon size={17} /></span> on a name means the sources disagree about that person. Every version is kept.</li>
             <li>Faint, dashed branches are other possible parents. <strong>Other versions</strong> shows or hides them.</li>
-            <li>The gold line is the one you are tracing. Open a person and choose <strong>Trace the line</strong> to draw it.</li>
+            <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold.</li>
           </ul>
         </section>
 
-        <section>
-          <h3>How sure is each line?</h3>
+        <section id="guide-key">
+          <h3>What the lines mean</h3>
           <ul className="key-list">
             {TIERS.map((t) => (
               <li key={t} className={`tier-${t}`}>
@@ -74,6 +78,14 @@ export function Guide(props: {
                 <span><strong>{TIER_LABEL[t]}.</strong> {TIER_HELP[t]}.</span>
               </li>
             ))}
+            <li className="tier-compiled other">
+              <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
+              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents.</span>
+            </li>
+            <li className="tier-gold">
+              <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
+              <span><strong>Gold.</strong> The line you are tracing, and the person you opened.</span>
+            </li>
           </ul>
         </section>
 
