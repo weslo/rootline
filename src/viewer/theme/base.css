@@ -362,6 +362,9 @@ button { cursor: pointer; }
   }
   @keyframes sheet-in { from { transform: translateY(30px); opacity: 0; } }
   .pane.expanded { height: 94%; }
+  /* while a line is traced the sheet drops to a low peek so the gold has room above it;
+     the camera's trace framing assumes exactly this height (and 64% otherwise) */
+  .pane.tracing:not(.expanded) { height: 36%; }
   .pane-band { border-radius: 14px 14px 0 0; }
   .sheet-grabber { display: block; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 3; width: 88px; height: 26px; border: 0; background: transparent; }
   .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 6px auto; border-radius: 3px; background: rgba(230, 226, 216, .75); }

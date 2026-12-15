@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
 import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
@@ -17,6 +17,8 @@ interface Props {
   era?: PaneEra;
   rootName: string;
   pathShown: boolean;
+  /** the traced line, walkable step by step; shown under the Trace button while a line is drawn */
+  traceStrip?: ReactNode;
   onClose: () => void;
   onSelect: (id: string) => void;
   onShowPath: (id: string) => void;
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** The reading panel: who this person was, each fact with its source underneath. */
-export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
+export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
   const [expanded, setExpanded] = useState(false);
   const claims = p.claimIds
     .map((id) => data.claims.get(id)!)
@@ -45,7 +47,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSel
   const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
 
   return (
-    <aside className={`pane${expanded ? ' expanded' : ''}`} aria-label={p.name}>
+    <aside className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
       <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Make the panel smaller' : 'Make the panel taller'} />
       <button className="pane-close" onClick={onClose} aria-label="Close">
         <CloseIcon />
@@ -83,10 +85,11 @@ export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSel
             <div className="pane-actions">
               <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
                 <TraceIcon />
-                Trace the line to {rootName}
+                {pathShown ? 'Hide the line' : `Trace the line to ${rootName}`}
               </button>
             </div>
           )}
+          {pathShown && traceStrip}
         </header>
 
         <section>
