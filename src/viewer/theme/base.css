@@ -146,6 +146,9 @@ button { cursor: pointer; }
 .link.in-path { stroke: var(--gold); opacity: 1; stroke-width: 3.6; stroke-dasharray: none; }
 .link.glow { stroke: var(--gold); stroke-width: 6; opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; pointer-events: none; animation: gild 1.6s var(--ease-out) forwards; }
 @keyframes gild { to { stroke-dashoffset: 0; } }
+/* while another line is previewed (Scene: previewIds) the traced line's gilding steps
+   aside: opacity, not display, so it doesn't play again when the preview goes */
+.path-glow.muted { opacity: 0; }
 .link-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: help; pointer-events: stroke; }
 
 /* people: pale stone plates */

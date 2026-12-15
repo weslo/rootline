@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
-import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './layout/layout';
+import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, nearestLine, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
 import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
@@ -259,6 +259,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         showAlternates,
       }),
     [bundle, showAlternates, CARD_W, CARD_H],
+  );
+  // with someone open, the pointer on anyone else draws the nearest line between them in gold
+  const previewIds = useMemo(
+    () => new Set(selectedId && hover.id && hover.id !== selectedId ? nearestLine(layout, selectedId, hover.id) : []),
+    [layout, selectedId, hover.id],
   );
 
   // the gold line stays while the reader moves along it; opening someone off the
@@ -720,6 +725,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           selectedId={selectedId}
           hoverId={hover.id}
           pathIds={pathIds}
+          previewIds={previewIds}
           lens={lens}
           reducedMotion={reducedMotion}
           cardW={CARD_W}

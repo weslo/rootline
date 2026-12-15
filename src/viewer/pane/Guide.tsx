@@ -129,6 +129,7 @@ export function Guide(props: {
             <li>{rootName} is at the top. Further down is further back in time, and each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold. On {rootName}, it reads <strong>Follow a line back</strong>.</li>
+            <li>With someone open, point at anyone else to see the nearest line between the two of them in gold.</li>
           </ul>
         </section>
 

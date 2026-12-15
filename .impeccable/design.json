@@ -1036,7 +1036,7 @@
       "**Don't** let a plate name shrink to fit; wrap it or shorten its last line.",
       "**Don't** put letters or labels inside society marks; a society's name belongs in the reading panel and the key.",
       "**Don't** fade a plate, or another possible parent's line, by opacity alone; step a face back or open a dash.",
-      "**Don't** put gold on hover, focus, badges or decoration.",
+      "**Don't** put gold on hover, focus, badges or decoration. The one gold a hover brings is a line: with someone open, the nearest line from them to the person under the pointer.",
       "**Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.",
       "**Don't** set reading text below 14px.",
       "**Don't** show portraits or invented imagery for people; none exist.",

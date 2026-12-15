@@ -31,6 +31,9 @@ interface Props {
   selectedId?: string;
   hoverId?: string;
   pathIds: Set<string>;
+  /** with someone open, the nearest line from them to the person under the pointer:
+   *  drawn in gold as a traced line is, standing in for it while it shows */
+  previewIds: Set<string>;
   lens: string;
   reducedMotion: boolean;
   cardW: number;
@@ -310,6 +313,9 @@ export function Scene(props: Props) {
 
   const nBands = layout.bands.length;
   const stratumOf = (i: number) => (nBands <= 1 ? 0 : Math.round((i * 9) / (nBands - 1)));
+
+  // the gold line: a previewed one while it shows, else the traced one
+  const lit = props.previewIds.size > 1 ? props.previewIds : props.pathIds;
 
   /* ---- camera ---- */
   useLayoutEffect(() => {
@@ -1109,11 +1115,12 @@ export function Scene(props: Props) {
           </g>
           <g className="links" aria-hidden="true">
             {layout.links.map((l) => (
-              <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={props.onHover} inPath={props.pathIds.has(l.child) && props.pathIds.has(l.parent)} />
+              <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={props.onHover} inPath={lit.has(l.child) && lit.has(l.parent)} />
             ))}
           </g>
           {props.pathIds.size > 1 && (
-            <g className="path-glow" aria-hidden="true">
+            // a preview hides the traced line's gilding (without replaying it after)
+            <g className={`path-glow${lit !== props.pathIds ? ' muted' : ''}`} aria-hidden="true">
               {layout.links
                 .filter((l) => props.pathIds.has(l.child) && props.pathIds.has(l.parent))
                 .map((l) => (
@@ -1138,7 +1145,7 @@ export function Scene(props: Props) {
                       era={b.era.label}
                       selected={props.selectedId === n.id}
                       hovered={props.hoverId === n.id}
-                      inPath={props.pathIds.has(n.id)}
+                      inPath={lit.has(n.id)}
                       isRoot={n.id === data.b.meta.rootId}
                       thumb={n.person.mediaIds.length ? data.media.get(n.person.mediaIds[0])?.thumb : undefined}
                       badges={data.b.meta.badges}

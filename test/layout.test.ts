@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/build/config-load';
 import { makeBundle, privacyLint } from '../src/build/bundle';
 import { modelFor } from '../src/build/pipeline';
-import { computeLayout, DEFAULT_LAYOUT, pathToRoot } from '../src/viewer/layout/layout';
+import { computeLayout, DEFAULT_LAYOUT, nearestLine, pathToRoot } from '../src/viewer/layout/layout';
 
 async function demoBundle(audience: 'family' | 'public' = 'family') {
   const lc = await loadConfig(path.join(__dirname, '../examples/demo-family'));
@@ -94,6 +94,15 @@ describe('layout', () => {
       for (const r of b.relationships) if (r.type === 'parent-child' && reached.has(r.b) && !reached.has(r.a)) grew = !!reached.add(r.a);
     }
     for (const id of reached) expect(L.byId.has(id), id).toBe(true);
+  });
+
+  it('finds the nearest line between two people, down and back up', async () => {
+    const L = computeLayout(await demoBundle());
+    // a grandparent: straight down through the parent
+    expect(nearestLine(L, 'edmund-ashdown-1931', 'juniper-ashdown-1996')).toEqual(['edmund-ashdown-1931', 'tobias-ashdown-1964', 'juniper-ashdown-1996']);
+    // the two sides of the family meet at their grandchild
+    expect(nearestLine(L, 'tobias-ashdown-1964', 'rafe-vey-1938')).toEqual(['tobias-ashdown-1964', 'juniper-ashdown-1996', 'marisol-vey-1967', 'rafe-vey-1938']);
+    expect(nearestLine(L, 'juniper-ashdown-1996', 'nobody')).toEqual([]);
   });
 
   it('keeps era bands contiguous and time monotone', async () => {
