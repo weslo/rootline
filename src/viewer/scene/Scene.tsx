@@ -804,6 +804,8 @@ const PersonNode = memo(function PersonNode(props: {
       <g className="lift">
         <circle className="dot" r={9} />
         <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
+          {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
+          <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
           {/* a soft, offset shadow from two stacked shapes: no per-card filters */}
           <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={8} opacity={0.22} />
           <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={6} opacity={0.32} />

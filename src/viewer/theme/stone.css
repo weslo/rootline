@@ -1,0 +1,20 @@
+/* Rootline: the stone itself (plates, era names, the marks on the slate).
+   Loaded after base.css and trace.css, so where specificity ties these rules win.
+   Gold Leaf appears here only on the traced line's plates and the opened person. */
+
+/* ---------------------------------------------------------------- gold: the line and the opened person */
+/* Written as `.scene.scene …` so the gold also holds under a highlight, whose rules
+   in base.css reach (0,5,0); a lens may dim or dash a plate, never un-gild it. */
+.scene.scene .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: none; }
+.scene.scene .person.selected .card-bg { stroke: var(--gold); stroke-width: 4; stroke-dasharray: none; }
+/* "you are here" on the gold line: the opened plate carries the heavier 4.5px edge, a
+   faint gilt face and stands a little proud of its seat, so it reads apart from the
+   2.5px path plates around it at a glance. The tint keeps ink at 12:1 and Soft Ink
+   at 5.7:1 on the face. */
+.scene.scene .person.selected.in-path .card-bg { stroke-width: 4.5; fill: color-mix(in srgb, var(--gold) 16%, var(--card)); }
+.scene.scene .person.selected.in-path .lift { transform: translateY(-3px); }
+/* the seat stays where it was, so the lift shows as a deeper shadow */
+.scene .person.selected.in-path .card-shadow { transform: translateY(3px); }
+/* and a fine gold setting just outside it: a ring only the opened person wears */
+.card-ring { display: none; fill: none; stroke: var(--gold); stroke-width: 1.75; pointer-events: none; }
+.scene .person.selected.in-path .card-ring { display: block; }
