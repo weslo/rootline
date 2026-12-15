@@ -9,20 +9,33 @@ export interface Camera {
   /** fly so world point (x, y) sits at viewport fraction (fx, fy) at scale k */
   flyTo: (x: number, y: number, k: number, opts?: { duration?: number; fx?: number; fy?: number; ease?: (t: number) => number }) => Promise<void>;
   jumpTo: (x: number, y: number, k: number, fx?: number, fy?: number) => void;
+  /** slide the view by (dx, dy) screen pixels at the current zoom */
+  panBy: (dx: number, dy: number, duration?: number) => Promise<void>;
+  /** the furthest the reader can zoom out (set so the whole tree just fits) */
+  setMinZoom: (k: number) => void;
   cancel: () => void;
 }
 
+const MAX_K = 3.2;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean): Camera {
+/**
+ * @param onMove called as the view starts to move: at the start of every flight,
+ *   pan or jump, and when the reader starts a drag, pinch or wheel
+ */
+export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean, onMove?: () => void): Camera {
   let current = zoomIdentity;
   let raf = 0;
   const behavior = d3zoom<SVGSVGElement, unknown>()
-    .scaleExtent([0.05, 3.2])
+    .scaleExtent([0.05, MAX_K])
     .filter((ev: Event) => {
       // allow wheel + touch + primary drags; ignore double-click zoom
       const e = ev as MouseEvent;
       return (!e.ctrlKey || ev.type === 'wheel') && !e.button && ev.type !== 'dblclick';
+    })
+    .on('start', (ev: { sourceEvent?: Event }) => {
+      if (ev.sourceEvent) onMove?.();
     })
     .on('zoom', (ev: { transform: ZoomTransform; sourceEvent?: Event }) => {
       current = ev.transform;
@@ -44,6 +57,7 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
     current: () => current,
     jumpTo(x, y, k, fx = 0.5, fy = 0.5) {
       cancelAnimationFrame(raf);
+      onMove?.();
       behavior.transform(sel, transformFor(x, y, k, fx, fy));
     },
     flyTo(x, y, k, opts = {}) {
@@ -54,6 +68,7 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
         camera.jumpTo(x, y, k, fx, fy);
         return Promise.resolve();
       }
+      onMove?.();
       const { w, h } = size();
       const t0 = current;
       // view = [cx, cy, width] in world units
@@ -74,6 +89,29 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
         };
         raf = requestAnimationFrame(tick);
       });
+    },
+    panBy(dx, dy, duration = 320) {
+      cancelAnimationFrame(raf);
+      onMove?.();
+      const t0 = current;
+      const at = (e: number) => zoomIdentity.translate(t0.x + dx * e, t0.y + dy * e).scale(t0.k);
+      if (reducedMotion() || duration <= 0) {
+        behavior.transform(sel, at(1));
+        return Promise.resolve();
+      }
+      const start = performance.now();
+      return new Promise((resolve) => {
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          behavior.transform(sel, at(easeOut(t)));
+          if (t < 1) raf = requestAnimationFrame(tick);
+          else resolve();
+        };
+        raf = requestAnimationFrame(tick);
+      });
+    },
+    setMinZoom(k) {
+      behavior.scaleExtent([Math.min(k, MAX_K), MAX_K]);
     },
     cancel() {
       cancelAnimationFrame(raf);

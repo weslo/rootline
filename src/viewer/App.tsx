@@ -145,7 +145,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const results = query.trim() ? fuse.search(query.trim(), { limit: 8 }) : [];
 
   // opening someone on the traced line keeps the line; anyone else puts it away (see above)
-  const select = (id: string) => setHash(id);
+  const select = (id: string) => {
+    // the tooltip belongs to the plate the pointer was on, not to where the view goes next
+    setHover({});
+    setHash(id);
+  };
   const pathShown = !!selectedId && path.length > 1 && path.includes(selectedId);
   const showPath = (id: string) => {
     if (id === selectedId && pathShown) {
@@ -267,7 +271,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           cardW={CARD_W}
           cardH={CARD_H}
           onSelect={select}
-          onHover={(id, link) => setHover({ id, link })}
+          onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onToggle={(id, open) => {
             setExpanded((s) => {
               const n = new Set(s);

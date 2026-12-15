@@ -71,6 +71,8 @@ export function Scene(props: Props) {
   const lastK = useRef(1);
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
+  const onHoverRef = useRef(props.onHover);
+  onHoverRef.current = props.onHover;
   const posRef = useRef(new Map<string, Pos>());
   const labelSize = useRef(new Map<number, [number, number, number]>());
   const placed = useRef(false);
@@ -137,7 +139,9 @@ export function Scene(props: Props) {
       window.clearTimeout(cullTimer.current);
       cullTimer.current = window.setTimeout(() => cullSurnames(t), 90);
     };
-    cameraRef.current = createCamera(svg, onTransform, () => reducedRef.current);
+    // a tooltip names the plate under the pointer; once the view moves it would name
+    // the wrong one, so any flight, pan or gesture puts it away
+    cameraRef.current = createCamera(svg, onTransform, () => reducedRef.current, () => onHoverRef.current(undefined));
     const first = () => {
       // a link that opens on a person has already placed the camera
       if (placed.current) return;
