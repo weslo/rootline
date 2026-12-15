@@ -734,45 +734,103 @@ export function Scene(props: Props) {
         // of its right edge, never the start of a name (names are set from the left)
         const slack = wide ? 0 : SLACK * props.cardW * k;
         const room = area.h - CLEAR_ABOVE - CLEAR_BELOW;
-        let best: { s: number; e: number; tucked: boolean } | undefined;
+        const reach = (area.w / 2 - side) / k;
+        const line = nodesOf(ids);
+        /**
+         * where a run sits: centred across; down, the spare room goes where the line
+         * goes on ('on'), or the run is set at the top or the bottom of the open stone
+         */
+        const place = (s: number, e: number, tucked: boolean, mode: 'on' | 'top' | 'bottom' = 'on') => {
+          const run = nodesOf(ids.slice(s, e + 1));
+          const ex = extent(run);
+          // across: centre the run; if it overhangs, let the rightmost plate take it
+          // (or the leftmost, when the rightmost is the person), never the person
+          let x = (ex.x0 + ex.x1) / 2;
+          if ((ex.x1 - ex.x0) * k > area.w - 2 * side) {
+            const rightmost = run.reduce((p, q) => (q.x > p.x ? q : p));
+            x = rightmost.id !== a.id ? ex.x0 + reach : ex.x1 - reach;
+          }
+          x = Math.min(a.x - props.cardW / 2 + reach, Math.max(a.x + props.cardW / 2 - reach, x));
+          let y = (ex.y0 + ex.y1) / 2;
+          let f = (CLEAR_ABOVE + area.h - CLEAR_BELOW) / 2 / H;
+          if (mode === 'top' || (mode === 'on' && (tucked || s > 0))) {
+            y = ex.y0;
+            f = CLEAR_ABOVE / H;
+          } else if (mode === 'bottom' || e < ids.length - 1) {
+            y = ex.y1;
+            f = (area.h - CLEAR_BELOW) / H;
+          }
+          // Every plate of the line in sight is whole across, or wholly out of sight:
+          // none is cut by a side edge (a phone's run may still let its rightmost plate
+          // overhang a little on the right, never on the left). Slide within the room
+          // the run leaves to the nearest such spot.
+          const cw = props.cardW / 2;
+          const allowR = wide ? 0 : slack;
+          const shown = line.filter((n) => {
+            const top = (n.y - props.cardH / 2 - y) * k + f * H;
+            return top < area.h && top + props.cardH * k > 0;
+          });
+          const sx = (wx: number, cx2: number) => (wx - cx2) * k + area.w / 2;
+          const cuts = (cx2: number) =>
+            shown.reduce((c, n) => {
+              const l = sx(n.x - cw, cx2);
+              const r = sx(n.x + cw, cx2);
+              return c + ((l < -0.5 && r > 0.5) || (l < area.w - 0.5 && r > area.w + allowR + 0.5) ? 1 : 0);
+            }, 0);
+          // the run stays wholly inside the side margins
+          const lo = ex.x1 - (area.w / 2 - side + allowR) / k;
+          const hi = ex.x0 + (area.w / 2 - side) / k;
+          if (lo <= hi) {
+            const half = area.w / 2 / k;
+            const xs = [x, lo, hi];
+            for (const n of shown) xs.push(n.x - cw + half, n.x + cw - half - allowR / k, n.x + cw + half, n.x - cw - half);
+            let bestX = x;
+            let bestCuts = cuts(x);
+            for (const c of xs) {
+              const cc = Math.min(hi, Math.max(lo, c));
+              const n = cuts(cc);
+              if (n < bestCuts || (n === bestCuts && Math.abs(cc - x) < Math.abs(bestX - x))) {
+                bestCuts = n;
+                bestX = cc;
+              }
+            }
+            x = bestX;
+          }
+          return { cx: x, cy: y, fy: f, cuts: cuts(x) };
+        };
+        // The longest run that fits, reaching back first, set so the spare room shows
+        // the line going on; but no plate of the line in sight may be cut by a side
+        // edge, so where that one is, the same run set at the top or the bottom of the
+        // open stone (the cut plate then out of sight), else the next shorter run;
+        // failing all, the longest run with the fewest cut.
+        let best: ReturnType<typeof place> | undefined;
+        let fallback: ReturnType<typeof place> | undefined;
         for (let n = ids.length; n >= 1 && !best; n--) {
-          for (let s = Math.max(0, i - n + 1); s <= i && s + n <= ids.length; s++) {
+          for (let s = Math.max(0, i - n + 1); s <= i && s + n <= ids.length && !best; s++) {
             const pts = nodesOf(ids.slice(s, s + n));
             if (pts.length < n) continue;
             const ex = extent(pts);
             if ((ex.x1 - ex.x0) * k > area.w - 2 * side + slack) continue;
             const tall = (ex.y1 - ex.y0) * k;
-            if (tall <= room) best = { s, e: s + n - 1, tucked: false };
+            const tries: Array<ReturnType<typeof place>> = [];
+            if (tall <= room) for (const mode of ['on', 'top', 'bottom'] as const) tries.push(place(s, s + n - 1, false, mode));
             // or the bottom plate tucked a little under the sheet's edge, its name and
             // dates still showing, as the line runs on beneath it
-            else if (area.sheetH && s !== i && tall - TUCK * props.cardH * k <= area.h - CLEAR_ABOVE) best = { s, e: s + n - 1, tucked: true };
-            if (best) break;
+            else if (area.sheetH && s !== i && tall - TUCK * props.cardH * k <= area.h - CLEAR_ABOVE) tries.push(place(s, s + n - 1, true));
+            for (const at of tries) {
+              if (!fallback || at.cuts < fallback.cuts) fallback = at;
+              if (!at.cuts) {
+                best = at;
+                break;
+              }
+            }
           }
         }
         // nothing fits (the sheet pulled up): the person alone, set at the top
-        best ??= { s: i, e: i, tucked: true };
-        const run = nodesOf(ids.slice(best.s, best.e + 1));
-        const ex = extent(run);
-        // across: centre the run; if it overhangs, let the rightmost plate take it
-        // (or the leftmost, when the rightmost is the person), never the person
-        const reach = (area.w / 2 - side) / k;
-        cx = (ex.x0 + ex.x1) / 2;
-        if ((ex.x1 - ex.x0) * k > area.w - 2 * side) {
-          const rightmost = run.reduce((p, q) => (q.x > p.x ? q : p));
-          cx = rightmost.id !== a.id ? ex.x0 + reach : ex.x1 - reach;
-        }
-        cx = Math.min(a.x - props.cardW / 2 + reach, Math.max(a.x + props.cardW / 2 - reach, cx));
-        // down: spare room goes where the line goes on, so the next plate shows
-        if (best.tucked || best.s > 0) {
-          cy = ex.y0;
-          fy = CLEAR_ABOVE / H;
-        } else if (best.e < ids.length - 1) {
-          cy = ex.y1;
-          fy = (area.h - CLEAR_BELOW) / H;
-        } else {
-          cy = (ex.y0 + ex.y1) / 2;
-          fy = (CLEAR_ABOVE + area.h - CLEAR_BELOW) / 2 / H;
-        }
+        const chosen = best ?? fallback ?? place(i, i, true);
+        cx = chosen.cx;
+        cy = chosen.cy;
+        fy = chosen.fy;
       }
       await cam.flyTo(cx, cy, k, { fx: area.w / 2 / W, fy, duration: opts.duration });
     },
