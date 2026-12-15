@@ -241,7 +241,7 @@ A dark, cool, mineral ground with pale warm stone on top and a single metallic a
 
 ## Layout
 
-A full-bleed pannable scene under a slim header (64px minimum). The root plate sits near the top centre; ancestors grow downward, positioned by when they lived. The scene opens at or above a reading-size zoom floor (k of 0.9): when the viewport is small it shows fewer generations rather than smaller names. Tracing a line obeys the same floor: when the whole line will not fit at reading size, the view stays at 0.9 with the traced person low in the frame and the gold line climbing toward the root. At far zoom, plates collapse to dots and surnames float in Marcellus.
+A full-bleed pannable scene under a slim header (64px minimum). The root plate sits near the top centre; ancestors grow downward, positioned by when they lived. The scene opens at or above a reading-size zoom floor (k of 0.9): when the viewport is small it shows fewer generations rather than smaller names. The first-view frame keeps 40px side margins, 14px below 900px, so the root and two generations fit an 820px-wide iPad at the floor. Tracing a line obeys the same floor: when the whole line will not fit at reading size, the view frames the opened person plus up to three of the next people along the path toward the root, as many as fit at 0.9 (48px margin), centred in the open stone left of the panel (or above the sheet). At far zoom, plates collapse to dots and surnames float in Marcellus.
 
 - **Plates:** 236 by 92 on wide screens (two name lines), 192 by 118 below 900px (three name lines); the inked block of names and dates is centred on the plate, 14px left inset.
 - **Reading panel:** 440px from the right on wide screens; below 900px a bottom sheet at 64% height, expanding to 94%, with a grabber.
@@ -296,7 +296,7 @@ The guide in the panel position: counts, the line key drawn with the same tiered
 
 ### Do:
 - **Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.
-- **Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line.
+- **Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.
 - **Do** set Marcellus capitals straight on the slate with the slate halo; Marcellus is for the title, era names, surnames at far zoom and panel headings only.
 - **Do** encode evidence tier in every line's weight, brightness and dash, and keep the key in How to read in step with it.
 - **Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Top and How to read labelled.

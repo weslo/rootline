@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T03:06:21.831853+00:00",
+  "generatedAt": "2026-12-15T03:08:39.177454+00:00",
   "title": "Design System: Rootline",
   "extensions": {
     "colorMeta": {
@@ -602,7 +602,7 @@
       },
       {
         "name": "trace-fit",
-        "value": "flyTo at READABLE_K 0.9, anchor at 74% of view height",
+        "value": "flyTo at k >= READABLE_K 0.9, framing the opened person plus up to three next people along the path (48px margin), centred in the open stone",
         "purpose": "Trace the line when the whole line cannot fit at reading size."
       },
       {
@@ -747,7 +747,7 @@
     ],
     "dos": [
       "**Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.",
-      "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line.",
+      "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.",
       "**Do** set Marcellus capitals straight on the slate with the slate halo; Marcellus is for the title, era names, surnames at far zoom and panel headings only.",
       "**Do** encode evidence tier in every line's weight, brightness and dash, and keep the key in How to read in step with it.",
       "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Top and How to read labelled.",
