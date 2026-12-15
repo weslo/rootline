@@ -36,7 +36,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const contested = claims.filter((c) => c.status !== 'preferred' && (c.conflicting || c.status === 'disputed')).sort(byDate);
   // alternates that agree with the preferred claim just add their sources to it
   const agreeing = claims.filter((c) => c.status !== 'preferred' && !c.conflicting && c.status !== 'disputed');
-  const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind).flatMap((a) => a.citations);
+  const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind && a.subject === c.subject).flatMap((a) => a.citations);
   const parentRels = data.parentsOf.get(p.id) ?? [];
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
@@ -45,6 +45,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const media = p.mediaIds.map((id) => data.media.get(id)!).filter(Boolean);
   const badges = p.tags.filter((t) => data.b.meta.badges[t]);
   const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
+  const spouseRole = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Wife' : data.people.get(id)?.sex === 'M' ? 'Husband' : 'Spouse');
 
   return (
     <aside className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
@@ -97,7 +98,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
           {preferred.length === 0 && <p className="muted">No dates or places are recorded for this person yet.</p>}
           <ol className="facts">
             {preferred.map((c) => (
-              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} also={corroboration(c)} />
+              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} also={corroboration(c)} />
             ))}
           </ol>
         </section>
@@ -108,7 +109,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
             <p className="lede">The sources disagree here. Every version is kept.</p>
             <ol className="facts">
               {contested.map((c) => (
-                <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} disagree />
+                <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
               ))}
             </ol>
             {altParents.map((r) => (
@@ -135,14 +136,13 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               </li>
             ))}
             {partners.map((r) => {
+              // the marriage itself (date, place, sources) is told once, under Life, with the spouse named
               const other = r.a === p.id ? r.b : r.a;
-              const m = r.claimIds.map((id) => data.claims.get(id)).find((c) => c?.kind === 'marriage' && c.status === 'preferred');
               return (
                 <li key={r.id}>
-                  <span className="role">Married</span>
+                  <span className="role">{spouseRole(other)}</span>
                   <span className="who">
                     <button className="namebtn" onClick={() => onSelect(other)}>{data.people.get(other)?.name}</button>
-                    {m && (m.dateText || m.place) && <small>{[m.dateText, m.place].filter(Boolean).join(', ')}</small>}
                   </span>
                 </li>
               );
@@ -216,16 +216,27 @@ function TierLine() {
   );
 }
 
-function Fact({ c, data, onOpenMedia, personId, also = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; also?: BundleCitation[]; disagree?: boolean }) {
+function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; onSelect: (id: string) => void; also?: BundleCitation[]; disagree?: boolean }) {
   const what = [c.dateText, c.place, c.value].filter(Boolean).join(', ');
   let label = KIND_LABEL[c.kind] ?? c.kind;
-  if (data.rels.get(c.subject)?.type === 'partner') label = 'Married';
+  // a marriage names the spouse, so it is told in one place
+  const rel = data.rels.get(c.subject);
+  const spouse = rel?.type === 'partner' ? (rel.a === personId ? rel.b : rel.a) : undefined;
+  if (rel?.type === 'partner') label = 'Married';
   const cites = [...c.citations, ...also];
   return (
     <li className={`fact${disagree ? ' disagree' : ''}`}>
       <div className="fact-line">
         <span className="fact-kind">{label}</span>
-        <span className="fact-what">{what || 'Recorded, with no date or place'}</span>
+        <span className="fact-what">
+          {spouse && data.people.get(spouse) && (
+            <>
+              <button className="namebtn" onClick={() => onSelect(spouse)}>{data.people.get(spouse)!.name}</button>
+              {what ? ', ' : ''}
+            </>
+          )}
+          {what || (spouse ? '' : 'Recorded, with no date or place')}
+        </span>
       </div>
       {(c.note || c.qualifierNote) && <div className="fact-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
       <ul className="sources">
