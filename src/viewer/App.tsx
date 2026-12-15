@@ -6,7 +6,7 @@ import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
-import { hasYear, peopleSearch } from './lib/search';
+import { hasYear, matchReason, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { PathStrip } from './pane/PathStrip';
@@ -563,7 +563,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 <li key={p.id}>
                   <button onClick={() => { select(p.id); setQuery(''); setResultsOpen(false); }}>
                     <span className="r-name">{p.name}</span>
-                    <span className="r-meta">{[shortSpan(p), relationOf(p)].filter(Boolean).join(' · ')}</span>
+                    {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
+                    <span className="r-meta">{[shortSpan(p), relationOf(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
                   </button>
                 </li>
               ))}

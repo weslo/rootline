@@ -88,3 +88,46 @@ export function peopleSearch(people: BundlePerson[]) {
 
 /** a query that searches by year */
 export const hasYear = (query: string) => query.trim().split(/\s+/).some((t) => YEAR.test(t));
+
+/**
+ * Why someone turned up for a query, in a few plain words, when their name alone
+ * doesn't say it: "born in Harrowmere", "also written Vey", "born 1881", "alive in
+ * 1881". Undefined when the name explains the match.
+ */
+export function matchReason(p: BundlePerson, query: string): string | undefined {
+  const toks = query.trim().split(/\s+/).filter(Boolean);
+  const year = toks.find((t) => YEAR.test(t));
+  const why: string[] = [];
+  // words the name doesn't account for: an other name, a place, or a near miss of one
+  const name = wordsOf(p.name);
+  const left = wordsOf(toks.filter((t) => !YEAR.test(t)).join(' ')).filter((t) => !name.some((w) => w.startsWith(t)));
+  if (left.length) {
+    const has = (s: string) => {
+      const ws = wordsOf(s);
+      return left.some((t) => ws.some((w) => w.startsWith(t)) || (t.length >= 3 && fold(s).includes(t)));
+    };
+    // the part of a place ("Harrowmere" of "Harrowmere, Ardane") that matched
+    const part = (place: string) => place.split(/\s*,\s*/).find(has) ?? place;
+    const other = p.otherNames.find(has);
+    if (other) why.push(`also written ${other}`);
+    else if (p.birth?.place && has(p.birth.place)) why.push(`born in ${part(p.birth.place)}`);
+    else if (p.death?.place && has(p.death.place)) why.push(`died in ${part(p.death.place)}`);
+  }
+  if (year) {
+    const y = Number(year);
+    const b = p.birth?.year;
+    const d = p.death?.year;
+    const end = d ?? (p.living ? Infinity : b !== undefined ? b + SPAN : undefined);
+    if (b === y) why.push(`born ${y}`);
+    else if (d === y) why.push(`died ${y}`);
+    else if (b !== undefined && end !== undefined && b <= y && y <= end) why.push(`alive in ${y}`);
+    else {
+      // near the year: whichever end of the life is nearer it
+      const near = [b !== undefined ? ([`born ${b}`, Math.abs(b - y)] as const) : null, d !== undefined ? ([`died ${d}`, Math.abs(d - y)] as const) : null]
+        .filter((x) => x !== null)
+        .sort((x, z) => x[1] - z[1])[0];
+      if (near) why.push(near[0]);
+    }
+  }
+  return why.length ? why.join(', ') : undefined;
+}

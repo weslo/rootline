@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BundlePerson } from '../src/schema/bundle';
-import { hasYear, peopleSearch } from '../src/viewer/lib/search';
+import { hasYear, matchReason, peopleSearch } from '../src/viewer/lib/search';
 
 let n = 0;
 function person(name: string, born?: number, died?: number, more: Partial<BundlePerson> = {}): BundlePerson {
@@ -66,5 +66,36 @@ describe('search by year', () => {
     expect(hasYear('1881')).toBe(true);
     expect(hasYear('Vey 1881')).toBe(true);
     expect(hasYear('Vey')).toBe(false);
+  });
+});
+
+describe('why someone matched', () => {
+  const who = (name: string) => people.find((p) => p.name === name)!;
+
+  it('says nothing when the name explains it', () => {
+    expect(matchReason(who('Ezra Vey'), 'vey')).toBeUndefined();
+  });
+
+  it('names the place that matched, not the whole place', () => {
+    const p = person('Ada Wren', 1890, 1960, { birth: { text: '1890', year: 1890, place: 'Harrowmere, Ardane' } });
+    expect(matchReason(p, 'harrow')).toBe('born in Harrowmere');
+    expect(matchReason(who('Hester Quayle'), 'harrowmere')).toBe('born in Harrowmere');
+  });
+
+  it('names a place of death, and an other name', () => {
+    expect(matchReason(person('Ida Fenn', 1850, 1910, { death: { text: '1910', year: 1910, place: 'Brindle Fen' } }), 'brindle')).toBe('died in Brindle Fen');
+    expect(matchReason(person('Ida Fenn', 1850, 1910, { otherNames: ['Ida Venn'] }), 'venn')).toBe('also written Ida Venn');
+  });
+
+  it('says how a year matched: born, died, alive in, or the nearer end of the life', () => {
+    expect(matchReason(who('Ezra Vey'), '1881')).toBe('born 1881');
+    expect(matchReason(who('Silas Vey'), '1975')).toBe('died 1975');
+    expect(matchReason(who('Josiah Ashdown'), '1881')).toBe('alive in 1881');
+    expect(matchReason(who('Nora Pike'), '1881')).toBe('alive in 1881');
+    expect(matchReason(who('Silas Vey'), '1900')).toBe('born 1910');
+  });
+
+  it('gives a place and a year together', () => {
+    expect(matchReason(who('Hester Quayle'), 'harrowmere 1950')).toBe('born in Harrowmere, alive in 1950');
   });
 });
