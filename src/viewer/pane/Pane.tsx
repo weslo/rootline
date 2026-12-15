@@ -327,13 +327,22 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
       watch();
       room();
     };
-    onResize();
-    // the stage's band furniture comes and goes (a highlight turned on, How to read closed)
-    const mo = new MutationObserver(room);
+    // the stage's band furniture comes and goes (a highlight turned on, How to read closed) and
+    // may change its width (a shorter label while the name shows)
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(room);
+    const furniture = () => {
+      ro?.disconnect();
+      for (const el of pane.parentElement?.children ?? []) if (el !== pane && !el.matches('.pane, .scene')) ro?.observe(el);
+      room();
+    };
+    watch();
+    furniture();
+    const mo = new MutationObserver(furniture);
     if (pane.parentElement) mo.observe(pane.parentElement, { childList: true });
     window.addEventListener('resize', onResize);
     return () => {
       io?.disconnect();
+      ro?.disconnect();
       mo.disconnect();
       window.removeEventListener('resize', onResize);
     };
