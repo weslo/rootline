@@ -13,7 +13,8 @@
 .person.tier-legend:not(.ghost) .card-shadow { fill-opacity: .4; }
 .person.tier-legend:not(.ghost) .card-hi { display: none; }
 .person.tier-legend:not(.ghost) .card-name { fill: var(--ink-soft); font-weight: 600; }
-.card-told { font-family: var(--font-text); font-size: 14px; font-style: italic; letter-spacing: .02em; fill: var(--ink-soft); }
+/* 16 tree units, as "+N more" and "×2": 14.4px at the reading-size floor */
+.card-told { font-family: var(--font-text); font-size: 16px; font-style: italic; letter-spacing: .02em; fill: var(--ink-soft); }
 .person.ghost .card-told { fill: var(--cut-dim); }
 /* the "how sure" highlight paints its own faces; the word follows its ink */
 .lens-confidence .person:not(.ghost) .card-told { fill: var(--ink); }
@@ -61,9 +62,14 @@
    face is drawn in .stub-layer above every plate (Scene.tsx), so no plate covers any
    of the pill, and the face wears the button's keyboard focus. */
 .stub-key > :not(.stub-hit) { visibility: hidden; }
+/* the pill's word at 16 tree units (14.4px at the reading-size floor), the pill grown to suit (Scene.tsx) */
+.stub text { font-size: 16px; }
 .stub-layer .stub.kbd rect.stub-pill { stroke: var(--cut); stroke-width: 3; }
 /* the face dims with its plate under a highlight, by its own classes */
 .lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
+
+/* ---------------------------------------------------------------- "×2": reached by several lines */
+.badge-multi text { font-size: 16px; }
 
 /* ---------------------------------------------------------------- keyboard focus */
 /* arrow keys walk the plates (Scene.tsx): the focused plate wears a Cut Stone ring

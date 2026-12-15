@@ -117,7 +117,7 @@ export function Scene(props: Props) {
     const { w: cw, h: ch } = cardRef.current;
     const x = n.x * k + tx;
     const y = n.y * k + ty;
-    return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 20 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * k : 0)];
+    return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 22 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * k : 0)];
   };
 
   /** where a plate's names and dates are inked, in screen pixels, in a given view */
@@ -316,7 +316,7 @@ export function Scene(props: Props) {
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
         // the ×N badge hangs above a plate; "+N more" (or Fold) below; a thumbnail beside it up close
-        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 20 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * t.k : 0)];
+        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 22 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * t.k : 0)];
         if (box[2] < 0 || box[0] > right || box[3] < 0 || box[1] > bottom) continue;
         obstacles.push(box);
       }
@@ -1163,7 +1163,7 @@ function plateText(p: BundlePerson, w: number, h: number, badged = false) {
   // end of the dates line where it fits (and no society dots sit there), else in the
   // top-right corner, with the first name line kept clear of it
   const told = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'tradition' : '';
-  const toldW = told ? measureText(told, 'italic 400 14px') : 0;
+  const toldW = told ? measureText(told, 'italic 400 16px') : 0;
   const toldOnDates = !!told && !badged && !!dates && measureText(dates, '400 16.5px') + 12 + toldW <= w - 28;
   const corner = (p.conflicts ? 20 : 0) + (told && !toldOnDates ? toldW + 10 : 0);
   // the disagreement mark sits in the top-right corner of the face; names keep clear of it
@@ -1175,7 +1175,7 @@ function plateText(p: BundlePerson, w: number, h: number, badged = false) {
   // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
   const nameY = Math.round(h / 2 - block / 2 + 5);
   const toldAt = !told ? null : toldOnDates ? { x: w - 14, y: nameY + block } : { x: w - 12 - (p.conflicts ? 24 : 0), y: 21 };
-  return { fitted, dates, LINE, DATES, nameY, told, toldAt, inkTop: Math.min(nameY - 15, toldAt ? toldAt.y - 12 : Infinity), inkBottom: nameY + block + 5 };
+  return { fitted, dates, LINE, DATES, nameY, told, toldAt, inkTop: Math.min(nameY - 15, toldAt ? toldAt.y - 13 : Infinity), inkBottom: nameY + block + 5 };
 }
 
 let measureCtx: CanvasRenderingContext2D | null | undefined;
@@ -1399,13 +1399,17 @@ const PersonNode = memo(function PersonNode(props: {
                 <image href={props.thumb} x={3} y={3} width={48} height={h + 2} preserveAspectRatio="xMidYMid slice" />
               </g>
             )}
-            {p.paths > 1 && (
-              <g className="badge-multi" transform={`translate(${w - 22},${-8})`}>
-                <title>{`Reached by ${p.paths} different lines`}</title>
-                <rect x={-16} y={-11} width={32} height={22} rx={11} />
-                <text textAnchor="middle" dy="0.36em">×{p.paths}</text>
-              </g>
-            )}
+            {p.paths > 1 && (() => {
+              // 16px, as "+N more" and the tier word: 14.4px at the reading-size floor
+              const bw = Math.max(38, Math.ceil(measureText(`×${p.paths}`, '700 16px')) + 18);
+              return (
+                <g className="badge-multi" transform={`translate(${w - 6 - bw / 2},${-9})`}>
+                  <title>{`Reached by ${p.paths} different lines`}</title>
+                  <rect x={-bw / 2} y={-13} width={bw} height={26} rx={13} />
+                  <text textAnchor="middle" dy="0.36em">×{p.paths}</text>
+                </g>
+              );
+            })()}
             {p.conflicts > 0 && (
               <g className="badge-conflict" transform={`translate(${w - 18},${p.paths > 1 ? 24 : 18})`}>
                 <title>The sources disagree about this person</title>
@@ -1475,10 +1479,10 @@ function stubAt(node: LayoutNode, w: number, h: number, fold: boolean) {
   return { x: fold ? w / 2 - stubPill(node, true).w / 2 - 4 : 0, y: h / 2 + 18 };
 }
 
-/** the pill's size for its word */
+/** the pill's size for its word, set at 16px (14.4px at the reading-size floor) */
 function stubPill(node: LayoutNode, fold: boolean) {
   const word = fold ? 'Fold' : `+${node.hiddenAncestors} more`;
-  return { word, w: fold ? 60 : 84, h: 26 };
+  return { word, w: Math.max(fold ? 64 : 92, Math.ceil(measureText(word, '600 16px')) + 28), h: 30 };
 }
 
 /** the invisible hit area around the pill: 50 tall, 44px or more at reading size */
@@ -1493,9 +1497,9 @@ function StubMark({ node, fold }: { node: LayoutNode; fold: boolean }) {
   const pill = stubPill(node, fold);
   return (
     <>
-      {!fold && <line y1={-18} y2={-8} />}
-      <rect className="stub-pill" x={-pill.w / 2} y={-8} width={pill.w} height={pill.h} rx={pill.h / 2} />
-      <text textAnchor="middle" dy="10">{pill.word}</text>
+      {!fold && <line y1={-18} y2={-9} />}
+      <rect className="stub-pill" x={-pill.w / 2} y={-9} width={pill.w} height={pill.h} rx={pill.h / 2} />
+      <text textAnchor="middle" dy="11.6">{pill.word}</text>
     </>
   );
 }
