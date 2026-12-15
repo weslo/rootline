@@ -427,7 +427,7 @@
       "documented": {
         "role": "tertiary",
         "displayName": "Documented",
-        "canonical": "#ece8de",
+        "canonical": "#f4f2ec",
         "tonalRamp": [
           "#0c0b09",
           "#262522",

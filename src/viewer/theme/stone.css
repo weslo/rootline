@@ -28,7 +28,7 @@
    How to read draws its key with these same classes. None of this touches the gold
    line, another possible parent's open dash or the gilding sweep, and a highlight
    still dims the lines by opacity (base.css). */
-.link.tier-documented:not(.in-path):not(.ghost):not(.glow) { stroke: var(--surface); stroke-width: 3.6; stroke-dasharray: none; }
+.link.tier-documented:not(.in-path):not(.ghost):not(.glow) { stroke: var(--documented); stroke-width: 3.6; stroke-dasharray: none; }
 .link.tier-published:not(.in-path):not(.ghost):not(.glow) { stroke: var(--published); stroke-width: 2.4; stroke-dasharray: 14 4; }
 /* far out, every line is a 2px hairline (base.css) */
 .lod-far .link:is(.tier-documented, .tier-published):not(.in-path):not(.ghost):not(.glow) { stroke-width: 2px; }

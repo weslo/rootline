@@ -30,7 +30,7 @@ colors:
   gold: "#d4ae55"
   accent: "#7f5d14"
   accent-soft: "#efe3c2"
-  documented: "#ece8de"
+  documented: "#f4f2ec"
   published: "#cfd4d6"
   compiled: "#aab2b7"
   tradition: "#9aa3a8"

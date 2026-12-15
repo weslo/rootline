@@ -110,7 +110,7 @@ export const DEFAULT_PALETTE: Palette = {
   strata: ['#424b53', '#3d454d', '#373f46', '#323940', '#2d3439', '#36322e', '#312e2b', '#2b2a29', '#252628', '#1f2124'],
   mist: '#8d97a0',
   // line colours on slate, strongest to weakest evidence
-  documented: '#ece8de',
+  documented: '#f4f2ec',
   published: '#cfd4d6',
   compiled: '#aab2b7',
   tradition: '#9aa3a8',
