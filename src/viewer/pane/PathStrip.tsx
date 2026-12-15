@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Indexed } from '../lib/data';
 import { CloseIcon } from '../lib/icons';
 
@@ -7,6 +7,14 @@ function Arrow({ dir }: { dir: 'up' | 'down' }) {
   return (
     <svg className="icon" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={dir === 'up' ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'} />
+    </svg>
+  );
+}
+
+function Chevron({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg className="icon" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
     </svg>
   );
 }
@@ -25,6 +33,9 @@ interface Props {
   onHide: () => void;
 }
 
+/** room the count of hidden names takes at either end of the row */
+const COUNT_W = 66;
+
 /**
  * Where you are on a traced line, and a way to walk it: one generation up or
  * further back, or straight to any name along it. Each step opens that person;
@@ -39,6 +50,9 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
   // on is gone once the step lands (the far end has no parents to offer), focus stays
   // in the strip
   const stepped = useRef<string | null>(null);
+  // how many names are scrolled out of sight at each end of the row
+  // and where the names wholly in sight start and end (px from the row's left edge)
+  const [hidden, setHidden] = useState({ before: 0, after: 0, from: 0, to: 0 });
   // read top-down, as the tree is drawn: the first person, then each generation back
   const line = [...path].reverse();
   const at = line.indexOf(currentId);
@@ -55,14 +69,62 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     return year && line.some((o) => o !== id && given(o) === g) ? `${g} (${year})` : g;
   };
 
-  // keep the current name in the middle of the row as the reader walks
+  /** count the names not wholly in sight at either end of the row, where a count takes
+   *  COUNT_W; everything outside the names that are wholly in sight fades away */
+  const measure = () => {
+    const ol = listRef.current;
+    const names = ol ? [...ol.querySelectorAll<HTMLElement>('.ts-name')].map((b) => [b.offsetLeft, b.offsetLeft + b.offsetWidth]) : [];
+    const l = ol?.scrollLeft ?? 0;
+    const w = ol?.clientWidth ?? 0;
+    const cut = (gl: number, gr: number) => {
+      // (offsets are whole pixels, so allow two for rounding)
+      const inSight = names.filter(([a, b]) => a >= l + gl - 2 && b <= l + w - gr + 2);
+      return { inSight, before: names.filter(([a]) => a < l + gl - 2).length, after: names.filter(([, b]) => b > l + w - gr + 2).length };
+    };
+    // first as the row sits, then with room for a count at each end that needs one
+    let k = cut(0, 0);
+    if (k.before || k.after) k = cut(k.before ? COUNT_W : 0, k.after ? COUNT_W : 0);
+    const from = k.before && k.inSight.length ? k.inSight[0][0] - l : 0;
+    const to = k.after && k.inSight.length ? k.inSight[k.inSight.length - 1][1] - l : w;
+    const next = { before: k.before, after: k.after, from: Math.round(from), to: Math.round(to) };
+    setHidden((h) => (h.before === next.before && h.after === next.after && h.from === next.from && h.to === next.to ? h : next));
+  };
+
+  // keep the current name near the middle of the row as the reader walks, with the
+  // first name in sight starting whole, just clear of the count (the counts follow
+  // the scroll as it goes)
   useLayoutEffect(() => {
     const ol = listRef.current;
-    const el = ol?.querySelector<HTMLElement>('[aria-current]');
-    if (!ol || !el) return;
-    const left = el.offsetLeft - (ol.clientWidth - el.offsetWidth) / 2;
-    ol.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [currentId, reducedMotion]);
+    const cur = ol?.querySelector<HTMLElement>('[aria-current]');
+    if (!ol || !cur) return;
+    const w = ol.clientWidth;
+    const max = ol.scrollWidth - w;
+    const ideal = cur.offsetLeft - (w - cur.offsetWidth) / 2;
+    const fits = (x: number) => cur.offsetLeft >= x + (x > 0 ? COUNT_W : 0) && cur.offsetLeft + cur.offsetWidth <= x + w - (x < max ? COUNT_W : 0);
+    let left = Math.min(max, Math.max(0, ideal));
+    let best = Infinity;
+    for (const b of ol.querySelectorAll<HTMLElement>('.ts-name')) {
+      const x = Math.min(max, Math.max(0, b.offsetLeft - COUNT_W));
+      if (fits(x) && Math.abs(x - ideal) < best) {
+        best = Math.abs(x - ideal);
+        left = x;
+      }
+    }
+    ol.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' });
+    measure();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentId, n, reducedMotion]);
+
+  // and recount whenever the row changes width (the panel opens, the window turns)
+  const hasRow = n > 1;
+  useEffect(() => {
+    const ol = listRef.current;
+    if (!ol || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(ol);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasRow]);
 
   // a step that took away the button it was pressed on (the far end, with no parents
   // to offer) leaves focus on the step up rather than dropping it to the page
@@ -111,6 +173,11 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
         .sort((x, y) => sexRank(x.a) - sexRank(y.a));
   const others = !back && !parents.length && (data.parentsOf.get(oldest) ?? []).some((r) => r.status !== 'preferred');
   const role = (id: string) => (sex(id) === 'M' ? 'Father' : sex(id) === 'F' ? 'Mother' : 'Parent');
+  // a parent who shares the far end's surname goes by their given name, to keep the steps short
+  const parentName = (id: string) => {
+    const p = data.people.get(id)!;
+    return p.given && p.surname && p.surname === data.people.get(oldest)?.surname ? p.given : p.name;
+  };
   // the strip goes with the line: focus moves to the panel's own Trace button (or its name)
   const hide = () => {
     const pane = navRef.current?.closest<HTMLElement>('.pane');
@@ -177,7 +244,7 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
             >
               <Arrow dir="down" />
               <span>
-                <span className="ts-role">{role(id)}:</span> {data.people.get(id)!.name}
+                <span className="ts-role">{role(id)}:</span> {parentName(id)}
               </span>
             </button>
           ),
@@ -188,16 +255,34 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
           {others ? `Only other possible parents are recorded for ${given(oldest)}.` : `No parents recorded for ${given(oldest)} yet.`}
         </p>
       )}
-      {n > 1 && (
-        <ol className="ts-names" ref={listRef}>
-          {line.map((id, k) => (
-            <li key={id}>
-              <button className="ts-name" aria-current={k === at ? 'step' : undefined} onClick={() => onSelect(id)}>
-                {label(id)}
-              </button>
-            </li>
-          ))}
-        </ol>
+      {hasRow && (
+        // names scrolled out of sight fade at the edge, with a count of how many
+        <div
+          className={`ts-row${hidden.before || hidden.after ? ' clipped' : ''}`}
+          style={{ '--from': `${hidden.from}px`, '--to': `${hidden.to}px` } as CSSProperties}
+        >
+          <ol className="ts-names" ref={listRef} onScroll={measure}>
+            {line.map((id, k) => (
+              <li key={id}>
+                <button className="ts-name" aria-current={k === at ? 'step' : undefined} onClick={() => onSelect(id)}>
+                  {label(id)}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {hidden.before > 0 && (
+            <span className="ts-more ts-more-start" aria-hidden="true">
+              <Chevron dir="left" />
+              {hidden.before} more
+            </span>
+          )}
+          {hidden.after > 0 && (
+            <span className="ts-more ts-more-end" aria-hidden="true">
+              {hidden.after} more
+              <Chevron dir="right" />
+            </span>
+          )}
+        </div>
       )}
     </nav>
   );

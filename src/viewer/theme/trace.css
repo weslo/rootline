@@ -16,10 +16,25 @@
 .ts-parent { max-width: 100%; text-align: left; line-height: 1.25; padding-block: 6px; }
 .ts-parent .ts-role { color: var(--cut-dim); }
 .ts-end { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
+/* the row of names: when it is longer than the panel, the names out of sight fade at
+   the edge under a count of how many there are */
+.ts-row { position: relative; margin: 6px 0 0; }
 .ts-names {
-  position: relative; display: flex; align-items: center; margin: 6px 0 0; padding: 0 0 2px; list-style: none;
+  position: relative; display: flex; align-items: center; margin: 0; padding: 0 0 2px; list-style: none;
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--stone-edge) transparent;
 }
+/* only the names wholly in sight show (--from to --to, set by PathStrip.tsx, leaving
+   66px for a count at an end that has one); the rest fade out under the counts */
+.ts-row.clipped .ts-names {
+  --fade: linear-gradient(to right, transparent calc(var(--from) - 14px), #000 var(--from), #000 var(--to), transparent calc(var(--to) + 14px));
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+.ts-more {
+  position: absolute; top: 0; bottom: 2px; display: flex; align-items: center; gap: 2px; pointer-events: none;
+  font-size: 14px; color: var(--ink-soft); white-space: nowrap;
+}
+.ts-more-start { left: 0; padding-right: 12px; background: linear-gradient(to right, var(--surface) calc(100% - 12px), transparent); }
+.ts-more-end { right: 0; padding-left: 12px; background: linear-gradient(to left, var(--surface) calc(100% - 12px), transparent); }
 .ts-names li { flex: none; display: flex; align-items: center; }
 /* a short groove between names, like the lines in the tree */
 .ts-names li + li::before { content: ''; flex: none; width: 10px; height: 2px; border-radius: 1px; background: var(--stone-edge); }
