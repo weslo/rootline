@@ -276,7 +276,21 @@ export function Scene(props: Props) {
     if (!cam) return;
     positionEraLabels(cam.current());
     const t = window.setTimeout(() => cullSurnames(cam.current()), 700);
-    return () => window.clearTimeout(t);
+    // zooming out stops where the whole tree fits, not at a speck
+    const floor = () => {
+      const svg = svgRef.current;
+      if (!svg || !layout.nodes.length) return;
+      const ys = layout.nodes.map((n) => n.y);
+      const tall = Math.max(...ys) - Math.min(...ys) + 2 * props.cardH;
+      const fit = Math.min((svg.clientWidth || window.innerWidth) / layout.width, (svg.clientHeight || window.innerHeight) / tall);
+      cam.setMinZoom(Math.max(0.02, Math.min(READABLE_K, fit * 0.9)));
+    };
+    floor();
+    window.addEventListener('resize', floor);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', floor);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
 
