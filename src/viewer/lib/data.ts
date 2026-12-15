@@ -65,25 +65,27 @@ export const TIER_HELP: Record<Tier, string> = {
   legend: 'A story, not evidence',
 };
 
-/** "12 Mar 1746/47 – 3 Jan 1809"; living people show only their birth year */
+/** "12 Mar 1746/47 – 3 Jan 1809". "born 1996" is kept for the living; someone who has
+ *  died but has no recorded death reads "born c. 1858, death not recorded". */
 export function lifeSpan(p: BundlePerson): string {
   const b = p.birth?.text;
   const d = p.death?.text;
   if (p.living) return b ? `born ${b}` : '';
   if (b && d) return `${b} – ${d}`;
-  if (b) return `born ${b}`;
+  if (b) return `born ${b}, death not recorded`;
   if (d) return `died ${d}`;
   return '';
 }
 
-/** years only, for name plates and search results: "c. 1720 – 1790" */
+/** years only, for name plates and search results: "c. 1720 – 1790", "c. 1858 – ?" */
 export function shortSpan(p: BundlePerson): string {
   const by = p.birth?.year;
   const dy = p.death?.year;
-  const est = p.birth?.estimated ? 'c. ' : '';
+  // an estimate, or a recorded "about": the same "c." the panel shows
+  const est = p.birth?.estimated || /^(c\.|about)\s/i.test(p.birth?.text ?? '') ? 'c. ' : '';
   if (p.living) return by ? `born ${by}` : '';
   if (by && dy) return `${est}${by} – ${dy}`;
-  if (by) return `born ${est}${by}`;
+  if (by) return `${est}${by} – ?`;
   if (dy) return `died ${dy}`;
   return '';
 }
