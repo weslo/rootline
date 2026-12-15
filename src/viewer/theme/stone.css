@@ -18,3 +18,11 @@
 /* and a fine gold setting just outside it: a ring only the opened person wears */
 .card-ring { display: none; fill: none; stroke: var(--gold); stroke-width: 1.75; pointer-events: none; }
 .scene .person.selected.in-path .card-ring { display: block; }
+
+/* ---------------------------------------------------------------- era names */
+/* Scene.tsx places each name where it covers nothing: the left edge, else the right
+   edge (set ragged-left), else the name without its years, then the name set
+   narrower. The narrow form keeps the 14px floor and gives up tracking, not size. */
+.era-label.era-right { text-align: right; }
+.era-label.era-compact .era-years { display: none; }
+.era-label.era-small .era-name { font-size: 14px; letter-spacing: .06em; }

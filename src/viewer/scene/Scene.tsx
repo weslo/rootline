@@ -39,6 +39,16 @@ interface Props {
 }
 
 type Pos = { x: MotionValue<number>; y: MotionValue<number> };
+/** a screen box: left, top, right, bottom */
+type Box = [number, number, number, number];
+/** the forms an era name takes, widest first: name and years; the name alone; the name alone, set narrower */
+const ERA_FIT = ['', ' era-compact', ' era-compact era-small'];
+
+/** where a far-zoom surname sits on screen, for its dot at (sx, sy) (see .surname-text) */
+function surnameBox(n: LayoutNode, sx: number, sy: number): Box {
+  const w = (familyName(n.person)?.length ?? 4) * 9.6 + 10;
+  return [sx - w / 2, sy - 11, sx + w / 2, sy + 11];
+}
 
 const LOD = [
   { cls: 'lod-far', max: 0.42 },
@@ -77,7 +87,10 @@ export function Scene(props: Props) {
   const onHoverRef = useRef(props.onHover);
   onHoverRef.current = props.onHover;
   const posRef = useRef(new Map<string, Pos>());
-  const labelSize = useRef(new Map<number, [number, number, number]>());
+  const labelSize = useRef(new Map<string, [number, number, number]>());
+  /** plates showing a Fold control below them (a branch opened here with "+N more") */
+  const foldRef = useRef(new Set<string>());
+  const altNotesRef = useRef<Array<{ id: string; x: number; y: number }>>([]);
   const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -184,62 +197,157 @@ export function Scene(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** era labels: stick to the top of the visible part of their band; hide when squeezed */
   /**
-   * Era plaques: each sits at the top of the visible part of its layer, then slides
-   * down past any name plate it would cover; with no clear spot in its layer it
-   * steps aside until the view moves.
+   * Era names. Every layer in view carries its name: at the top of the visible part
+   * of the layer on the left edge if that is clear, else on the right edge, else the
+   * name alone (no years), then the name alone set narrower, and only then lower in
+   * the layer or in a gap between plates. Clear means clear of every plate (with its
+   * ×N badge and "+N more"), the "other possible parents" notes, the corner dock, the
+   * panel or sheet, the names already placed and, at far zoom, the dots and the
+   * surnames showing. A layer only a sliver of which is in view keeps no name.
    */
   const positionEraLabels = (t: ZoomTransform) => {
     const el = eraRef.current;
-    if (!el) return;
+    const svg = svgRef.current;
+    if (!el || !svg) return;
     const kids = el.children;
     const L = layoutRef.current;
     const bands = L.bands;
-    const h = el.clientHeight || window.innerHeight;
-    // screen boxes of the name plates near the left edge, where the plaques sit
-    const cards: Array<[number, number, number, number]> = [];
+    const { w: cardW, h: cardH } = cardRef.current;
+    // the open stone: left of the panel, above the sheet
+    const area = openStone();
+    const right = area.w;
+    const bottom = area.h;
+    const obstacles: Box[] = [];
     if (t.k > 0.42) {
-      const cw = (props.cardW / 2) * t.k;
-      const ch = (props.cardH / 2) * t.k;
+      const cw = (cardW / 2) * t.k;
+      const ch = (cardH / 2) * t.k;
+      const near = t.k > 1.35;
       for (const n of L.nodes) {
         const p = posRef.current.get(n.id);
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
-        if (x - cw > 300 || x + cw < 0 || y + ch < 0 || y - ch > h) continue;
-        // the ×N badge is the only mark that hangs above a plate
-        cards.push([x - cw, y - ch - (n.person.paths > 1 ? 20 * t.k : 0), x + cw, y + ch + (n.hiddenAncestors ? 46 * t.k : 0)]);
+        // the ×N badge hangs above a plate; "+N more" (or Fold) below; a thumbnail beside it up close
+        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 20 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * t.k : 0)];
+        if (box[2] < 0 || box[0] > right || box[3] < 0 || box[1] > bottom) continue;
+        obstacles.push(box);
+      }
+      for (const a of altNotesRef.current) obstacles.push([(a.x - 88) * t.k + t.x, (a.y - 15) * t.k + t.y, (a.x + 88) * t.k + t.x, (a.y + 13) * t.k + t.y]);
+    } else {
+      // far: the dots, and the surnames the cull left showing
+      for (const n of L.nodes) {
+        const p = posRef.current.get(n.id);
+        const x = (p ? p.x.get() : n.x) * t.k + t.x;
+        const y = (p ? p.y.get() : n.y) * t.k + t.y;
+        if (x < -20 || x > right + 20 || y < -20 || y > bottom + 20) continue;
+        obstacles.push([x - 6, y - 6, x + 6, y + 6]);
+      }
+      for (const s of surnameRef.current?.querySelectorAll<SVGGElement>('g.surname') ?? []) {
+        if (s.style.display === 'none') continue;
+        const n = L.byId.get(s.dataset.id!);
+        const p = posRef.current.get(s.dataset.id!);
+        if (n && p) obstacles.push(surnameBox(n, p.x.get() * t.k + t.x, p.y.get() * t.k + t.y));
       }
     }
-    if (dockBox.current) cards.push(dockBox.current);
-    let lastBottom = -Infinity;
+    if (dockBox.current) obstacles.push(dockBox.current);
+    const hits = (x: number, y: number, w: number, h: number) => obstacles.find(([a, b, c, d]) => x < c + 4 && x + w > a - 4 && y < d + 4 && y + h > b - 4);
+    /** the highest clear top for a w×h name at x, from `lo` down to `last` */
+    const scan = (x: number, w: number, h: number, lo: number, last: number) => {
+      for (let y = lo; y <= last; ) {
+        const hit = hits(x, y, w, h);
+        if (!hit) return y;
+        y = Math.max(y + 2, hit[3] + 4); // jump below what it hit
+      }
+      return null;
+    };
     for (let i = 0; i < bands.length && i < kids.length; i++) {
       const b = bands[i];
-      const y0 = b.y0 * t.k + t.y;
-      const y1 = b.y1 * t.k + t.y;
       const node = kids[i] as HTMLElement;
-      let size = labelSize.current.get(i);
-      if (!size || !size[1]) {
-        node.style.display = '';
-        size = [node.offsetLeft, node.offsetWidth, node.offsetHeight];
-        labelSize.current.set(i, size);
+      const base = `era-label${b.era.mist ? ' era-mist' : ''}`;
+      const lo = Math.max(b.y0 * t.k + t.y + 8, TOP);
+      // the deepest layer's stone runs on below the tree (see .strata), and so does its name
+      const hi = Math.min(i === bands.length - 1 ? Infinity : b.y1 * t.k + t.y, bottom) - 6;
+      const fits = ERA_FIT.map((v) => eraSize(i, v, node, base));
+      const lx = fits[0][0];
+      if (hi - lo < Math.min(...fits.map((f) => f[2]))) {
+        node.style.display = 'none';
+        continue;
       }
-      const [lx, lw, lh] = size;
-      let top = Math.max(y0 + 10, TOP, lastBottom + 6);
-      const last = Math.min(y1, h) - lh - 6;
-      let placed = false;
-      for (; top <= last; top += 10) {
-        const hit = cards.find(([a, b2, c, d]) => lx < c + 4 && lx + lw > a - 4 && top < d + 4 && top + lh > b2 - 4);
-        if (!hit) { placed = true; break; }
-        top = hit[3] + 4 - 10; // jump below the plate it hit
+      type Spot = { v: number; side: 'left' | 'right' | 'gap'; x: number; y: number };
+      const xFor = (v: number, side: 'left' | 'right') => (side === 'left' ? lx : right - lx - fits[v][1]);
+      const tryAt = (v: number, side: 'left' | 'right', last: number): Spot | null => {
+        const [, w, h] = fits[v];
+        const x = xFor(v, side);
+        if (x < lx) return null;
+        const y = scan(x, w, h, lo, Math.min(last, hi - h));
+        return y === null ? null : { v, side, x, y };
+      };
+      // the fullest form that fits, on the left edge where it can
+      const order: Array<[number, 'left' | 'right']> = [];
+      for (let v = 0; v < ERA_FIT.length; v++) for (const side of ['left', 'right'] as const) order.push([v, side]);
+      let spot: Spot | null = null;
+      // near the top of the layer first (no drifting to mid-layer), then anywhere in it
+      const nearLast = lo + Math.max(64, 0.35 * (hi - lo));
+      for (const last of [nearLast, hi]) {
+        for (const [v, side] of order) if ((spot = tryAt(v, side, last))) break;
+        if (spot) break;
       }
-      node.style.display = placed ? '' : 'none';
-      if (!placed) continue;
-      node.style.transform = `translateY(${top}px)`;
-      lastBottom = top + lh;
+      // a gap between plates, in the shorter forms
+      if (!spot) {
+        for (let v = 1; v < ERA_FIT.length && !spot; v++) {
+          const [, w, h] = fits[v];
+          const xs = obstacles.flatMap(([a, , c]) => [c + 12, a - 12 - w]).filter((x) => x >= lx && x + w <= right - lx);
+          for (const x of xs) {
+            const y = scan(x, w, h, lo, hi - h);
+            if (y !== null && (!spot || y < spot.y)) spot = { v, side: 'gap', x, y };
+          }
+        }
+      }
+      // nowhere clear: the narrowest form where it covers least, rather than no name at all
+      if (!spot) {
+        const v = ERA_FIT.length - 1;
+        const [, w, h] = fits[v];
+        let best = Infinity;
+        for (const side of ['left', 'right'] as const) {
+          const x = xFor(v, side);
+          for (let y = lo; y <= hi - h; y += 4) {
+            const cover = obstacles.reduce((s, [a, bb, c, d]) => s + Math.max(0, Math.min(c, x + w) - Math.max(a, x)) * Math.max(0, Math.min(d, y + h) - Math.max(bb, y)), 0);
+            if (cover < best) {
+              best = cover;
+              spot = { v, side, x, y };
+            }
+          }
+        }
+      }
+      if (!spot) {
+        node.style.display = 'none';
+        continue;
+      }
+      const cls = `${base}${ERA_FIT[spot.v]}${spot.side === 'right' ? ' era-right' : ''}`;
+      if (node.className !== cls) node.className = cls;
+      node.style.display = '';
+      node.style.transform = `translate(${Math.round(spot.x - lx)}px, ${Math.round(spot.y)}px)`;
+      // names below keep clear of this one
+      obstacles.push([spot.x, spot.y, spot.x + fits[spot.v][1], spot.y + fits[spot.v][2]]);
     }
   };
 
+  /** an era name's [left, width, height] in a given form, measured once per breakpoint and font */
+  const eraSize = (i: number, v: string, node: HTMLElement, base: string) => {
+    const key = `${i}${v}`;
+    let s = labelSize.current.get(key);
+    if (!s || !s[1]) {
+      const cls = node.className;
+      const display = node.style.display;
+      node.className = base + v;
+      node.style.display = '';
+      s = [node.offsetLeft, node.offsetWidth, node.offsetHeight];
+      node.className = cls;
+      node.style.display = display;
+      labelSize.current.set(key, s);
+    }
+    return s;
+  };
 
   /** far zoom: hide surname labels that would collide on screen (greedy, by priority) */
   const cullSurnames = (t: ZoomTransform) => {
@@ -249,26 +357,35 @@ export function Scene(props: Props) {
     g.style.setProperty('--k', String(t.k));
     lastK.current = t.k;
     const els = [...g.querySelectorAll<SVGGElement>('g.surname')];
-    const taken: Array<[number, number, number, number]> = [];
+    const taken: Box[] = [];
+    // a surname never covers someone else's dot
+    const dots: Array<{ id: string; box: Box }> = [];
+    for (const n of layoutRef.current.nodes) {
+      const p = posRef.current.get(n.id);
+      if (!p) continue;
+      const x = p.x.get() * t.k + t.x;
+      const y = p.y.get() * t.k + t.y;
+      dots.push({ id: n.id, box: [x - 5, y - 5, x + 5, y + 5] });
+    }
     const items = els
       .map((el) => {
         const id = el.dataset.id!;
         const n = layoutRef.current.byId.get(id);
         const p = posRef.current.get(id);
         if (!n || !p) return null;
-        const sx = p.x.get() * t.k + t.x;
-        const sy = p.y.get() * t.k + t.y;
-        const w = (familyName(n.person)?.length ?? 4) * 9.6 + 10;
-        return { el, n, box: [sx - w / 2, sy - 11, sx + w / 2, sy + 11] as [number, number, number, number] };
+        return { el, n, box: surnameBox(n, p.x.get() * t.k + t.x, p.y.get() * t.k + t.y) };
       })
-      .filter(Boolean) as Array<{ el: SVGGElement; n: LayoutNode; box: [number, number, number, number] }>;
+      .filter(Boolean) as Array<{ el: SVGGElement; n: LayoutNode; box: Box }>;
     items.sort((a, b) => Number(a.n.ghost) - Number(b.n.ghost) || a.n.depth - b.n.depth);
     for (const it of items) {
       const [x0, y0, x1, y1] = it.box;
-      const hit = taken.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b);
+      const over = ([a, b, c, d]: Box) => x0 < c && x1 > a && y0 < d && y1 > b;
+      const hit = taken.some(over) || dots.some((d) => d.id !== it.n.id && over(d.box));
       it.el.style.display = hit ? 'none' : '';
       if (!hit) taken.push(it.box);
     }
+    // the era names step around the surnames now showing
+    positionEraLabels(t);
   };
 
   useEffect(() => {
@@ -307,7 +424,7 @@ export function Scene(props: Props) {
     pos.set(n.id, { x: motionValue(cp ? cp.x.get() : n.x), y: motionValue(cp ? cp.y.get() : n.y) });
   }
   useEffect(() => {
-    const anims: Array<{ stop: () => void }> = [];
+    const anims: Array<{ stop: () => void; finished: Promise<unknown> }> = [];
     for (const n of layout.nodes) {
       const p = pos.get(n.id)!;
       if (reducedMotion) {
@@ -319,7 +436,34 @@ export function Scene(props: Props) {
         if (p.y.get() !== n.y) anims.push(animate(p.y, n.y, spring));
       }
     }
-    return () => anims.forEach((a) => a.stop());
+    // the era names (and far-zoom surnames) keep clear of plates on the move, and
+    // settle again where the springs come to rest: a name placed against the old
+    // positions would sit on a plate that has since arrived
+    const cam = cameraRef.current;
+    let live = true;
+    let raf = 0;
+    const settle = () => {
+      if (!live || !cam) return;
+      positionEraLabels(cam.current());
+      cullSurnames(cam.current());
+    };
+    if (anims.length) {
+      const follow = () => {
+        if (!live || !cam) return;
+        positionEraLabels(cam.current());
+        raf = requestAnimationFrame(follow);
+      };
+      raf = requestAnimationFrame(follow);
+      void Promise.all(anims.map((a) => a.finished)).then(() => {
+        cancelAnimationFrame(raf);
+        settle();
+      });
+    } else settle();
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+      anims.forEach((a) => a.stop());
+    };
   }, [layout, reducedMotion, pos]);
 
   const worldPos = (id: string) => {
@@ -543,6 +687,7 @@ export function Scene(props: Props) {
     }
     return out;
   }, [layout, props.cardW, props.cardH]);
+  altNotesRef.current = altNotes;
   return (
     <div ref={wrapRef} className={`scene lens-${props.lens}`}>
       <svg
