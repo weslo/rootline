@@ -12,7 +12,7 @@ export interface SceneHandle {
   /** fly to a person; `instant` jumps there (a link opened straight to someone) */
   focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
   /** animate the camera so all the given people fit on screen */
-  /** if the people don't fit at reading size, keep `anchor` in view at reading size instead */
+  /** if the people don't fit at reading size, frame `anchor` and the next few ids after it instead */
   fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number; anchor?: string }) => Promise<void>;
   /** a person's centre in client (viewport) coordinates, with the current zoom */
   screenPos: (id: string) => { x: number; y: number; k: number } | null;
@@ -102,8 +102,9 @@ export function Scene(props: Props) {
       const L = layoutRef.current;
       const frame = (depth: number) => {
         const pts = L.nodes.filter((n) => !n.ghost && n.depth <= depth);
-        const x0 = Math.min(...pts.map((p) => p.x)) - props.cardW / 2 - 40;
-        const x1 = Math.max(...pts.map((p) => p.x)) + props.cardW / 2 + 40;
+        const side = w > 900 ? 40 : 14;
+        const x0 = Math.min(...pts.map((p) => p.x)) - props.cardW / 2 - side;
+        const x1 = Math.max(...pts.map((p) => p.x)) + props.cardW / 2 + side;
         // room above the first person for the era name
         const y0 = Math.min(...pts.map((p) => p.y)) - props.cardH / 2 - 64;
         const y1 = Math.max(...pts.map((p) => p.y)) + props.cardH / 2 + 70;
@@ -279,29 +280,35 @@ export function Scene(props: Props) {
     },
     fit: async (ids, opts = {}) => {
       const cam = cameraRef.current;
-      const pts = ids.map((id) => layoutRef.current.byId.get(id)).filter(Boolean) as LayoutNode[];
-      if (!cam || !pts.length) return;
+      const L = layoutRef.current;
+      const nodesOf = (xs: string[]) => xs.map((id) => L.byId.get(id)).filter(Boolean) as LayoutNode[];
+      if (!cam || !nodesOf(ids).length) return;
       const pad = opts.pad ?? 120;
-      const x0 = Math.min(...pts.map((p) => p.x)) - props.cardW / 2 - pad;
-      const x1 = Math.max(...pts.map((p) => p.x)) + props.cardW / 2 + pad;
-      const y0 = Math.min(...pts.map((p) => p.y)) - props.cardH / 2 - pad;
-      const y1 = Math.max(...pts.map((p) => p.y)) + props.cardH / 2 + pad;
       const svg = svgRef.current!;
       const paneW = window.innerWidth > 900 && document.querySelector('.pane') ? 440 : 0;
       const sheetH = window.innerWidth <= 900 && document.querySelector('.pane') ? svg.clientHeight * 0.64 : 0;
       const vw = svg.clientWidth - paneW;
       const vh = svg.clientHeight - sheetH;
-      const k = Math.min(opts.maxK ?? 1.1, vw / (x1 - x0), vh / (y1 - y0));
-      const fx = (vw / 2) / svg.clientWidth;
-      const a = opts.anchor ? layoutRef.current.byId.get(opts.anchor) : undefined;
-      if (a && k < READABLE_K) {
-        // too long to read whole: stay at reading size with the person low in
-        // the view, so the gold line climbs from them toward the first person
-        await cam.flyTo(a.x, a.y, READABLE_K, { fx, fy: (vh * 0.74) / svg.clientHeight, duration: opts.duration });
-        return;
+      const frameOf = (pts: LayoutNode[], p: number) => {
+        const x0 = Math.min(...pts.map((n) => n.x)) - props.cardW / 2 - p;
+        const x1 = Math.max(...pts.map((n) => n.x)) + props.cardW / 2 + p;
+        const y0 = Math.min(...pts.map((n) => n.y)) - props.cardH / 2 - p;
+        const y1 = Math.max(...pts.map((n) => n.y)) + props.cardH / 2 + p;
+        return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min(opts.maxK ?? 1.1, vw / (x1 - x0), vh / (y1 - y0)) };
+      };
+      let f = frameOf(nodesOf(ids), pad);
+      if (f.k < READABLE_K && opts.anchor) {
+        // too long to read whole: frame the person and the next few people along
+        // the line (ids run from the person toward the first person), as many as
+        // fit at reading size, so the gold leads up into the open stone
+        const i = Math.max(0, ids.indexOf(opts.anchor));
+        for (let n = 4; n >= 1; n--) {
+          f = frameOf(nodesOf(ids.slice(i, i + n)), 48);
+          if (f.k >= READABLE_K || n === 1) break;
+        }
+        f = { ...f, k: Math.max(READABLE_K, f.k) };
       }
-      const fy = (vh / 2) / svg.clientHeight;
-      await cam.flyTo((x0 + x1) / 2, (y0 + y1) / 2, k, { fx, fy, duration: opts.duration });
+      await cam.flyTo(f.cx, f.cy, f.k, { fx: (vw / 2) / svg.clientWidth, fy: (vh / 2) / svg.clientHeight, duration: opts.duration });
     },
     screenPos: (id: string) => {
       const n = layoutRef.current.byId.get(id);
