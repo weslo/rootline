@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Tier } from '../../schema/records';
 import type { Indexed } from '../lib/data';
-import { TIER_HELP, TIER_LABEL } from '../lib/data';
+import { KIND_LABEL, TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon } from '../lib/icons';
 import { SocietyMark, societyOrder } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
+/** facts in the panel's order: born, died, married, … parents, then anything else */
+const KIND_ORDER = Object.keys(KIND_LABEL);
+const kindRank = (k: string) => (KIND_ORDER.includes(k) ? KIND_ORDER.indexOf(k) : KIND_ORDER.length);
 
 /** A line as the stone draws it: the scene's own line classes (colour, width, dash) on a small
  *  swatch of slate, so the key can't drift from the tree. */
@@ -75,7 +78,20 @@ export function Guide(props: {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   const cited = new Map<string, number>();
-  for (const c of b.claims) for (const x of c.citations) cited.set(x.sourceId, (cited.get(x.sourceId) ?? 0) + 1);
+  // and the kinds of fact each source tells, in the panel's words ("Born, Married, Parents")
+  const kinds = new Map<string, Set<string>>();
+  for (const c of b.claims) {
+    for (const x of c.citations) {
+      cited.set(x.sourceId, (cited.get(x.sourceId) ?? 0) + 1);
+      if (!kinds.has(x.sourceId)) kinds.set(x.sourceId, new Set());
+      kinds.get(x.sourceId)!.add(c.kind);
+    }
+  }
+  const kindsOf = (id: string) =>
+    [...(kinds.get(id) ?? [])]
+      .sort((x, y) => kindRank(x) - kindRank(y))
+      .map((k) => KIND_LABEL[k] ?? k)
+      .join(', ');
   const sources = [...b.sources].filter((s) => cited.get(s.id)).sort((x, y) => (cited.get(y.id) ?? 0) - (cited.get(x.id) ?? 0));
   const root = data.people.get(b.meta.rootId);
   const rootName = root?.given ?? root?.name ?? 'The first person';
@@ -217,7 +233,10 @@ export function Guide(props: {
                 <li key={s.id}>
                   {s.title}
                   {s.author ? `, ${s.author}` : ''}
-                  {s.year ? ` (${s.year})` : ''} <span className="muted">·{'\u00a0'}{n(cited.get(s.id) ?? 0, 'fact', 'facts')}</span>
+                  {s.year ? ` (${s.year})` : ''}{' '}
+                  <span className="muted">
+                    ·{'\u00a0'}{n(cited.get(s.id) ?? 0, 'fact', 'facts')}: {kindsOf(s.id)}
+                  </span>
                 </li>
               ))}
               {sources.length > 14 && <li className="muted">and {n(sources.length - 14, 'more', 'more')}</li>}
