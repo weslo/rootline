@@ -1,0 +1,84 @@
+{
+  "name": "rootline",
+  "version": "0.1.0",
+  "description": "Evidence-first family tree engine: claims with citations, a validator, and a celebratory time-axis viewer.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "rootline": "./bin/rootline.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm build:viewer && pnpm build:cli",
+    "build:cli": "tsup",
+    "build:viewer": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "demo": "node bin/rootline.js dev examples/demo-family",
+    "demo:docs": "tsx scripts/gen-demo-docs.ts",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@vitejs/plugin-react": "^6.0.1",
+    "chokidar": "^4.0.3",
+    "commander": "^15.1.0",
+    "d3-hierarchy": "^3.1.3",
+    "d3-interpolate": "^3.0.2",
+    "d3-scale": "^4.0.3",
+    "d3-selection": "^3.0.1",
+    "d3-shape": "^3.2.1",
+    "d3-zoom": "^3.0.1",
+    "fuse.js": "^7.0.2",
+    "jiti": "^2.7.0",
+    "motion": "^15.0.2",
+    "picocolors": "^1.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/d3-hierarchy": "^3.1.7",
+    "@types/d3-interpolate": "^3.0.4",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-selection": "^3.0.11",
+    "@types/d3-shape": "^3.1.7",
+    "@types/d3-zoom": "^3.0.9",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^10.17.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  }
+}

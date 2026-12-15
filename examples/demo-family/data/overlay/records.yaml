@@ -1,0 +1,160 @@
+# Demo overlay: curated evidence layered over the compiled family file.
+# All sources, places and people are fictional.
+sources:
+  - id: ardane-births
+    title: Ardane County Register of Births
+    kind: vital-record
+    repository: Ardane County Record Office (fictional)
+  - id: ardane-deaths
+    title: Ardane County Register of Deaths
+    kind: vital-record
+    repository: Ardane County Record Office (fictional)
+  - id: harrowmere-parish
+    title: Parish register of St. Brennow, Harrowmere
+    kind: original-record
+    repository: Harrowmere vestry chest (fictional)
+  - id: ashdowns-of-harrowmere
+    title: The Ashdowns of Harrowmere, 1690–1900
+    kind: published-genealogy
+    author: E. M. Tolland
+    year: 1931
+  - id: quarterly
+    title: The Ardane Genealogical Quarterly
+    kind: journal
+    abbreviation: AGQ
+  - id: settlers-society
+    title: Society of First Settlers of Ardane — approved application
+    kind: lineage-application
+    status: approved
+    year: 2015
+  - id: aunt-bea
+    title: Recollections of Beatrix Ashdown, recorded 1988
+    kind: tradition
+  - id: ash-legend
+    title: '"The Ashwarden" — a fireside tale told in the Ashdown family'
+    kind: legend
+
+people:
+  - id: juniper-ashdown-1996
+    living: true
+    facts:
+      - { kind: birth, date: "14 Apr 1996", place: "Kestrel Bay, Ardane", cite: [{ source: ardane-births, locator: "1996, entry 412" }] }
+  - id: tobias-ashdown-1964
+    living: true
+    marriages:
+      - { spouse: marisol-vey-1967, date: "2 Jun 1991", place: "Harrowmere, Ardane", cite: [{ source: settlers-society, locator: "gen. 12" }] }
+  - id: clara-penrose-1934
+    facts:
+      - { kind: birth, date: "9 Feb 1934", place: "Oakhollow, Ardane", cite: [{ source: ardane-births, locator: "1934, entry 77" }] }
+  - id: edmund-ashdown-1931
+    facts:
+      - { kind: birth, date: "3 Mar 1931", place: "Harrowmere, Ardane", cite: [{ source: ardane-births, locator: "1931, entry 198" }] }
+      - { kind: death, date: "21 Oct 2010", place: "Kestrel Bay, Ardane", cite: [{ source: ardane-deaths, locator: "2010, entry 1043" }] }
+      - { kind: occupation, value: Lighthouse keeper, cite: [aunt-bea] }
+    marriages:
+      - { spouse: clara-penrose-1934, date: "12 Aug 1956", place: "Oakhollow, Ardane", cite: [{ source: settlers-society, locator: "gen. 11" }] }
+  - id: walter-ashdown-1899
+    facts:
+      - { kind: military, value: "Ardane Fusiliers, 1917–1919", cite: [{ source: aunt-bea, note: "Medals still in the family" }] }
+    marriages:
+      - { spouse: hester-quayle-1903, date: "4 May 1924", place: "Harrowmere, Ardane", cite: [{ source: harrowmere-parish, locator: "marriages p. 31", media: walter-hester-marriage }] }
+  - id: hester-quayle-1903
+    facts:
+      - { kind: birth, date: "17 Nov 1902", place: "Saltmarsh Reach, Ardane", cite: [{ source: ardane-births, locator: "1902, entry 980" }], note: "The family file says 1903." }
+  - id: amos-penrose-1905
+    marriages:
+      - { spouse: lilian-frost-1908, date: "1929", place: "Oakhollow, Ardane", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 212" }] }
+  # The disputed parentage: a baptism entry names different parents.
+  - id: ezra-vey-1881
+    facts:
+      - { kind: birth, date: "Abt 1881", place: "Brindle Fen, Ardane", cite: [{ source: harrowmere-parish, locator: "baptisms 1881, no. 14", media: ezra-baptism }] }
+    parents:
+      father: abel-vey-1853
+      mother: nora-pike-1858
+      status: preferred
+      cite:
+        - { source: harrowmere-parish, locator: "baptisms 1881, no. 14", quote: "Ezra son of Abel Vey, labourer, & Nora his wife", media: ezra-baptism }
+  - id: abel-vey-1853
+    name: Abel Vey
+    sex: M
+    facts:
+      - { kind: birth, date: "1853", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 240" }] }
+      - { kind: death, date: "1912", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 240" }] }
+    parents: { father: abraham-vey-1825, mother: keziah-doyle-1828, cite: [{ source: ashdowns-of-harrowmere, locator: "p. 239" }] }
+  - id: nora-pike-1858
+    name: Nora Pike
+    sex: F
+    facts:
+      - { kind: birth, date: "Abt 1858", cite: [{ source: harrowmere-parish, locator: "baptisms 1881, no. 14", note: "age implied by the entry" }] }
+  - id: hiram-vey-1850
+    note: Brother of Abel. The family file names him as Ezra's father.
+  - id: obadiah-ashdown-1690
+    facts:
+      - { kind: immigration, date: "1714", place: "Port Sennick, Ardane", value: "Arrived on the brig Patience", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 3" }, { source: settlers-society, locator: "gen. 3" }] }
+      - { kind: office, value: "Selectman of Harrowmere", date: "1731", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 9", media: obadiah-letter }] }
+    parents: { father: thomas-ashdown-1660, mother: joan-merriweather-1665, cite: [{ source: quarterly, locator: "14:2:88" }] }
+  - id: isaac-ashdown-1755
+    facts:
+      - { kind: office, value: "Warden of the Harbour Guild", date: "1801", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 61" }] }
+  - id: lemuel-ashdown-1722
+    facts:
+      - { kind: birth, date: "2 Feb 1722/23", place: "Harrowmere, Ardane", cite: [{ source: harrowmere-parish, locator: "baptisms p. 4" }] }
+
+media:
+  - id: ezra-baptism
+    file: baptism-ezra-1881.png
+    kind: document
+    title: Baptism entry for Ezra Vey, 1881
+    date: "1881"
+    caption: "Placeholder image (fictional). The entry names Abel and Nora Vey as parents."
+    transcriptionStatus: draft
+    transcription: |
+      No. 14. Ezra son of Abel Vey, labourer, & Nora his wife
+      of Brindle Fen, baptised this sixth day of March
+      Signed: J. Penhale, curate
+    regions:
+      - { label: "line 1", kind: line, text: "No. 14. Ezra son of Abel Vey, labourer, & Nora his wife", bbox: [0.1, 0.30, 0.8, 0.08] }
+      - { label: "line 2", kind: line, text: "of Brindle Fen, baptised this sixth day of March", bbox: [0.1, 0.40, 0.8, 0.08] }
+      - { label: "Curate's signature", kind: signature, text: "J. Penhale", bbox: [0.55, 0.62, 0.32, 0.1] }
+    about: [ezra-vey-1881, abel-vey-1853, nora-pike-1858]
+  - id: obadiah-letter
+    file: obadiah-letter-1731.png
+    kind: document
+    title: Letter of Obadiah Ashdown to the Harbour Board, 1731
+    date: "1731"
+    caption: Placeholder image (fictional).
+    transcriptionStatus: draft
+    transcription: |
+      To the Worshipfull Board of the Harbour at Port Sennick
+      Sirs, the new mole is sound & the fishers content
+      your humble servt Obadiah Ashdown
+    regions:
+      - { label: "line 1", kind: line, text: "To the Worshipfull Board of the Harbour at Port Sennick", bbox: [0.1, 0.22, 0.8, 0.08] }
+      - { label: "line 2", kind: line, text: "Sirs, the new mole is sound & the fishers content", bbox: [0.1, 0.34, 0.8, 0.08] }
+      - { label: "Signature", kind: signature, text: "Obadiah Ashdown", bbox: [0.5, 0.7, 0.4, 0.12] }
+    about: [{ id: obadiah-ashdown-1690, attribution: probable }]
+  - id: walter-hester-marriage
+    file: marriage-walter-hester-1924.png
+    kind: document
+    title: Marriage of Walter Ashdown and Hester Quayle, 1924
+    date: "4 May 1924"
+    caption: Placeholder image (fictional).
+    transcriptionStatus: none
+    regions:
+      - { label: "Groom", kind: signature, text: "Walter Ashdown", bbox: [0.1, 0.66, 0.36, 0.1] }
+      - { label: "Bride", kind: signature, text: "Hester Quayle", bbox: [0.54, 0.66, 0.36, 0.1] }
+    about: [walter-ashdown-1899, hester-quayle-1903]
+
+review:
+  - id: demo-ezra
+    about: [ezra-vey-1881, hiram-vey-1850, abel-vey-1853]
+    kind: conflict
+    text: The family file names Hiram Vey as Ezra's father; the 1881 baptism names Hiram's brother Abel. The baptism is preferred; Hiram's line is kept as an alternate branch.
+  - id: demo-legend
+    about: [aldric-the-ashwarden-1150]
+    kind: judgment
+    text: Everything above Walter of the Ash is a family legend. It is drawn in the mist and never counted as evidence.
+  - id: demo-obadiah-letter
+    about: [obadiah-ashdown-1690]
+    kind: attribution
+    text: The 1731 letter is signed "Obadiah Ashdown"; attribution to this Obadiah is probable (no other Obadiah is known in the harbour records).

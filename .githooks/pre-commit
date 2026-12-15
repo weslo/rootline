@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Rootline guardrails: keep real family data out of the public engine.
+#  1. reject GEDCOM / Family Tree Maker files
+#  2. reject pdf/jpg/png/tif anywhere outside examples/
+#  3. reject staged content matching any term in the git-ignored .private-terms file
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+fail=0
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+[ -z "$staged" ] && exit 0
+
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  lower="$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')"
+  case "$lower" in
+    *.ged|*.ftm|*.ftm*)
+      echo "✗ blocked: $f (GEDCOM / Family Tree Maker files never belong in the engine)"; fail=1 ;;
+  esac
+  case "$lower" in
+    examples/*) ;;
+    *.pdf|*.jpg|*.jpeg|*.png|*.tif|*.tiff)
+      echo "✗ blocked: $f (documents and images are only allowed under examples/)"; fail=1 ;;
+  esac
+done <<< "$staged"
+
+terms_file="$root/.private-terms"
+if [ -f "$terms_file" ]; then
+  # one term per line; blank lines and # comments ignored
+  terms="$(grep -vE '^\s*(#|$)' "$terms_file" || true)"
+  if [ -n "$terms" ]; then
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      [ "$f" = ".private-terms" ] && { echo "✗ blocked: .private-terms must never be committed"; fail=1; continue; }
+      while IFS= read -r term; do
+        [ -z "$term" ] && continue
+        if git show ":$f" 2>/dev/null | LC_ALL=C grep -qiwF -- "$term"; then
+          echo "✗ blocked: $f contains a private term (see .private-terms)"; fail=1; break
+        fi
+        if printf '%s' "$f" | LC_ALL=C grep -qiwF -- "$term"; then
+          echo "✗ blocked: path $f contains a private term"; fail=1; break
+        fi
+      done <<< "$terms"
+    done <<< "$staged"
+  fi
+else
+  echo "! warning: no .private-terms file; private-term check skipped" >&2
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "Commit rejected by rootline guardrails." >&2
+  exit 1
+fi

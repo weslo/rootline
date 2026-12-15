@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+.rootline-cache/
+*.log
+.DS_Store
+
+# Never commit real family data into the public engine.
+.private-terms
+*.ged
+*.GED
+*.ftm*
+*.FTM*
+
+.claude/

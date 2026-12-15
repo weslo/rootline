@@ -1,0 +1,48 @@
+importer: t
+sources:
+  - id: tree
+    title: Example compiled tree
+    kind: compiled-tree
+people:
+  - id: 1
+    name: Ada Quill
+    sex: F
+    facts: [{ kind: birth, date: "1990", cite: [{ source: tree, locator: "#1" }] }]
+    parents: { father: 2, mother: 3, cite: [tree] }
+  - id: 2
+    name: Bram Quill
+    facts: [{ kind: birth, date: "1960", cite: [tree] }]
+    parents: { father: 4, mother: 5, cite: [tree] }
+  - id: 3
+    name: Cora Fenwick
+    facts: [{ kind: birth, date: "1962", cite: [tree] }]
+    parents: { father: 6, mother: 7, cite: [tree] }
+  - id: 4
+    name: Dorian Quill
+    facts:
+      - { kind: birth, date: "1930", cite: [tree] }
+      - { kind: death, date: "1925", cite: [tree] }
+    parents: { father: 8, mother: 9, cite: [tree] }
+  - id: 5
+    name: Elsie Marr
+    facts: [{ kind: birth, date: "1935", cite: [tree] }]
+    parents: { father: 8, mother: 9, cite: [tree] }
+  - id: 6
+    name: Felix Fenwick
+    facts: [{ kind: birth, date: "1931" }]
+  - id: 7
+    name: Greta Holm
+  - id: 8
+    name: "Hollis Marr (also #10)"
+    sameAs: [10]
+    facts: [{ kind: birth, date: "1900", cite: [tree] }]
+  - id: 9
+    name: Ivy Stone
+  - id: 10
+    name: "Hollis Marr (also #8)"
+  - id: 11
+    name: Otto Vane
+    facts: [{ kind: birth, date: "1990" }]
+  - id: 12
+    name: Otto Vane
+    facts: [{ kind: birth, date: "1991" }]

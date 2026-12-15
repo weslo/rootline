@@ -1,0 +1,73 @@
+# Demo base layer: a compiled family-tree export. Everything here is invented:
+# people, places and sources. Keys are "demo:<n>", mapped to canonical ids in
+# ../matches.yaml, exactly like a real chart or GEDCOM import.
+importer: demo
+description: Fictional compiled tree for the Rootline demo
+sources:
+  - id: family-file
+    title: Ashdown family tree file (compiled, no citations)
+    kind: compiled-tree
+    author: Cousin Marta Ashdown
+    year: 2009
+people:
+  - { id: 1, name: Juniper Ashdown, sex: F, facts: [{ kind: birth, date: "1996", cite: [family-file] }], parents: { father: 2, mother: 3, cite: [family-file] } }
+  - { id: 2, name: Tobias Ashdown, sex: M, facts: [{ kind: birth, date: "1964", cite: [family-file] }], parents: { father: 4, mother: 5, cite: [family-file] } }
+  - { id: 3, name: Marisol Vey, sex: F, facts: [{ kind: birth, date: "1967", cite: [family-file] }], parents: { father: 6, mother: 7, cite: [family-file] } }
+  - { id: 4, name: Edmund Ashdown, facts: [{ kind: birth, date: "1931", cite: [family-file] }, { kind: death, date: "2010", cite: [family-file] }], parents: { father: 8, mother: 9, cite: [family-file] } }
+  - { id: 5, name: Clara Penrose, facts: [{ kind: birth, date: "1934", cite: [family-file] }], parents: { father: 10, mother: 11, cite: [family-file] } }
+  - { id: 6, name: Rafe Vey, facts: [{ kind: birth, date: "1938", cite: [family-file] }, { kind: death, date: "2001", cite: [family-file] }], parents: { father: 12, mother: 13, cite: [family-file] } }
+  - { id: 7, name: Odile Sarrow, facts: [{ kind: birth, date: "1940", cite: [family-file] }, { kind: death, date: "2019", cite: [family-file] }], parents: { father: 14, mother: 15, cite: [family-file] } }
+  - { id: 8, name: Walter Ashdown, tags: [war-service], facts: [{ kind: birth, date: "1899", cite: [family-file] }, { kind: death, date: "1971", cite: [family-file] }], parents: { father: 16, mother: 17, cite: [family-file] } }
+  - { id: 9, name: Hester Quayle, facts: [{ kind: birth, date: "1903", cite: [family-file] }, { kind: death, date: "1988", cite: [family-file] }], parents: { father: 18, mother: 19, cite: [family-file] } }
+  - { id: 10, name: Amos Penrose, facts: [{ kind: birth, date: "1905", cite: [family-file] }, { kind: death, date: "1966", cite: [family-file] }], parents: { father: 20, mother: 21, cite: [family-file] } }
+  - { id: 11, name: Lilian Frost, facts: [{ kind: birth, date: "1908", cite: [family-file] }, { kind: death, date: "1999", cite: [family-file] }] }
+  - { id: 12, name: Silas Vey, facts: [{ kind: birth, date: "1910", cite: [family-file] }, { kind: death, date: "1975", cite: [family-file] }], parents: { father: 22, mother: 23, cite: [family-file] } }
+  - { id: 13, name: Ruth Calloway, facts: [{ kind: birth, date: "1912", cite: [family-file] }, { kind: death, date: "1980", cite: [family-file] }] }
+  - { id: 14, name: Bertram Sarrow, facts: [{ kind: birth, date: "1911", cite: [family-file] }, { kind: death, date: "1960", cite: [family-file] }] }
+  - { id: 15, name: Agnes Tolley, facts: [{ kind: birth, date: "1915", cite: [family-file] }, { kind: death, date: "2004", cite: [family-file] }] }
+  - { id: 16, name: Josiah Ashdown, facts: [{ kind: birth, date: "1868", cite: [family-file] }, { kind: death, date: "1931", cite: [family-file] }], parents: { father: 24, mother: 25, cite: [family-file] } }
+  - { id: 17, name: Winifred Hatch, facts: [{ kind: birth, date: "1871", cite: [family-file] }, { kind: death, date: "1940", cite: [family-file] }] }
+  - { id: 18, name: Gideon Quayle, facts: [{ kind: birth, date: "1872", cite: [family-file] }, { kind: death, date: "1944", cite: [family-file] }], parents: { father: 26, mother: 27, cite: [family-file] } }
+  - { id: 19, name: Philippa Dunmore, facts: [{ kind: birth, date: "1878", cite: [family-file] }, { kind: death, date: "1950", cite: [family-file] }] }
+  - { id: 20, name: Caleb Penrose, facts: [{ kind: birth, date: "1872", cite: [family-file] }, { kind: death, date: "1930", cite: [family-file] }], parents: { father: 28, mother: 29, cite: [family-file] } }
+  # Martha is Gideon's sister: their parents (#26/#27, also #50/#51) appear twice.
+  - { id: 21, name: Martha Quayle, facts: [{ kind: birth, date: "1876", cite: [family-file] }, { kind: death, date: "1952", cite: [family-file] }], parents: { father: 50, mother: 51, cite: [family-file] } }
+  - { id: 22, name: Ezra Vey, facts: [{ kind: birth, date: "1881", cite: [family-file] }, { kind: death, date: "1949", cite: [family-file] }], parents: { father: 32, mother: 33, cite: [family-file] } }
+  - { id: 23, name: Constance Merrow, facts: [{ kind: birth, date: "1884", cite: [family-file] }, { kind: death, date: "1958", cite: [family-file] }] }
+  - { id: 24, name: Nathaniel Ashdown, facts: [{ kind: birth, date: "1840", cite: [family-file] }, { kind: death, date: "1902", cite: [family-file] }], parents: { father: 34, mother: 35, cite: [family-file] } }
+  - { id: 25, name: Sarah Kettle, facts: [{ kind: birth, date: "1845", cite: [family-file] }, { kind: death, date: "1911", cite: [family-file] }] }
+  - { id: 26, name: "Thaddeus Quayle", sameAs: [50], facts: [{ kind: birth, date: "1844", cite: [family-file] }, { kind: death, date: "1910", cite: [family-file] }], parents: { father: 36, mother: 37, cite: [family-file] } }
+  - { id: 27, name: "Lavinia Brisk", sameAs: [51], facts: [{ kind: birth, date: "1848", cite: [family-file] }, { kind: death, date: "1921", cite: [family-file] }] }
+  - { id: 28, name: Jonah Penrose, facts: [{ kind: birth, date: "1845", cite: [family-file] }, { kind: death, date: "1899", cite: [family-file] }] }
+  - { id: 29, name: Eliza Wren, facts: [{ kind: birth, date: "1849", cite: [family-file] }, { kind: death, date: "1918", cite: [family-file] }] }
+  # The family file says Ezra's parents were Hiram Vey and Delphine Crane.
+  - { id: 32, name: Hiram Vey, facts: [{ kind: birth, date: "1850", cite: [family-file] }, { kind: death, date: "1920", cite: [family-file] }], parents: { father: 38, mother: 39, cite: [family-file] } }
+  - { id: 33, name: Delphine Crane, facts: [{ kind: birth, date: "1854", cite: [family-file] }, { kind: death, date: "1919", cite: [family-file] }] }
+  - { id: 34, name: Elias Ashdown, facts: [{ kind: birth, date: "1812", cite: [family-file] }, { kind: death, date: "1880", cite: [family-file] }], parents: { father: 40, mother: 41, cite: [family-file] } }
+  - { id: 35, name: Prudence Gale, facts: [{ kind: birth, date: "1815", cite: [family-file] }, { kind: death, date: "1890", cite: [family-file] }] }
+  - { id: 36, name: Ambrose Quayle, facts: [{ kind: birth, date: "1815", cite: [family-file] }, { kind: death, date: "1870", cite: [family-file] }], parents: { father: 42, cite: [family-file] } }
+  - { id: 37, name: Hannah Locke, facts: [{ kind: birth, date: "1818", cite: [family-file] }, { kind: death, date: "1885", cite: [family-file] }] }
+  - { id: 38, name: Abraham Vey, facts: [{ kind: birth, date: "1825", cite: [family-file] }, { kind: death, date: "1890", cite: [family-file] }] }
+  - { id: 39, name: Keziah Doyle, facts: [{ kind: birth, date: "1828", cite: [family-file] }, { kind: death, date: "1899", cite: [family-file] }] }
+  - { id: 40, name: Reuben Ashdown, facts: [{ kind: birth, date: "1784", cite: [family-file] }, { kind: death, date: "1850", cite: [family-file] }], parents: { father: 43, mother: 44, cite: [family-file] } }
+  - { id: 41, name: Mercy Thorne, facts: [{ kind: birth, date: "1788", cite: [family-file] }, { kind: death, date: "1860", cite: [family-file] }] }
+  - { id: 42, name: Bartholomew Quayle, facts: [{ kind: birth, date: "1786", cite: [family-file] }, { kind: death, date: "1845", cite: [family-file] }] }
+  - { id: 43, name: Isaac Ashdown, tags: [harbour-guild], facts: [{ kind: birth, date: "1755", cite: [family-file] }, { kind: death, date: "1820", cite: [family-file] }], parents: { father: 45, mother: 46, cite: [family-file] } }
+  - { id: 44, name: Dorcas Fell, facts: [{ kind: birth, date: "1760", cite: [family-file] }, { kind: death, date: "1830", cite: [family-file] }] }
+  - { id: 45, name: Lemuel Ashdown, facts: [{ kind: birth, date: "1722/23", cite: [family-file] }, { kind: death, date: "1790", cite: [family-file] }], parents: { father: 47, mother: 48, cite: [family-file] } }
+  - { id: 46, name: Abigail Stroud, facts: [{ kind: birth, date: "1726", cite: [family-file] }, { kind: death, date: "1799", cite: [family-file] }] }
+  - { id: 47, name: Obadiah Ashdown, tags: [first-settlers], facts: [{ kind: birth, date: "1690", cite: [family-file] }, { kind: death, date: "1755", cite: [family-file] }], parents: { father: 49, mother: 52, cite: [family-file] } }
+  - { id: 48, name: Rose Ellery, facts: [{ kind: birth, date: "1695", cite: [family-file] }, { kind: death, date: "1760", cite: [family-file] }] }
+  - { id: 49, name: Thomas Ashdown, facts: [{ kind: birth, date: "Abt 1660", cite: [family-file] }, { kind: death, date: "1720", cite: [family-file] }], parents: { father: 53, mother: 54, cite: [family-file] } }
+  - { id: 50, name: "Thaddeus Quayle" }
+  - { id: 51, name: "Lavinia Brisk" }
+  - { id: 52, name: Joan Merriweather, facts: [{ kind: birth, date: "Abt 1665", cite: [family-file] }] }
+  - { id: 53, name: William Ashdown, facts: [{ kind: birth, date: "1630", cite: [family-file] }, { kind: death, date: "1690", cite: [family-file] }], parents: { father: 55, cite: [family-file] } }
+  - { id: 54, name: Alys Brightwater, facts: [{ kind: birth, date: "1634", cite: [family-file] }] }
+  - { id: 55, name: Hugh of the Ash, facts: [{ kind: birth, date: "Abt 1590", cite: [family-file] }], parents: { father: 56, confidence: tradition, cite: [family-file] } }
+  - { id: 56, name: Walter of the Ash, facts: [{ kind: birth, date: "Abt 1550", cite: [family-file] }], parents: { father: 57, confidence: legend, cite: [family-file] } }
+  # The legend line: kept, labelled, never presented as fact.
+  - { id: 57, name: Aldric the Ashwarden, facts: [{ kind: birth, date: "Abt 1150", confidence: legend, cite: [family-file] }], parents: { father: 58, confidence: legend, cite: [family-file] } }
+  - { id: 58, name: Oswy the Lantern-Bearer, facts: [{ kind: birth, date: "Abt 900", confidence: legend, cite: [family-file] }], parents: { father: 59, confidence: legend, cite: [family-file] } }
+  - { id: 59, name: Brannoc of the Long Ships, facts: [{ kind: birth, date: "Abt 700", confidence: legend, cite: [family-file] }], parents: { mother: 60, confidence: legend, cite: [family-file] } }
+  - { id: 60, name: "Eda, Daughter of the River", sex: F }

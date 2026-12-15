@@ -1,0 +1,29 @@
+sources:
+  - id: vr
+    title: Town birth register
+    kind: vital-record
+  - id: soc
+    title: Society application
+    kind: lineage-application
+    status: approved
+people:
+  - id: ada-quill-1990
+    living: true
+    facts:
+      - { kind: birth, date: "3 Mar 1991", place: "Lowmere", cite: [{ source: vr, locator: "p. 4" }] }
+  - id: wren-ashby-1958
+    name: Wren Ashby
+    sex: M
+    facts: [{ kind: birth, date: "1958", cite: [soc] }]
+  - id: cora-fenwick-1962
+    parents:
+      father: wren-ashby-1958
+      status: preferred
+      qualifier: probable
+      qualifierNote: "probable son"
+      cite: [{ source: soc, locator: "line 3" }]
+review:
+  - id: r-cora
+    about: [cora-fenwick-1962]
+    kind: conflict
+    text: Two candidate fathers for Cora.

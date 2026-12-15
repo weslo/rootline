@@ -1,0 +1,364 @@
+/**
+ * Roots layout: the root person at the top, ancestors growing downward.
+ *  - y is time: birth year (estimated where missing) through a polylinear
+ *    era scale, so era bands are exact rectangles and time stays monotone
+ *  - x comes from a tidy tree over a father-first spanning tree of the DAG,
+ *    then a 2D collision sweep (cards overlap only if close in x AND y), then
+ *    a few passes pulling each node back over its parents
+ *  - pedigree collapse: one node, extra links, a ×N badge
+ *  - alternates: ghost subtrees beside the preferred parents (toggle)
+ *  - deep branches collapse into "+N" stubs unless pinned or expanded
+ * Pure functions: no DOM, so it is unit-tested and runs in a worker if needed.
+ */
+import { hierarchy, tree } from 'd3-hierarchy';
+import type { Bundle, BundlePerson, BundleRelationship } from '../../schema/bundle';
+import type { Era } from '../../schema/config';
+import type { Tier } from '../../schema/records';
+
+export interface LayoutOptions {
+  showAlternates: boolean;
+  expanded: Set<string>;
+  collapsed: Set<string>;
+  collapseDepth: number;
+  pinned: string[];
+  cardW: number;
+  cardH: number;
+  gapX: number;
+  /** vertical pixels per generation inside an era */
+  genPx: number;
+  minEraPx: number;
+}
+
+export const DEFAULT_LAYOUT: LayoutOptions = {
+  showAlternates: true,
+  expanded: new Set(),
+  collapsed: new Set(),
+  collapseDepth: 8,
+  pinned: [],
+  cardW: 168,
+  cardH: 58,
+  gapX: 22,
+  genPx: 150,
+  minEraPx: 260,
+};
+
+export interface LayoutNode {
+  id: string;
+  person: BundlePerson;
+  x: number;
+  y: number;
+  year: number;
+  depth: number;
+  ghost: boolean;
+  /** number of times this person is reached (pedigree collapse) */
+  multiplicity: number;
+  hiddenAncestors: number;
+  canCollapse: boolean;
+  clamped: boolean;
+  eraIndex: number;
+}
+
+export interface LayoutLink {
+  id: string;
+  child: string;
+  parent: string;
+  rel: BundleRelationship;
+  ghost: boolean;
+  /** extra link for a revisited (collapsed-pedigree) ancestor */
+  extra: boolean;
+  tier: Tier;
+}
+
+export interface LayoutBand {
+  era: Era;
+  index: number;
+  y0: number;
+  y1: number;
+  yearTop: number;
+  yearBottom: number;
+}
+
+export interface Layout {
+  nodes: LayoutNode[];
+  links: LayoutLink[];
+  bands: LayoutBand[];
+  byId: Map<string, LayoutNode>;
+  width: number;
+  height: number;
+  minX: number;
+  maxX: number;
+  yearToY: (year: number) => number;
+}
+
+interface TNode {
+  id: string;
+  depth: number;
+  ghost: boolean;
+  children: TNode[];
+  hidden: number;
+}
+
+export function indexParents(b: Bundle) {
+  const parentsOf = new Map<string, BundleRelationship[]>();
+  for (const r of b.relationships) {
+    if (r.type !== 'parent-child') continue;
+    if (!parentsOf.has(r.b)) parentsOf.set(r.b, []);
+    parentsOf.get(r.b)!.push(r);
+  }
+  const people = new Map(b.people.map((p) => [p.id, p]));
+  const order = (r: BundleRelationship) =>
+    (r.status === 'preferred' ? 0 : 10) + (people.get(r.a)?.sex === 'M' ? 0 : people.get(r.a)?.sex === 'F' ? 1 : 2);
+  for (const list of parentsOf.values()) list.sort((x, y) => order(x) - order(y));
+  return { parentsOf, people };
+}
+
+/** All ancestors (preferred and alternate) of a person, for "+N" counts. */
+function countAncestors(id: string, parentsOf: Map<string, BundleRelationship[]>, showAlternates: boolean): number {
+  const seen = new Set<string>();
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop()!;
+    for (const r of parentsOf.get(cur) ?? []) {
+      if (r.status !== 'preferred' && !showAlternates) continue;
+      if (!seen.has(r.a)) {
+        seen.add(r.a);
+        stack.push(r.a);
+      }
+    }
+  }
+  return seen.size;
+}
+
+export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): Layout {
+  const { parentsOf, people } = indexParents(b);
+  const rootId = b.meta.rootId;
+  const visible = (r: BundleRelationship) => r.status === 'preferred' || (opts.showAlternates && r.status !== undefined);
+
+  // lines kept open: the path root → pinned, plus everything above pinned
+  const keepOpen = new Set<string>();
+  {
+    const childrenOf = new Map<string, string[]>();
+    for (const r of b.relationships) if (r.type === 'parent-child') (childrenOf.get(r.a) ?? childrenOf.set(r.a, []).get(r.a)!).push(r.b);
+    for (const pin of opts.pinned) {
+      // keep the whole path from the root down to the pinned person open;
+      // the pinned person's own ancestors still collapse normally
+      const stack = [pin];
+      while (stack.length) {
+        const cur = stack.pop()!;
+        if (keepOpen.has(cur)) continue;
+        keepOpen.add(cur);
+        for (const c of childrenOf.get(cur) ?? []) stack.push(c);
+      }
+    }
+  }
+
+  /* ---- spanning tree: DFS, father first, first visit wins ---- */
+  const visits = new Map<string, number>();
+  const placed = new Set<string>();
+  const extraLinks: Array<{ child: string; rel: BundleRelationship; ghost: boolean }> = [];
+  const treeLinks: Array<{ child: string; rel: BundleRelationship; ghost: boolean }> = [];
+  const nodeInfo = new Map<string, { depth: number; ghost: boolean; hidden: number; canCollapse: boolean }>();
+
+  const build = (id: string, depth: number, ghost: boolean): TNode => {
+    placed.add(id);
+    visits.set(id, (visits.get(id) ?? 0) + 1);
+    const node: TNode = { id, depth, ghost, children: [], hidden: 0 };
+    const rels = (parentsOf.get(id) ?? []).filter(visible).filter((r) => people.has(r.a));
+    const forcedClosed = opts.collapsed.has(id);
+    const autoClosed = depth >= opts.collapseDepth && !opts.expanded.has(id) && !keepOpen.has(id);
+    if (rels.length && (forcedClosed || autoClosed)) {
+      node.hidden = countAncestors(id, parentsOf, opts.showAlternates);
+      nodeInfo.set(id, { depth, ghost, hidden: node.hidden, canCollapse: false });
+      return node;
+    }
+    nodeInfo.set(id, { depth, ghost, hidden: 0, canCollapse: rels.length > 0 });
+    for (const r of rels) {
+      const g = ghost || r.status !== 'preferred';
+      if (placed.has(r.a)) {
+        visits.set(r.a, (visits.get(r.a) ?? 0) + 1);
+        extraLinks.push({ child: id, rel: r, ghost: g });
+        continue;
+      }
+      treeLinks.push({ child: id, rel: r, ghost: g });
+      node.children.push(build(r.a, depth + 1, g));
+    }
+    return node;
+  };
+  if (!people.has(rootId)) return emptyLayout(b);
+  const root = build(rootId, 0, false);
+
+  /* ---- y: polylinear era scale ---- */
+  const yearOf = (id: string) => people.get(id)?.layoutYear ?? 0;
+  const eras = [...b.meta.eras].sort((x, y) => (y.from ?? -Infinity) - (x.from ?? -Infinity));
+  const placedIds = [...placed];
+  const years = placedIds.map(yearOf);
+  const maxYear = Math.max(...years, new Date(b.meta.generatedAt).getFullYear());
+  const minYear = Math.min(...years);
+  const eraIndexOf = (year: number) => {
+    const i = eras.findIndex((e) => (e.from === undefined || year >= e.from) && (e.to === undefined || year < e.to));
+    return i < 0 ? eras.length - 1 : i;
+  };
+  const gensInEra = eras.map(() => new Set<number>());
+  for (const id of placedIds) gensInEra[eraIndexOf(yearOf(id))].add(nodeInfo.get(id)!.depth);
+  const bands: LayoutBand[] = [];
+  let yCursor = 0;
+  const topPad = opts.cardH + 70;
+  eras.forEach((era, i) => {
+    const yearTop = era.to ?? maxYear + 4;
+    const yearBottom = era.from ?? Math.min(minYear - 30, (era.to ?? minYear) - 100);
+    const gens = gensInEra[i].size;
+    const height = gens ? Math.max(opts.minEraPx, gens * opts.genPx) : Math.round(opts.minEraPx * 0.45);
+    bands.push({ era, index: i, y0: yCursor, y1: yCursor + height, yearTop, yearBottom });
+    yCursor += height;
+  });
+  const yearToY = (year: number) => {
+    const band = bands[eraIndexOf(year)];
+    const t = (band.yearTop - year) / Math.max(1, band.yearTop - band.yearBottom);
+    return topPad + band.y0 + Math.min(1, Math.max(0, t)) * (band.y1 - band.y0);
+  };
+  for (const band of bands) {
+    band.y0 += topPad;
+    band.y1 += topPad;
+  }
+  if (bands.length) bands[0].y0 = 0;
+
+  /* ---- x: tidy tree on the spanning tree ---- */
+  const h = hierarchy<TNode>(root, (d) => d.children);
+  tree<TNode>()
+    .nodeSize([opts.cardW + opts.gapX, 1])
+    .separation((a, c) => (a.parent === c.parent ? 1 : 1.15))(h);
+
+  const nodes: LayoutNode[] = [];
+  const byId = new Map<string, LayoutNode>();
+  h.each((d) => {
+    const info = nodeInfo.get(d.data.id)!;
+    const p = people.get(d.data.id)!;
+    const n: LayoutNode = {
+      id: d.data.id, person: p, x: d.x ?? 0, y: yearToY(yearOf(d.data.id)), year: yearOf(d.data.id),
+      depth: info.depth, ghost: info.ghost, multiplicity: visits.get(d.data.id) ?? 1,
+      hiddenAncestors: info.hidden, canCollapse: info.canCollapse && d.data.id !== rootId, clamped: false,
+      eraIndex: eraIndexOf(yearOf(d.data.id)),
+    };
+    nodes.push(n);
+    byId.set(n.id, n);
+  });
+
+  /* ---- enforce parents below children (clamp impossible chronology) ---- */
+  const minDy = opts.cardH + 26;
+  h.each((d) => {
+    if (!d.parent) return;
+    const self = byId.get(d.data.id)!;
+    const child = byId.get(d.parent.data.id)!;
+    if (self.y < child.y + minDy) {
+      self.y = child.y + minDy;
+      self.clamped = true;
+    }
+  });
+
+  /* ---- 2D compaction: stay as close as possible to the tidy-tree x, keep the
+     left-to-right order, never let cards overlap (iterative projection) ---- */
+  compact(nodes, opts);
+
+  const minX = Math.min(...nodes.map((n) => n.x)) - opts.cardW;
+  const maxX = Math.max(...nodes.map((n) => n.x)) + opts.cardW;
+
+  const links: LayoutLink[] = [];
+  for (const l of treeLinks) {
+    links.push({ id: `${l.rel.id}`, child: l.child, parent: l.rel.a, rel: l.rel, ghost: l.ghost, extra: false, tier: l.rel.tier });
+  }
+  for (const l of extraLinks) {
+    if (!byId.has(l.rel.a)) continue;
+    links.push({ id: `${l.rel.id}#x`, child: l.child, parent: l.rel.a, rel: l.rel, ghost: l.ghost, extra: true, tier: l.rel.tier });
+  }
+
+  const height = (bands[bands.length - 1]?.y1 ?? 0) + 120;
+  return { nodes, links, bands, byId, width: maxX - minX, height, minX, maxX, yearToY };
+}
+
+const ROW_GAP = 18;
+
+/**
+ * Minimise Σ (x - tidyX)² subject to x_j - x_i ≥ cardW + gapX for every pair of
+ * cards that overlap vertically, keeping the tidy-tree order. Pairwise
+ * projection (both nodes move half the deficit), then one guaranteeing sweep.
+ */
+export function compact(nodes: LayoutNode[], opts: LayoutOptions) {
+  const sorted = [...nodes].sort((a, c) => a.x - c.x || a.depth - c.depth);
+  const target = sorted.map((n) => n.x);
+  const minDx = opts.cardW + opts.gapX;
+  const vSpan = opts.cardH + ROW_GAP;
+  // vertical-overlap pairs (i left of j); bucket by y to stay ~O(n·k)
+  const pairs: Array<[number, number]> = [];
+  const byRow = new Map<number, number[]>();
+  sorted.forEach((n, i) => {
+    const row = Math.floor(n.y / vSpan);
+    for (const r of [row - 1, row, row + 1]) {
+      for (const j of byRow.get(r) ?? []) if (Math.abs(sorted[j].y - n.y) < vSpan) pairs.push([j, i]);
+    }
+    (byRow.get(row) ?? byRow.set(row, []).get(row)!).push(i);
+  });
+  const x = target.slice();
+  for (let iter = 0; iter < 240; iter++) {
+    let worst = 0;
+    for (const [i, j] of pairs) {
+      const deficit = x[i] + minDx - x[j];
+      if (deficit > 0) {
+        x[i] -= deficit / 2;
+        x[j] += deficit / 2;
+        if (deficit > worst) worst = deficit;
+      }
+    }
+    if (iter % 6 === 5) for (let k = 0; k < x.length; k++) x[k] += 0.08 * (target[k] - x[k]);
+    if (worst < 0.5) break;
+  }
+  // guarantee: one left-to-right sweep removes any residual overlap
+  const after = new Map<number, number[]>();
+  for (const [i, j] of pairs) (after.get(j) ?? after.set(j, []).get(j)!).push(i);
+  for (let j = 0; j < sorted.length; j++) {
+    for (const i of after.get(j) ?? []) if (x[j] < x[i] + minDx) x[j] = x[i] + minDx;
+  }
+  sorted.forEach((n, k) => (n.x = x[k]));
+}
+
+function emptyLayout(b: Bundle): Layout {
+  return { nodes: [], links: [], bands: [], byId: new Map(), width: 0, height: 0, minX: 0, maxX: 0, yearToY: () => 0 };
+  void b;
+}
+
+/** A root-ward "roots" curve: leaves the child's bottom, enters the parent's top. */
+export function linkPath(cx: number, cy: number, px: number, py: number, cardH: number): string {
+  const y0 = cy + cardH / 2;
+  const y1 = py - cardH / 2;
+  const my = (y0 + y1) / 2;
+  return `M${cx},${y0} C${cx},${my} ${px},${my} ${px},${y1}`;
+}
+
+/** Ids on the preferred path from a person up to the root (for "show path"). */
+export function pathToRoot(b: Bundle, id: string): string[] {
+  const childrenOf = new Map<string, BundleRelationship[]>();
+  for (const r of b.relationships) if (r.type === 'parent-child') (childrenOf.get(r.a) ?? childrenOf.set(r.a, []).get(r.a)!).push(r);
+  const rootId = b.meta.rootId;
+  // BFS from id toward root over child links, preferring preferred links
+  const prev = new Map<string, string>();
+  const queue = [id];
+  const seen = new Set([id]);
+  while (queue.length) {
+    const cur = queue.shift()!;
+    if (cur === rootId) break;
+    const rels = (childrenOf.get(cur) ?? []).sort((x, y) => (x.status === 'preferred' ? 0 : 1) - (y.status === 'preferred' ? 0 : 1));
+    for (const r of rels) {
+      if (seen.has(r.b)) continue;
+      seen.add(r.b);
+      prev.set(r.b, cur);
+      queue.push(r.b);
+    }
+  }
+  if (!seen.has(rootId)) return [id];
+  const path = [rootId];
+  let cur = rootId;
+  while (cur !== id) {
+    cur = prev.get(cur)!;
+    path.push(cur);
+  }
+  return path.reverse();
+}
