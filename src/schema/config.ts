@@ -39,18 +39,6 @@ export const ThemeConfig = z.object({
 });
 export type ThemeConfig = z.infer<typeof ThemeConfig>;
 
-export const IntroConfig = z.object({
-  featured: z.string(),
-  message: z.string(),
-  submessage: z.string().optional(),
-  /** where the camera descends to; default: deepest ancestor */
-  descendTo: z.string().optional(),
-  /** a line to light up on the way back up, deepest first or any order */
-  returnAlong: z.array(z.string()).optional(),
-  enabled: z.boolean().default(true),
-});
-export type IntroConfig = z.infer<typeof IntroConfig>;
-
 export const Badge = z.object({
   label: z.string(),
   short: z.string().optional(),
@@ -67,7 +55,6 @@ export const RootlineConfig = z.object({
   data: z.string().default('data'),
   /** media folder; relative to the config file */
   media: z.string().default('media'),
-  intro: IntroConfig.optional(),
   theme: ThemeConfig.optional(),
   badges: z.record(z.string(), Badge).default({}),
   /** people whose ancestor lines stay expanded */

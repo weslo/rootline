@@ -9,7 +9,6 @@ import { safeStorage } from './lib/safeStorage';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { Scene, type SceneHandle } from './scene/Scene';
-import { Intro } from './intro/Intro';
 import { About } from './pane/About';
 
 const CARD_W = 172;
@@ -61,7 +60,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const data: Indexed = useMemo(() => indexBundle(bundle), [bundle]);
   const prefersReduced = usePrefersReducedMotion();
   const [calm, setCalm] = useState(() => safeStorage.get('calm') === 'on');
-  const [sound, setSound] = useState(() => safeStorage.get('sound') === 'on');
   const [aboutOpen, setAboutOpen] = useState(false);
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
@@ -76,12 +74,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [query, setQuery] = useState('');
   const sceneRef = useRef<SceneHandle>(null);
   const pointer = useRef({ x: 0, y: 0 });
-  const introEnabled = !!bundle.meta.intro && bundle.meta.intro.enabled !== false && data.people.has(bundle.meta.intro.featured);
-  const [introOn, setIntroOn] = useState(() => introEnabled && (hash === 'intro' || safeStorage.get('intro-seen') !== 'yes'));
-  const [introPins, setIntroPins] = useState<string[]>([]);
-  useEffect(() => {
-    if (hash === 'intro' && introEnabled) setIntroOn(true);
-  }, [hash, introEnabled]);
+
 
   useEffect(() => safeStorage.set('alternates', JSON.stringify(showAlternates)), [showAlternates]);
 
@@ -95,9 +88,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         expanded,
         collapsed,
         collapseDepth: bundle.meta.collapseDepth,
-        pinned: [...bundle.meta.pinned, ...introPins, ...(selectedId ? [selectedId] : [])],
+        pinned: [...bundle.meta.pinned, ...(selectedId ? [selectedId] : [])],
       }),
-    [bundle, showAlternates, expanded, collapsed, selectedId, introPins],
+    [bundle, showAlternates, expanded, collapsed, selectedId],
   );
 
   // select from the URL hash → fly there
@@ -138,7 +131,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
 
   return (
     <div
-      className={`app${selectedId ? ' has-pane' : ''}${introOn ? ' intro-active' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
+      className={`app${selectedId ? ' has-pane' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
       onPointerMove={(e) => {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
@@ -218,11 +211,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           >
             Home
           </button>
-          {introEnabled && (
-            <button onClick={() => { setHash('intro'); setIntroOn(true); }} title="Play the intro again">
-              Intro
-            </button>
-          )}
           <button onClick={() => setAboutOpen(true)} aria-label="About this tree and settings">
             About
           </button>
@@ -273,30 +261,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           onOpenMedia={(id, region) => setMediaOpen({ id, region })}
         />
       )}
-      {introOn && (
-        <Intro
-          bundle={bundle}
-          layout={layout}
-          sceneRef={sceneRef}
-          reducedMotion={reducedMotion}
-          showAlternates={showAlternates}
-          onPins={setIntroPins}
-          onPath={(ids) => setPathIds(new Set(ids))}
-          onDone={() => {
-            safeStorage.set('intro-seen', 'yes');
-            setIntroOn(false);
-            setPathIds(new Set());
-            if (hash === 'intro') setHash('');
-          }}
-        />
-      )}
       {aboutOpen && (
         <About
           data={data}
           calm={calm}
           onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
-          sound={sound}
-          onSound={(v) => { setSound(v); safeStorage.set('sound', v ? 'on' : 'off'); }}
           onClose={() => setAboutOpen(false)}
         />
       )}

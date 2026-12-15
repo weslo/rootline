@@ -10,8 +10,6 @@ export function About(props: {
   data: Indexed;
   calm: boolean;
   onCalm: (v: boolean) => void;
-  sound: boolean;
-  onSound: (v: boolean) => void;
   onClose: () => void;
 }) {
   const { data } = props;
@@ -73,10 +71,6 @@ export function About(props: {
         <label className="toggle">
           <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} />
           Calm motion (no flying camera, springs or drifting specks)
-        </label>
-        <label className="toggle">
-          <input type="checkbox" checked={props.sound} onChange={(e) => props.onSound(e.target.checked)} />
-          Sound during the intro
         </label>
         <p className="muted small">Made with Rootline · built {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       </div>

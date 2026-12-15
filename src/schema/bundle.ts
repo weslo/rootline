@@ -2,7 +2,7 @@
  * The JSON bundle the viewer loads. Produced by `rootline build`/`dev`.
  * Everything here has already passed privacy filtering for its audience.
  */
-import type { Badge, Era, IntroConfig, Palette } from './config';
+import type { Badge, Era, Palette } from './config';
 import type { ClaimKind, ClaimStatus, MediaRegion, ReviewItem, Sex, SourceKind, Tier } from './records';
 
 export interface BundleDate {
@@ -149,7 +149,6 @@ export interface Bundle {
     eras: Era[];
     palette: Palette;
     fonts?: { display?: string; text?: string };
-    intro?: IntroConfig;
     badges: Record<string, Badge>;
     pinned: string[];
     collapseDepth: number;

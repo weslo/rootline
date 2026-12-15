@@ -1,6 +1,6 @@
 /**
  * Plain #name routing only (Claude artifacts pass nothing else through):
- * "#obadiah-ashdown-1690" selects a person, "#intro" replays the intro.
+ * "#obadiah-ashdown-1690" selects a person.
  * No "#/path", no pushState, no query strings.
  */
 import { useEffect, useState } from 'react';

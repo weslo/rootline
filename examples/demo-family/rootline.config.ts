@@ -5,12 +5,6 @@ export default defineConfig({
   title: 'The Ashdown Roots',
   subtitle: 'A demo family for Rootline: every fact shows its evidence.',
   root: 'juniper-ashdown-1996',
-  intro: {
-    featured: 'clara-penrose-1934',
-    message: 'Happy birthday, Grandma Clara',
-    submessage: 'Ninety-two years, and roots that go all the way down.',
-    returnAlong: ['obadiah-ashdown-1690', 'tobias-ashdown-1964'],
-  },
   pinned: ['obadiah-ashdown-1690', 'ezra-vey-1881'],
   collapseDepth: 9,
   badges: {

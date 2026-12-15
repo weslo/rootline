@@ -340,43 +340,6 @@ a { color: var(--accent); cursor: pointer; text-decoration: underline; text-deco
 .link.glow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: path-draw 1.6s ease-out forwards, glow-pulse 2.4s ease-in-out 1.6s infinite; }
 @keyframes path-draw { to { stroke-dashoffset: 0; } }
 
-/* ---------------------------------------------------------------- intro */
-.app.intro-active .topbar, .app.intro-active .legend, .app.intro-active .pane, .app.intro-active .tooltip { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
-.intro { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
-.intro-card, .intro-skip, .intro-card * { pointer-events: auto; }
-.intro-card {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 32px));
-  text-align: center; padding: 40px 32px 28px; border-radius: 18px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 20px 60px rgba(40, 24, 10, 0.3); border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
-  animation: card-in 0.9s cubic-bezier(.2,.9,.3,1.1);
-}
-.intro.phase-card { pointer-events: auto; background: radial-gradient(ellipse at center, rgba(251, 245, 233, 0.35), rgba(43, 33, 24, 0.35)); }
-.intro.phase-playing, .intro.phase-ending { pointer-events: auto; cursor: default; }
-@keyframes card-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.97); } }
-.intro-for { font-size: 14px; letter-spacing: 0.02em; color: var(--ink-soft); font-style: italic; }
-.intro-card h1 { margin: 10px 0 8px; font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 6vw, 52px); line-height: 1.05; color: var(--ink); font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
-.intro-card p { margin: 0 auto 22px; max-width: 34ch; color: var(--ink-soft); font-size: 17px; }
-.intro-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
-.intro-actions button { min-height: 48px; padding: 10px 22px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); background: var(--card); cursor: pointer; font-size: 16px; }
-.intro-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 650; padding-inline: 34px; }
-.intro-actions button.primary:hover { filter: brightness(1.08); }
-.intro-bloom { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.intro-banner { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; transition: all 0.9s cubic-bezier(.2,.8,.2,1); }
-.intro-banner span { font-family: var(--font-display); font-weight: 600; color: var(--ink); text-shadow: 0 2px 18px rgba(251, 245, 233, 0.95), 0 0 2px rgba(251, 245, 233, 0.9); font-variation-settings: 'opsz' 144, 'SOFT' 100; white-space: nowrap; }
-.intro-banner.big { top: 16%; }
-.intro-banner.big span { font-size: clamp(34px, 6.5vw, 68px); }
-.intro-banner.small { top: 18px; }
-.intro-banner.small span { font-size: clamp(18px, 3vw, 26px); color: var(--gold); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
-.intro-caption {
-  position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); text-align: center; pointer-events: none;
-  color: #f6ecd8; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); animation: caption-in 0.9s ease-out;
-}
-.intro-caption strong { display: block; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(28px, 5vw, 46px); }
-.intro-caption span { font-size: 15px; letter-spacing: 0.04em; opacity: 0.85; }
-@keyframes caption-in { from { opacity: 0; transform: translate(-50%, 10px); } }
-.intro-skip { position: absolute; right: 18px; bottom: 18px; min-height: 44px; padding: 8px 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.4); background: rgba(30, 22, 16, 0.55); color: #f6ecd8; cursor: pointer; }
-
 /* ---------------------------------------------------------------- M3: pane, lightbox, lenses */
 .living-note { margin-top: 4px; font-size: 12.5px; color: var(--ink-soft); font-style: italic; }
 .sheet-grabber { display: none; }

@@ -14,7 +14,7 @@ Secondary: younger relatives browsing on phones, and the researcher checking sou
 
 ## Product Purpose
 
-Rootline turns a family's genealogy research into an interactive tree in which every fact shows how it is known. Its first deployment is a private family site given as a milestone-birthday gift to the family's genealogist. Success means the honoree is moved in the first minute, and relatives can then find a person, read their story and see the evidence without help.
+Rootline turns a family's genealogy research into an interactive tree in which every fact shows how it is known. Its first deployment is a private family site. Success means relatives can open any person and read who they were (dates, places, story, documents) with the evidence a tap away, and can follow a line from the root person back to a distant ancestor and return, without help.
 
 ## Positioning
 
@@ -29,7 +29,8 @@ Built from a compiled family-tree chart, lineage-society applications and photog
 - The root person is at the top and ancestors grow downward like roots. The vertical axis is time, divided into historical eras, and the legendary generations fade out at the bottom. This is the one binding structural commitment; everything else about the look is open.
 - People appear once even when reached by several lines (pedigree collapse). Alternate or disputed parentage stays visible. Living people show birth years only.
 - Every fact opens to its sources: locator, quote and document image. Draft transcriptions are marked as drafts.
-- There is a configurable intro: a featured person, a message, a journey down to the deepest root and back.
+- The viewer is not person-specific in any way: no intro, featured person, greeting or occasion. The root person is only the tree's starting point, and relationship labels are relative to them.
+- Two moments matter most: opening a person, and following a line between a person and the root.
 - The engine is generic and open source. Family-specific content lives only in the private family site, never in the engine.
 - It is a static site with no runtime network requests, relative assets and plain `#id` links.
 

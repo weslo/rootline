@@ -38,7 +38,7 @@ A family site is just data and config; it holds no viewer code:
 
 ```
 my-family/
-  rootline.config.ts     title, root person, intro, theme, badges
+  rootline.config.ts     title, root person, theme, badges
   data/base/*.yaml       imported layers (keys like chart:26)
   data/overlay/*.yaml    curated claims, citations, media, review items
   data/overlay/**/*.md   stories (YAML frontmatter: title, about)
@@ -51,7 +51,6 @@ import { defineConfig } from 'rootline';
 export default defineConfig({
   title: 'The Ashdown Roots',
   root: 'juniper-ashdown-1996',
-  intro: { featured: 'clara-penrose-1934', message: 'Happy birthday, Grandma Clara' },
   badges: { 'first-settlers': { label: 'First Settlers', color: '#2f5d50' } },
   theme: { eras: [{ id: 'now', label: 'Our time', from: 1940 }, /* … */] },
 });
@@ -67,11 +66,8 @@ export default defineConfig({
 - **Exploring:** a detail panel per person with evidence and citations, "View the
   page" links into scans, and a document viewer with transcriptions. There is also a
   glowing path to the root, search, and lenses (confidence, documents, society badges).
-- **Intro:** an optional intro configured in `rootline.config.ts` (`intro.featured`,
-  `message`, `returnAlong`): a bloom, a camera descent to the deepest root and a
-  glowing line back up.
 - **Motion and sound:** the viewer honours `prefers-reduced-motion`, and the About
-  panel has a "Calm motion" switch. Sound is off by default.
+  panel has a "Calm motion" switch.
 
 See `examples/demo-family` for every feature: pedigree collapse, a disputed
 parentage drawn as a ghost branch, a legend line in the mist, placeholder
