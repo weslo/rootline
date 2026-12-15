@@ -183,6 +183,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
   const focusedOnce = useRef(false);
+  /** the view "Back to …" last flew to along a traced line ('flying' on the way), so
+   *  a second press, with the view still there, goes on to the first view */
+  const topView = useRef<string | null>(null);
   const openedWith = useRef(selectedId);
   const pointer = useRef({ x: 0, y: 0 });
 
@@ -218,6 +221,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
 
   // select from the URL hash → fly there
   useEffect(() => {
+    topView.current = null;
     if (selectedId) {
       const instant = !focusedOnce.current && selectedId === openedWith.current;
       focusedOnce.current = true;
@@ -410,10 +414,23 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <button
             className="hbtn top-btn"
             onClick={() => {
+              const view = () => {
+                const t = sceneRef.current?.camera()?.current();
+                return t ? `${t.x.toFixed(1)} ${t.y.toFixed(1)} ${t.k.toFixed(4)}` : '';
+              };
               if (root && pathShown) {
-                // while a line is traced, Top flies to the first person's end of it
-                // and keeps the gold and the open panel
-                void sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id });
+                // while a line is traced, the first press flies to the first person's end
+                // of it; a second, from there, goes on to the first view. Both keep the
+                // gold and the open panel.
+                if (topView.current && (topView.current === 'flying' || topView.current === view())) {
+                  topView.current = null;
+                  void sceneRef.current?.home();
+                  return;
+                }
+                topView.current = 'flying';
+                void sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id }).then(() => {
+                  if (topView.current === 'flying') topView.current = view();
+                });
                 return;
               }
               // otherwise back to the first view, with unfolded branches folded away again
@@ -423,9 +440,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               setCollapsed(new Set());
               window.setTimeout(() => void sceneRef.current?.home(), 60);
             }}
-            title={`Back to ${root?.given ?? 'the top'}`}
+            aria-label={`Back to ${root?.given ?? root?.name ?? 'the top'}`}
           >
-            <TopIcon /><span className="label">Top</span>
+            {/* on a phone, just the name beside the arrow */}
+            <TopIcon /><span className="label"><span className="top-to">Back to </span>{root?.given ?? root?.name ?? 'the top'}</span>
           </button>
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => { setGuideAtKey(false); setGuideOpen(!guideOpen); }}>
             <BookIcon /><span className="label">How to read</span>

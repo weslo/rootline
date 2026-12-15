@@ -105,8 +105,13 @@
 /* ---------------------------------------------------------------- header */
 /* "Other possible parents" needs room; below this width it lives in How to read with
    the other view settings, as everything wide-only does below 1100px */
-@media (max-width: 1240px) {
+@media (max-width: 1320px) {
   .controls .alt-toggle { display: none; }
+}
+
+/* "Back to Juniper": on a phone, the arrow and the name */
+@media (max-width: 760px) {
+  .top-btn .top-to { display: none; }
 }
 
 /* ---------------------------------------------------------------- load error */
