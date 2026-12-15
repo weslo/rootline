@@ -114,6 +114,9 @@ function lensMarks(lens: string, b: Bundle): ((p: BundlePerson) => boolean) | nu
   return null;
 }
 
+/** a highlight in a word or two, as the header's menu names it */
+const LENS_WORD: Record<string, string> = { confidence: 'how sure', documents: 'documents', badges: 'societies' };
+
 /** Where the people a highlight marks are: how many there are, and how many of them
  *  are in view (not under the panel or the key itself). */
 interface LensSeen {
@@ -706,6 +709,17 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
             {/* once the person's name shows in the band, the key there is its line alone */}
             <span className="key-words">What the lines mean</span>
+          </button>
+        )}
+        {/* on a bottom sheet the highlight's key is hidden with the corner it docks in: while
+            someone is open, a chip on the sheet's band says what is highlighted and stops it */}
+        {selectedId && !guideOpen && lens !== 'none' && (
+          <button className="lens-chip" onClick={() => setLens('none')} aria-label={`Highlight: ${LENS_WORD[lens] ?? ''}. Stop it`}>
+            <span className="lc-what">
+              <span className="lc-long">Highlight: </span>
+              {LENS_WORD[lens]}
+            </span>
+            <span className="lc-stop">Stop</span>
           </button>
         )}
 
