@@ -1,6 +1,6 @@
 /* Rootline: walking a traced line, and the small pieces of chrome on the stage.
-   Loaded after base.css and uses its tokens. Gold appears here only as the mark
-   under the person who is open on the traced line. */
+   Loaded after base.css and uses its tokens. The person open on the traced line is
+   marked in Gilt Ink, the gold for text on paper. */
 
 /* read aloud, not shown */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -53,7 +53,8 @@
 }
 .ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); }
 .ts-name:focus-visible { outline-offset: -3px; }
-.ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+/* the person open, marked in Gilt Ink: Gold Leaf would fail on paper */
+.ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
 .ts-hide {
   flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: -6px; padding: 0 6px; border: 0; border-radius: 4px; background: none;
   font-size: 15px; color: var(--ink-soft);
