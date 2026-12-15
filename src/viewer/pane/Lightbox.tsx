@@ -32,19 +32,18 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
           <button className="lb-zoom" onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
             <ZoomIcon size={18} /> {zoom ? 'Fit to window' : 'Zoom in'}
           </button>
-          <div className="lb-frame" style={{ aspectRatio: `${media.width} / ${media.height}` }} onDoubleClick={() => setZoom(!zoom)}>
+          <div className={`lb-frame${showRegions ? ' outlined' : ''}`} style={{ aspectRatio: `${media.width} / ${media.height}` }} onDoubleClick={() => setZoom(!zoom)}>
             <img src={media.full ?? media.src} alt={media.title} />
-            {showRegions &&
-              media.regions.map((r) => (
-                <div
-                  key={r.label}
-                  className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
-                  style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
-                  onPointerEnter={() => setActive(r.label)}
-                  onPointerLeave={() => setActive(undefined)}
-                  title={r.text ?? r.label}
-                />
-              ))}
+            {media.regions.map((r) => (
+              <div
+                key={r.label}
+                className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
+                style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
+                onPointerEnter={() => setActive(r.label)}
+                onPointerLeave={() => setActive(undefined)}
+                title={r.text ?? r.label}
+              />
+            ))}
           </div>
         </div>
         <div className="lb-text">

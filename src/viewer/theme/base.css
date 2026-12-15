@@ -332,10 +332,13 @@ button { cursor: pointer; }
 .lb-frame { position: relative; width: 100%; cursor: zoom-in; }
 .lb-frame img { width: 100%; display: block; }
 .lb-image.zoomed .lb-frame { width: 220%; cursor: zoom-out; }
-.lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: rgba(26, 30, 34, .85); color: var(--cut); font-size: 15px; }
-.region { position: absolute; border: 2px solid transparent; border-radius: 3px; transition: background .15s, border-color .15s; }
-.region-signature { border-color: rgba(127, 93, 20, .7); }
-.region.active { background: rgba(239, 227, 194, .45); border-color: var(--accent); }
+/* floats over the page without pushing it down (the negative bottom margin cancels its height),
+   so the image and its line regions share one frame */
+.lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px 10px -54px; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: rgba(26, 30, 34, .85); color: var(--cut); font-size: 15px; }
+/* lines on the page: invisible until pointed at or tapped, or all faintly outlined when asked */
+.region { position: absolute; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: background .15s, border-color .15s; }
+.lb-frame.outlined .region { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
+.region.active, .lb-frame.outlined .region.active { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); border-color: var(--accent); }
 .lb-text h3 { margin: 0 52px 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 27px; line-height: 1.15; }
 .lb-text p { font-size: 16px; }
 .toggle { display: flex; gap: 10px; align-items: center; font-size: 15px; margin: 8px 0; }
