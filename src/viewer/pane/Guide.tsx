@@ -59,7 +59,8 @@ export function Guide(props: {
   const sources = [...b.sources].filter((s) => cited.get(s.id)).sort((x, y) => (cited.get(y.id) ?? 0) - (cited.get(x.id) ?? 0));
   const root = data.people.get(b.meta.rootId);
   const rootName = root?.given ?? root?.name ?? 'The first person';
-  const n = (v: number, one: string, many: string) => `${v.toLocaleString()} ${v === 1 ? one : many}`;
+  // a count never parts from its noun at a line break
+  const n = (v: number, one: string, many: string) => `${v.toLocaleString()}\u00a0${v === 1 ? one : many}`;
   const badgeColors = [...new Set(Object.values(b.meta.badges).flatMap((x) => (x.color ? [x.color] : [])))].slice(0, 3);
   return (
     <aside className={`pane guide${expanded ? ' expanded' : ''}`} aria-label="How to read this tree">
@@ -155,10 +156,10 @@ export function Guide(props: {
                 <li key={s.id}>
                   {s.title}
                   {s.author ? `, ${s.author}` : ''}
-                  {s.year ? ` (${s.year})` : ''} <span className="muted">· {n(cited.get(s.id) ?? 0, 'fact', 'facts')}</span>
+                  {s.year ? ` (${s.year})` : ''} <span className="muted">·{'\u00a0'}{n(cited.get(s.id) ?? 0, 'fact', 'facts')}</span>
                 </li>
               ))}
-              {sources.length > 14 && <li className="muted">and {sources.length - 14} more</li>}
+              {sources.length > 14 && <li className="muted">and {n(sources.length - 14, 'more', 'more')}</li>}
             </ul>
           </section>
         )}

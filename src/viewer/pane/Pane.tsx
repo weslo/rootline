@@ -127,7 +127,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
           {p.relation && p.relation !== 'root' && (
             <div className="relation">
               {rootName}'s {p.relation}
-              {p.paths > 1 && <span className="relation-note"> · along {p.paths} different lines</span>}
+              {p.paths > 1 && <span className="relation-note"> · along {p.paths}{'\u00a0'}different lines</span>}
               {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
             </div>
           )}

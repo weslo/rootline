@@ -352,13 +352,16 @@ button { cursor: pointer; }
 .kin-alt-what small { display: block; font-size: 14px; }
 .family li.alt .namebtn, .kin-alt .namebtn { color: var(--ink-soft); }
 .story h4 { margin: 14px 0 4px; font-size: 18px; font-weight: 650; }
-.story p { margin: 0 0 10px; font-size: 17px; max-width: 65ch; }
+/* about 70 characters a line (ch measures a "0", which runs wide for prose) */
+.story p { margin: 0 0 10px; font-size: 17px; max-width: 32em; }
 .story .by { font-size: 14px; color: var(--ink-soft); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
 .thumb { display: grid; gap: 6px; padding: 0; background: none; border: 0; text-align: left; font-size: 14px; line-height: 1.35; color: var(--ink); }
 .thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
 .thumb:hover img { border-color: var(--accent); }
 .muted { color: var(--ink-soft); }
+/* no word left alone on a last line in the panel and guide */
+.pane p, .pane li, .setting-text { text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- document viewer */
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(16, 19, 22, .88); display: grid; place-items: center; padding: 20px; }
