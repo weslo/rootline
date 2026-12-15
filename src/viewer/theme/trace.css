@@ -169,6 +169,14 @@
 .results .r-more .r-name { text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 4px; }
 .results .r-note { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 
+/* ---------------------------------------------------------------- skip the tree */
+/* the first Tab stop after the header: out of sight until it has focus, then over the title */
+.skip-tree {
+  position: absolute; left: 12px; top: 10px; z-index: 20; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--cut); border-radius: var(--radius); background: var(--slate-950); color: var(--cut); font-size: 15px;
+}
+.skip-tree:not(:focus) { width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
+
 /* ---------------------------------------------------------------- header */
 /* "Other possible parents" needs room; below this width it lives in How to read with
    the other view settings, as everything wide-only does below 1100px */

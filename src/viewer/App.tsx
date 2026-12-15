@@ -232,6 +232,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
+  const treeEnd = useRef<HTMLSpanElement>(null);
   const focusedOnce = useRef(false);
   const openedWith = useRef(selectedId);
   const pointer = useRef({ x: 0, y: 0 });
@@ -686,7 +687,34 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         </div>
       </header>
 
-      <div className="stage">
+      {/* the tree has a plate for everyone: a keyboard can step past them all, to the
+          panel when one is open, or past the end of the tree */}
+      <button
+        className="skip-tree"
+        onClick={() => (document.querySelector<HTMLElement>('.pane:not(.guide) h2') ?? document.querySelector<HTMLElement>('.pane h2') ?? treeEnd.current)?.focus()}
+      >
+        Skip the tree
+      </button>
+      <main className="stage">
+        {/* docked in the corner, like the header: the scene keeps era names and focused plates
+            clear of it. Before the tree in reading order, so the key isn't the last Tab stop */}
+        <div className="stage-dock">
+          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
+          <button className="key-btn" onClick={openKey}>
+            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
+            What the lines mean
+          </button>
+        </div>
+        {/* on a wide screen, with someone open, the key moves up onto the panel's slate
+            band, clear of the plates the panel's framing sets in the corner */}
+        {selectedId && !guideOpen && (
+          <button className="key-btn key-btn-band" onClick={openKey} aria-label="What the lines mean">
+            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
+            {/* once the person's name shows in the band, the key there is its line alone */}
+            <span className="key-words">What the lines mean</span>
+          </button>
+        )}
+
         <Scene
           data={data}
           layout={layout}
@@ -728,24 +756,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           handleRef={sceneRef}
         />
 
-        {/* docked in the corner, like the header: the scene keeps era names and focused plates clear of it */}
-        <div className="stage-dock">
-          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
-          <button className="key-btn" onClick={openKey}>
-            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-            What the lines mean
-          </button>
-        </div>
-        {/* on a wide screen, with someone open, the key moves up onto the panel's slate
-            band, clear of the plates the panel's framing sets in the corner */}
-        {selectedId && !guideOpen && (
-          <button className="key-btn key-btn-band" onClick={openKey} aria-label="What the lines mean">
-            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-            {/* once the person's name shows in the band, the key there is its line alone */}
-            <span className="key-words">What the lines mean</span>
-          </button>
-        )}
-
         {selectedId && data.people.get(selectedId) && (
           <Pane
             data={data}
@@ -784,7 +794,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             onClose={() => setGuideOpen(false)}
           />
         )}
-      </div>
+      </main>
+      <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>
 
       {hovered && hp && (
         <div className="tooltip" style={{ left: hp.x, top: hp.y - (CARD_H / 2) * hp.k }}>
