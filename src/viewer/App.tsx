@@ -232,9 +232,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
   const focusedOnce = useRef(false);
-  /** the view "Back to …" last flew to along a traced line ('flying' on the way), so
-   *  a second press, with the view still there, goes on to the first view */
-  const topView = useRef<string | null>(null);
   const openedWith = useRef(selectedId);
   const pointer = useRef({ x: 0, y: 0 });
   /** the kind of pointer that last touched the page: on a touch screen a tap on bare
@@ -305,7 +302,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
 
   // select from the URL hash → fly there
   useEffect(() => {
-    topView.current = null;
     if (selectedId) {
       const instant = !focusedOnce.current && selectedId === openedWith.current;
       focusedOnce.current = true;
@@ -594,31 +590,16 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <button
             className="hbtn top-btn"
             onClick={() => {
-              const view = () => {
-                const t = sceneRef.current?.camera()?.current();
-                return t ? `${t.x.toFixed(1)} ${t.y.toFixed(1)} ${t.k.toFixed(4)}` : '';
-              };
-              if (root && pathShown) {
-                // while a line is traced, the first press flies to the first person's end
-                // of it; a second, from there, goes on to the first view. Both keep the
-                // gold and the open panel.
-                if (topView.current && (topView.current === 'flying' || topView.current === view())) {
-                  topView.current = null;
-                  void sceneRef.current?.home();
-                  return;
-                }
-                topView.current = 'flying';
-                void sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id }).then(() => {
-                  if (topView.current === 'flying') topView.current = view();
-                });
+              // one press, one meaning: the view flies back to the first person. With a
+              // line traced they are opened on it, so the view (the line's top end), the
+              // panel and the strip ("Back at …") all agree and the gold stays; otherwise
+              // the panel and any unfolded branches stay as they are.
+              if (root && pathShown && path.includes(root.id)) {
+                if (selectedId !== root.id) return select(root.id);
+                void (path.length > 1 ? sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id }) : sceneRef.current?.focus(root.id, 1.05));
                 return;
               }
-              // otherwise back to the first view, with unfolded branches folded away again
-              setPath([]);
-              if (selectedId) setHash('');
-              setExpanded(new Set());
-              setCollapsed(new Set());
-              window.setTimeout(() => void sceneRef.current?.home(), 60);
+              void sceneRef.current?.home();
             }}
             aria-label={`Back to ${root?.given ?? root?.name ?? 'the top'}`}
           >

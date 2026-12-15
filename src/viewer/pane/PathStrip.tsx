@@ -204,7 +204,7 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
           {n === 1
             ? `Follow ${rootName}'s line back, one generation at a time`
             : at === 0
-              ? `${rootName} is at the top of this line of ${n} generations`
+              ? `Back at ${rootName}, at the top of the line`
               : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
         </p>
         {/* the way out stays with the strip, wherever the panel has scrolled to */}
