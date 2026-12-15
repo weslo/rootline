@@ -226,8 +226,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // the results drop closes when the reader taps or tabs away (the query stays) and
   // opens again when they come back to the field
   const [resultsOpen, setResultsOpen] = useState(false);
-  // a link to someone who isn't in the tree (stale or mistyped): say so, at the search
-  const [notFound, setNotFound] = useState(false);
+  // a link to someone who isn't in the tree (stale or mistyped): say so, at the search,
+  // naming the link ('' when there is none)
+  const [notFound, setNotFound] = useState('');
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
@@ -353,7 +354,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     const down = (e: PointerEvent) => {
       if (searchRef.current?.contains(e.target as Node)) return;
       setResultsOpen(false);
-      setNotFound(false);
+      setNotFound('');
     };
     document.addEventListener('pointerdown', down, true);
     return () => document.removeEventListener('pointerdown', down, true);
@@ -365,10 +366,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       try {
         id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
       } catch {
-        id = window.location.hash;
+        id = window.location.hash.replace(/^#/, '');
       }
       const missing = !!id && !data.people.has(id);
-      setNotFound(missing);
+      setNotFound(missing ? id : '');
       if (missing) {
         setResultsOpen(true);
         inputRef.current?.focus({ preventScroll: true });
@@ -577,7 +578,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               onChange={(e) => {
                 setQuery(e.target.value);
                 setResultsOpen(true);
-                setNotFound(false);
+                setNotFound('');
               }}
               onFocus={() => setResultsOpen(true)}
               onClick={() => setResultsOpen(true)}
@@ -596,7 +597,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                     e.preventDefault();
                     setResultsOpen(false);
                   } else setQuery('');
-                  setNotFound(false);
+                  setNotFound('');
                 }
                 if (e.key === 'Enter' && query.trim() && results.length) {
                   e.preventDefault();
@@ -639,7 +640,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <p className="visually-hidden" role="status">{heard}</p>
           {resultsOpen && notFound && !query.trim() && (
             <div className="results">
-              <p className="r-none r-note" role="status">We couldn't find that person. Try searching for them.</p>
+              <p className="r-none r-note" role="status">
+                We couldn't find anyone at “#{notFound.length > 60 ? `${notFound.slice(0, 57)}…` : notFound}”. Type their name above to search for them.
+              </p>
             </div>
           )}
         </div>
