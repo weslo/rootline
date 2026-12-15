@@ -5,7 +5,8 @@
 /* ---------------------------------------------------------------- the line strip */
 /* scrolled into view inside the panel, it stops below the panel's sticky top */
 .trace-strip { margin-top: 14px; scroll-margin-top: var(--pane-sticky-h, 48px); }
-.ts-where { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
+.ts-head { display: flex; align-items: center; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; }
+.ts-where { margin: 0; font-size: 15px; color: var(--ink-soft); }
 .ts-steps { display: flex; gap: 8px; flex-wrap: wrap; }
 .ts-step { min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; }
 /* at the top of the line the step up stays where it is, and keeps focus, but does nothing */
@@ -30,6 +31,13 @@
 .ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); }
 .ts-name:focus-visible { outline-offset: -3px; }
 .ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+.ts-hide {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: -6px; padding: 0 6px; border: 0; border-radius: 4px; background: none;
+  font-size: 15px; color: var(--ink-soft);
+  text-decoration: underline; text-decoration-color: var(--stone-edge); text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.ts-hide:hover { color: var(--ink); text-decoration-color: var(--ink-soft); }
+.ts-hide:focus-visible { outline-offset: -3px; }
 
 /* ---------------------------------------------------------------- "+N more" */
 /* the pill is small; an invisible 50-unit band around it takes the tap */

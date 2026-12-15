@@ -298,14 +298,15 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     pathShown && !path.includes(id) && layout.byId.has(id) && (data.parentsOf.get(path[0]) ?? []).some((r) => r.a === id);
   // from the tree or the panel, opening the next generation past the far end walks the line on
   const open = (id: string) => (nextBack(id) ? extend(id) : select(id));
+  /** put the line away, and on narrow screens bring the person back above the sheet
+   *  as it rises to its reading height */
+  const hideLine = () => {
+    setPath([]);
+    if (narrow && selectedId) window.setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05), 80);
+  };
   const showPath = (id: string) => {
-    if (id === selectedId && pathShown) {
-      // the Trace button is a toggle: put the line away, and on narrow screens bring
-      // the person back above the sheet as it rises to its reading height
-      setPath([]);
-      if (narrow) window.setTimeout(() => void sceneRef.current?.focus(id, 1.05), 80);
-      return;
-    }
+    // the Trace button is a toggle
+    if (id === selectedId && pathShown) return hideLine();
     const p = pathToRoot(bundle, id);
     setPath(p);
     // let the glow start drawing, then frame the whole line; the first person on their
@@ -487,6 +488,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 reducedMotion={reducedMotion}
                 onSelect={select}
                 onExtend={extend}
+                onHide={hideLine}
               />
             }
             onClose={() => setHash('')}

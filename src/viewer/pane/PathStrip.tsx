@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Indexed } from '../lib/data';
+import { CloseIcon } from '../lib/icons';
 
 /** Arrows in the house icon family: 24px grid, 1.75 stroke, round joins. */
 function Arrow({ dir }: { dir: 'up' | 'down' }) {
@@ -20,6 +21,8 @@ interface Props {
   onSelect: (id: string) => void;
   /** carry the line on one generation, past its far end, to this parent, and open them */
   onExtend: (id: string) => void;
+  /** put the line away; the person stays open */
+  onHide: () => void;
 }
 
 /**
@@ -28,7 +31,7 @@ interface Props {
  * the line stays drawn and the camera follows. At the far end the line can be
  * carried on to that person's father or mother.
  */
-export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect, onExtend }: Props) {
+export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect, onExtend, onHide }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const upRef = useRef<HTMLButtonElement>(null);
@@ -108,6 +111,16 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
         .sort((x, y) => sexRank(x.a) - sexRank(y.a));
   const others = !back && !parents.length && (data.parentsOf.get(oldest) ?? []).some((r) => r.status !== 'preferred');
   const role = (id: string) => (sex(id) === 'M' ? 'Father' : sex(id) === 'F' ? 'Mother' : 'Parent');
+  // the strip goes with the line: focus moves to the panel's own Trace button (or its name)
+  const hide = () => {
+    const pane = navRef.current?.closest<HTMLElement>('.pane');
+    onHide();
+    requestAnimationFrame(() => {
+      const f = document.activeElement;
+      if (f && f !== document.body && f.isConnected) return;
+      (pane?.querySelector<HTMLElement>('button[aria-pressed]') ?? pane?.querySelector<HTMLElement>('h2'))?.focus({ preventScroll: true });
+    });
+  };
   const step = (fn: () => void) => () => {
     stepped.current = currentId;
     fn();
@@ -119,13 +132,20 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
       className="trace-strip"
       aria-label={n > 1 ? `The line from ${rootName} back to ${label(oldest)}` : `A line back from ${rootName}`}
     >
-      <p className="ts-where">
-        {n === 1
-          ? `Follow ${rootName}'s line back, one generation at a time`
-          : at === 0
-            ? `${rootName} is at the top of this line of ${n} generations`
-            : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
-      </p>
+      <div className="ts-head">
+        <p className="ts-where">
+          {n === 1
+            ? `Follow ${rootName}'s line back, one generation at a time`
+            : at === 0
+              ? `${rootName} is at the top of this line of ${n} generations`
+              : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
+        </p>
+        {/* the way out stays with the strip, wherever the panel has scrolled to */}
+        <button className="ts-hide" onClick={hide}>
+          <CloseIcon size={18} />
+          Hide the line
+        </button>
+      </div>
       <div className="ts-steps">
         {n > 1 && (
           <button
