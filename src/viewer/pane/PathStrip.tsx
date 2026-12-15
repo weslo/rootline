@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Indexed } from '../lib/data';
 
 /** Arrows in the house icon family: 24px grid, 1.75 stroke, round joins. */
@@ -27,6 +27,7 @@ interface Props {
  */
 export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   // read top-down, as the tree is drawn: the first person, then each generation back
   const line = [...path].reverse();
   const at = line.indexOf(currentId);
@@ -52,13 +53,35 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     ol.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [currentId, reducedMotion]);
 
+  // On a narrow screen the sheet drops to a low peek while a line is traced, and the
+  // panel starts each person at its top: bring the strip up into the peek so the
+  // steps stay under the reader's thumb. Runs after the panel's own scroll reset (a
+  // frame later), and again once the sheet has finished dropping.
+  useEffect(() => {
+    const show = () => {
+      const nav = navRef.current;
+      const pane = nav?.closest<HTMLElement>('.pane');
+      if (!nav || !pane || window.innerWidth > 900) return;
+      const p = pane.getBoundingClientRect();
+      const r = nav.getBoundingClientRect();
+      const over = r.bottom + 12 - p.bottom;
+      if (over > 0) pane.scrollTop += Math.min(over, r.top - p.top - 8);
+    };
+    const raf = requestAnimationFrame(show);
+    const t = window.setTimeout(show, 380);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
+  }, [currentId]);
+
   if (at < 0 || n < 2) return null;
   const up = at > 0 ? line[at - 1] : undefined;
   const back = at < n - 1 ? line[at + 1] : undefined;
   const oldest = line[n - 1];
 
   return (
-    <nav className="trace-strip" aria-label={`The line from ${rootName} back to ${label(oldest)}`}>
+    <nav ref={navRef} className="trace-strip" aria-label={`The line from ${rootName} back to ${label(oldest)}`}>
       <p className="ts-where">
         {at === 0 ? `${rootName} is at the top of this line of ${n} generations` : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
       </p>
