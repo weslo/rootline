@@ -154,25 +154,34 @@ export function Guide(props: {
           </section>
         )}
 
+        {/* the same names as the header's controls; each setting is one row, all of it clickable */}
         <section>
           <h3>Settings</h3>
-          <label className="toggle">
-            <input type="checkbox" checked={props.showAlternates} onChange={(e) => props.onAlternates(e.target.checked)} />
-            Show other versions: other possible parents, drawn faint and dashed
-          </label>
-          <label className="setting-row">
-            Highlight
-            <select value={props.lens} onChange={(e) => props.onLens(e.target.value)}>
-              <option value="none">Nothing</option>
-              <option value="confidence">How sure each person is</option>
-              <option value="documents">People with documents</option>
-              <option value="badges">Society members</option>
-            </select>
-          </label>
-          <label className="toggle">
-            <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} />
-            Calm motion: the view jumps instead of gliding, and names don't spring into place
-          </label>
+          <div className="settings">
+            <label className="setting">
+              <input type="checkbox" checked={props.showAlternates} onChange={(e) => props.onAlternates(e.target.checked)} />
+              <span className="setting-text">
+                <strong>Other possible parents</strong>
+                Show the parents some sources give instead, drawn faint and dashed.
+              </span>
+            </label>
+            <label className="setting setting-pick">
+              <select value={props.lens} onChange={(e) => props.onLens(e.target.value)} aria-label="Highlight">
+                <option value="none">Highlight: none</option>
+                <option value="confidence">Highlight: how sure</option>
+                <option value="documents">Highlight: documents</option>
+                <option value="badges">Highlight: societies</option>
+              </select>
+              <span className="setting-text">Mark people on the tree by how sure each one is, by who has documents to see, or by who belongs to a society.</span>
+            </label>
+            <label className="setting">
+              <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} />
+              <span className="setting-text">
+                <strong>Calm motion</strong>
+                The view jumps instead of gliding, and names don't spring into place.
+              </span>
+            </label>
+          </div>
         </section>
         <p className="small">Made with Rootline · updated {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       </div>

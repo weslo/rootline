@@ -386,8 +386,8 @@ button { cursor: pointer; }
 }
 .lb-text h3 { margin: 0 52px 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 27px; line-height: 1.15; }
 .lb-text p { font-size: 16px; }
-.toggle { display: flex; gap: 10px; align-items: center; font-size: 15px; margin: 8px 0; }
-.toggle input { width: 20px; height: 20px; flex: none; accent-color: var(--slate-700); }
+.toggle { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; margin: 4px 0; cursor: pointer; }
+.toggle input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--slate-700); }
 .transcription { margin-top: 14px; padding: 12px 14px; background: var(--card); border-radius: 4px; }
 .tx-head { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 650; margin-bottom: 6px; }
 .tx-head .muted { font-weight: 400; }
@@ -416,8 +416,17 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .key-mark.dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
 .guide .sources-list li { font-size: 16px; }
-.guide .setting-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 16px; }
-.guide .setting-row select { min-height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--stone-edge); background: var(--card); color: var(--ink); font-size: 16px; }
+/* a setting is a row of its own, the whole of it a target: box (or menu), its name, what it does */
+.settings { border-top: 1px solid var(--rule); }
+.setting { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; align-items: start; min-height: 44px; padding: 14px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.setting input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--slate-700); cursor: pointer; }
+.setting-text { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.setting-text strong { display: block; font-size: 17px; font-weight: 650; color: var(--ink); }
+.setting-pick { grid-template-columns: 1fr; row-gap: 8px; }
+.setting-pick select {
+  justify-self: start; min-height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--stone-edge);
+  background: var(--card); color: var(--ink); font-size: 17px; font-weight: 650;
+}
 .guide .small { font-size: 14px; color: var(--ink-soft); margin-top: 28px; }
 
 .dev-stale { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: #7a2e20; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }

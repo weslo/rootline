@@ -321,7 +321,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const hovered = hover.id ? data.people.get(hover.id) : undefined;
   const hp = hover.id ? sceneRef.current?.screenPos(hover.id) : null;
 
-  const relationOf = (p: BundlePerson) => (p.relation && p.relation !== 'root' ? `${root?.given ?? root?.name}'s ${p.relation}` : '');
+  /** "Juniper's 3rd great-grandfather"; "possibly …" for someone reached only through
+   *  other possible parents */
+  const relationOf = (p: BundlePerson) =>
+    p.relation && p.relation !== 'root' ? `${p.reach === 'alternate' ? 'possibly ' : ''}${root?.given ?? root?.name}'s ${p.relation}` : '';
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
@@ -522,7 +525,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <div className="t-name">{hovered.name}</div>
           {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
           {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
-          {hovered.relation && hovered.relation !== 'root' && <div className="t-meta">{root?.given ?? root?.name}'s {hovered.relation}</div>}
+          {relationOf(hovered) && <div className="t-meta">{relationOf(hovered)}</div>}
           <div className="t-how">
             {TIER_LABEL[hovered.tier]} · {tierCount(hovered.citationCount)}
             {hovered.conflicts ? ' · sources disagree' : ''}
