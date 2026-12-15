@@ -74,6 +74,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
   const [query, setQuery] = useState('');
   const sceneRef = useRef<SceneHandle>(null);
+  const focusedOnce = useRef(false);
+  const openedWith = useRef(selectedId);
   const pointer = useRef({ x: 0, y: 0 });
 
 
@@ -97,7 +99,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // select from the URL hash → fly there
   useEffect(() => {
     if (selectedId) {
-      const t = setTimeout(() => sceneRef.current?.focus(selectedId, 1.05), 60);
+      const instant = !focusedOnce.current && selectedId === openedWith.current;
+      focusedOnce.current = true;
+      // after the first-view framing has run (it waits a frame), then land or fly
+      const t = setTimeout(() => sceneRef.current?.focus(selectedId, 1.05, instant), instant ? 40 : 60);
       return () => clearTimeout(t);
     }
   }, [selectedId]);

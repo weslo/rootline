@@ -9,7 +9,8 @@ import { type Camera, createCamera } from './camera';
 
 export interface SceneHandle {
   camera: () => Camera | null;
-  focus: (id: string, k?: number) => Promise<void>;
+  /** fly to a person; `instant` jumps there (a link opened straight to someone) */
+  focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
   /** animate the camera so all the given people fit on screen */
   fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number }) => Promise<void>;
   /** a person's centre in client (viewport) coordinates, with the current zoom */
@@ -59,6 +60,7 @@ export function Scene(props: Props) {
   reducedRef.current = reducedMotion;
   const posRef = useRef(new Map<string, Pos>());
   const labelSize = useRef(new Map<number, [number, number, number]>());
+  const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
 
@@ -90,6 +92,8 @@ export function Scene(props: Props) {
     cameraRef.current = createCamera(svg, onTransform, () => reducedRef.current);
     // first view: the root near the top, with as many generations as stay readable
     const first = () => {
+      // a link that opens on a person has already placed the camera
+      if (placed.current) return;
       const w = svg.clientWidth || window.innerWidth;
       const h = svg.clientHeight || window.innerHeight;
       const L = layoutRef.current;
@@ -255,11 +259,16 @@ export function Scene(props: Props) {
   useImperativeHandle(props.handleRef, () => ({
     camera: () => cameraRef.current,
     worldPos,
-    focus: async (id: string, k = 1.1) => {
+    focus: async (id: string, k = 1.1, instant = false) => {
       const n = layoutRef.current.byId.get(id);
       if (!n || !cameraRef.current) return;
       const wide = window.innerWidth > 900;
-      await cameraRef.current.flyTo(n.x, n.y, wide ? k : Math.min(k, 0.8), { fx: wide ? 0.4 : 0.5, fy: wide ? 0.45 : 0.24 });
+      placed.current = true;
+      const kk = wide ? k : Math.min(k, 0.8);
+      const fx = wide ? 0.4 : 0.5;
+      const fy = wide ? 0.45 : 0.24;
+      if (instant) cameraRef.current.jumpTo(n.x, n.y, kk, fx, fy);
+      else await cameraRef.current.flyTo(n.x, n.y, kk, { fx, fy });
     },
     fit: async (ids, opts = {}) => {
       const cam = cameraRef.current;
