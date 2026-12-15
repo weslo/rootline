@@ -162,7 +162,6 @@ button { cursor: pointer; }
 .person.ghost .card-shadow, .person.ghost .card-hi { display: none; }
 .person.ghost .card-name { fill: var(--cut); font-weight: 550; }
 .person.ghost .card-dates { fill: var(--cut-dim); }
-.person.tier-legend:not(.ghost) .card-bg { fill: #d9d6cf; }
 .person.selected .card-bg { stroke: var(--gold); stroke-width: 4; }
 .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; }
 .person.clamped .card-dates { font-style: italic; }
