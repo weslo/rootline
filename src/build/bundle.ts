@@ -183,7 +183,7 @@ export function makeBundle(m: Model, cfg: RootlineConfig, opts: MakeBundleOption
       layoutYear: est?.year, yearEstimated: est ? est.estimated : true,
       birth: birthC?.parsed
         ? { text: formatGenDate(birthC.parsed, { yearOnly: isLiving }), year: birthC.parsed.year, place: isLiving ? undefined : birthC.place }
-        : est && !isLiving ? { text: `est. ${est.year}`, year: est.year, estimated: true } : undefined,
+        : est && !isLiving ? { text: `about ${est.year}`, year: est.year, estimated: true } : undefined,
       death: deathC ? { text: deathC.parsed ? formatGenDate(deathC.parsed) : deathC.date ?? '', year: deathC.parsed?.year, place: deathC.place } : undefined,
       generation: d.generation, paths: d.paths, reach: d.reach, relation: d.relation, relationNote: d.relationNote,
       tier: d.tier,

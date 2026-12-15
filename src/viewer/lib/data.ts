@@ -54,36 +54,38 @@ export const TIER_LABEL: Record<Tier, string> = {
 };
 
 export const TIER_HELP: Record<Tier, string> = {
-  documented: 'Backed by an original or vital record',
-  published: 'From a published genealogy, a peer-reviewed journal or a society-approved application',
-  compiled: 'From a compiled tree or summary, without a primary citation',
-  tradition: 'Family tradition',
-  legend: 'Legend: a story, not evidence',
+  documented: 'From an original record, such as a birth, marriage or death record',
+  published: 'From a published genealogy, a journal, or an approved society application',
+  compiled: 'From a family tree or summary that cites no original record',
+  tradition: 'Handed down in the family',
+  legend: 'A story, not evidence',
 };
 
+/** "12 Mar 1746/47 – 3 Jan 1809"; living people show only their birth year */
 export function lifeSpan(p: BundlePerson): string {
   const b = p.birth?.text;
   const d = p.death?.text;
-  if (p.living) return b ? `b. ${b}` : '';
+  if (p.living) return b ? `born ${b}` : '';
   if (b && d) return `${b} – ${d}`;
-  if (b) return `b. ${b}`;
-  if (d) return `d. ${d}`;
+  if (b) return `born ${b}`;
+  if (d) return `died ${d}`;
   return '';
 }
 
+/** years only, for name plates and search results: "c. 1720 – 1790" */
 export function shortSpan(p: BundlePerson): string {
   const by = p.birth?.year;
   const dy = p.death?.year;
-  const est = p.birth?.estimated ? '~' : '';
-  if (p.living) return by ? `b. ${by}` : '';
-  if (by && dy) return `${est}${by}–${dy}`;
-  if (by) return `${est}${by}–`;
-  if (dy) return `–${dy}`;
+  const est = p.birth?.estimated ? 'c. ' : '';
+  if (p.living) return by ? `born ${by}` : '';
+  if (by && dy) return `${est}${by} – ${dy}`;
+  if (by) return `born ${est}${by}`;
+  if (dy) return `died ${dy}`;
   return '';
 }
 
 export const KIND_LABEL: Record<string, string> = {
   birth: 'Born', death: 'Died', marriage: 'Married', burial: 'Buried', residence: 'Lived', name: 'Name',
-  occupation: 'Occupation', office: 'Office', military: 'Military service', immigration: 'Arrived',
+  occupation: 'Work', office: 'Office', military: 'Served', immigration: 'Arrived',
   parentage: 'Parents', other: 'Note',
 };
