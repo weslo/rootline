@@ -124,7 +124,8 @@ interface LensSeen {
 /**
  * While a highlight is on: what it shows, in plain words, how many people it marks
  * and how many of them are in view, a way to bring them into view, and a way to stop.
- * Kept to two short rows in the corner so it covers as little of the stone as it can.
+ * One row along the foot of the stone beside the key to the lines, where there is
+ * room for it, so it covers as little of the tree as it can.
  */
 function LensKey({ lens, badges, seen, onShow, onStop }: {
   lens: string;
@@ -138,59 +139,52 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
   const where = !seen || !seen.total ? '' : seen.inView === seen.total ? (seen.total === 1 ? 'in view' : 'all in view') : seen.inView ? `${seen.inView} in view` : 'none in view';
   return (
     <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
-      <div className="lk-head">
-        <p className="lk-title">
-          {lens === 'confidence' && 'How sure each person is'}
-          {lens === 'documents' && 'People with documents'}
-          {lens === 'badges' && 'Society members'}
+      <p className="lk-title">
+        {lens === 'confidence' && 'How sure each person is'}
+        {lens === 'documents' && 'People with documents'}
+        {lens === 'badges' && 'Society members'}
+      </p>
+      <ul>
+        {lens === 'confidence' &&
+          // each swatch is a small plate with the same edge as the stone draws under this highlight
+          (['documented', 'published', 'compiled', 'tradition', 'legend'] as const).map((t) => (
+            <li key={t}>
+              <svg className="sw-plate" width="30" height="19" aria-hidden="true">
+                <rect className={`sw-r sw-${t}`} x="2" y="2" width="26" height="15" rx="3" />
+              </svg>
+              {TIER_LABEL[t]}
+            </li>
+          ))}
+        {lens === 'documents' && (
+          <>
+            <li><i className="sw sw-marked" />Has documents</li>
+            <li><i className="sw sw-faded" />None yet</li>
+          </>
+        )}
+        {lens === 'badges' && (
+          <>
+            <li><i className="sw sw-marked" />A member</li>
+            {societies.map((b) => (
+              <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
+            ))}
+          </>
+        )}
+      </ul>
+      {seen && (
+        <p className="lk-count" role="status">
+          {seen.total
+            ? `${people(seen.total)} · ${where}`
+            : lens === 'documents'
+              ? 'No one has a document to see yet'
+              : 'No one is marked as a society member yet'}
         </p>
-        {seen && (
-          <p className="lk-count" role="status">
-            {seen.total
-              ? `${people(seen.total)} · ${where}`
-              : lens === 'documents'
-                ? 'No one has a document to see yet'
-                : 'No one is marked as a society member yet'}
-          </p>
-        )}
-        {seen && seen.total > 0 && seen.inView < seen.total && (
-          <button className="lk-show" onClick={onShow}>
-            {seen.inView ? 'Show the others' : 'Show them'}
-          </button>
-        )}
-      </div>
-      <div className="lk-foot">
-        <ul>
-          {lens === 'confidence' && (
-            <>
-              {/* each swatch is a small plate with the same edge as the stone draws under this highlight */}
-              {(['documented', 'published', 'compiled', 'tradition', 'legend'] as const).map((t) => (
-                <li key={t}>
-                  <svg className="sw-plate" width="30" height="19" aria-hidden="true">
-                    <rect className={`sw-r sw-${t}`} x="2" y="2" width="26" height="15" rx="3" />
-                  </svg>
-                  {TIER_LABEL[t]}
-                </li>
-              ))}
-            </>
-          )}
-          {lens === 'documents' && (
-            <>
-              <li><i className="sw sw-marked" />Has a document to see</li>
-              <li><i className="sw sw-faded" />No document yet</li>
-            </>
-          )}
-          {lens === 'badges' && (
-            <>
-              <li><i className="sw sw-marked" />A member</li>
-              {societies.map((b) => (
-                <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
-              ))}
-            </>
-          )}
-        </ul>
-        <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
-      </div>
+      )}
+      {seen && seen.total > 0 && seen.inView < seen.total && (
+        <button className="lk-show" onClick={onShow}>
+          {seen.inView ? 'Show the others' : 'Show them'}
+        </button>
+      )}
+      <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
     </section>
   );
 }
@@ -699,11 +693,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         {/* docked in the corner, like the header: the scene keeps era names and focused plates
             clear of it. Before the tree in reading order, so the key isn't the last Tab stop */}
         <div className="stage-dock">
-          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
           <button className="key-btn" onClick={openKey}>
             <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
             What the lines mean
           </button>
+          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
         </div>
         {/* on a wide screen, with someone open, the key moves up onto the panel's slate
             band, clear of the plates the panel's framing sets in the corner */}

@@ -73,31 +73,40 @@
 /* "What the lines mean", and the key to a highlight while one is on, docked flush in
    the stage's bottom-left corner as part of the frame (the scene keeps era names and
    focused plates clear of it) rather than floating over the tree */
-.stage-dock { position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch; max-width: calc(100% - 24px); }
+.stage-dock {
+  position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap-reverse; align-items: flex-end;
+  max-width: calc(100% - 24px);
+}
+/* where there's room, a highlight's key that needs more than one row wraps beside the key
+   to the lines rather than sitting on top of it (a phone stacks them) */
+@media (min-width: 600px) {
+  .stage-dock { flex-wrap: nowrap; }
+}
 .stage-dock .key-btn {
-  position: static; min-height: 48px; padding: 0 18px 0 16px; border-radius: 0 var(--radius) 0 0;
+  position: static; flex: none; min-height: 48px; padding: 0 18px 0 16px; border-radius: 0 var(--radius) 0 0;
   border-width: 1px 1px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
 }
-/* two short rows, as wide as they need up to about half the stage: what it shows,
-   how many and where, Show them; then the swatches and Stop */
+/* one row beside the key to the lines: what it shows, the swatches, how many and where,
+   Show them, Stop; where that won't fit, it wraps like a line of words */
 .lens-key {
-  width: max-content; max-width: min(620px, 100%); padding: 4px 18px 0 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; flex: 0 1 auto; min-height: 48px; max-width: 100%; padding: 2px 18px 2px 16px;
   background: var(--slate-950); color: var(--cut); font-size: 15px; line-height: 1.35;
   border: 1px solid rgba(255, 255, 255, .14); border-width: 1px 1px 0 0; border-radius: 0 var(--radius) 0 0;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
 }
-.lens-key + .key-btn { border-radius: 0; border-top-color: rgba(255, 255, 255, .08); box-shadow: none; }
-.lk-head, .lk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+/* side by side, the two read as one strip */
+.stage-dock:has(.lens-key) .key-btn { border-radius: 0; border-right-color: rgba(255, 255, 255, .08); }
 .lens-key .lk-title { margin: 0; padding: 8px 0; font-weight: 650; }
 .lens-key .lk-count { margin: 0; padding: 8px 0; color: var(--cut-dim); }
 .lk-show, .lens-stop {
-  min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--cut); font-size: 15px;
+  min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--cut); font-size: 15px; white-space: nowrap;
   text-decoration: underline; text-decoration-color: rgba(230, 226, 216, .5); text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .lk-show { font-weight: 650; }
 .lk-show:hover, .lens-stop:hover { text-decoration-color: var(--cut); }
-.lens-key ul { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.lens-key li { display: flex; align-items: center; gap: 8px; }
+/* the swatches flow in the row with everything else, so a narrow key wraps like a line of words */
+.lens-key ul { display: contents; list-style: none; }
+.lens-key li { display: flex; align-items: center; gap: 8px; min-height: 30px; white-space: nowrap; }
 /* small plates in the highlight's own fills (see the lens rules in base.css) */
 .lens-key .sw { flex: none; width: 28px; height: 17px; border-radius: 4px; background: var(--card); border: 1px solid var(--stone-edge); }
 /* confidence swatches mirror the plates: same fills (base.css) and edges (stone.css) */
@@ -111,7 +120,6 @@
 .lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-key .sw-faded { opacity: .3; }
 .lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
-.lens-stop { margin-left: auto; }
 /* while someone is open the key stays to hand on the panel's slate band (its sticky
    top), left of the close, rather than in the corner of the stone where the panel's
    framing sets plates; How to read, once open, is the key itself */
@@ -200,5 +208,5 @@
 
 /* beside a side panel the highlight key stops at the panel's edge, so Stop highlighting stays whole */
 @media (min-width: 901px), (max-height: 500px) {
-  .stage:has(.pane) .lens-key { max-width: min(620px, calc(100vw - var(--pane-w) - 16px)); }
+  .stage:has(.pane) .lens-key { max-width: calc(100vw - var(--pane-w) - 16px); }
 }
