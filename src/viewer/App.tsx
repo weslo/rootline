@@ -32,39 +32,6 @@ function useMediaQuery(query: string) {
 
 const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 
-/** A person and everyone between them and the first person: kept open so they stay drawn. */
-function lineDown(data: Indexed, id: string): string[] {
-  const out = new Set([id]);
-  const stack = [id];
-  while (stack.length) {
-    for (const r of data.childrenOf.get(stack.pop()!) ?? []) {
-      if (!out.has(r.b)) {
-        out.add(r.b);
-        stack.push(r.b);
-      }
-    }
-  }
-  return [...out];
-}
-
-/** A person and every ancestor above them, by any line: "+N more" opens all N. */
-function branchUp(data: Indexed, id: string): string[] {
-  const out = new Set([id]);
-  const stack = [id];
-  while (stack.length) {
-    for (const r of data.parentsOf.get(stack.pop()!) ?? []) {
-      if (!out.has(r.a)) {
-        out.add(r.a);
-        stack.push(r.a);
-      }
-    }
-  }
-  return [...out];
-}
-
-/** the set with `ids` added, or the same set when it already holds them all */
-const withAll = (s: Set<string>, ids: string[]) => (ids.every((x) => s.has(x)) ? s : new Set([...s, ...ids]));
-
 export function App() {
   const [bundle, setBundle] = useState<Bundle | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -234,10 +201,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
   const [showAlternates, setShowAlternates] = useState(() => safeStorage.getJSON('alternates', true));
-  // branches unfolded this session: by "+N more", and by opening someone, so their
-  // parents stay drawn after the panel closes (the tree doesn't reflow on close)
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(selectedId ? lineDown(data, selectedId) : []));
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
   /** the traced line, in order: the person it was traced from (or the furthest it has been
    *  carried back to), then each child down to the first person; the first person alone
@@ -292,22 +255,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         cardW: CARD_W,
         cardH: CARD_H,
         showAlternates,
-        expanded,
-        collapsed,
-        collapseDepth: bundle.meta.collapseDepth,
-        pinned: bundle.meta.pinned,
       }),
-    [bundle, showAlternates, expanded, collapsed, CARD_W, CARD_H],
+    [bundle, showAlternates, CARD_W, CARD_H],
   );
-
-  // whoever is opened stays unfolded, with the line down to the first person (even
-  // through a branch the reader folded away)
-  useEffect(() => {
-    if (!selectedId) return;
-    const down = lineDown(data, selectedId);
-    setExpanded((s) => withAll(s, down));
-    setCollapsed((s) => (down.some((x) => s.has(x)) ? new Set([...s].filter((x) => !down.includes(x))) : s));
-  }, [selectedId, data]);
 
   // the gold line stays while the reader moves along it; opening someone off the
   // line (or closing the panel) puts it away. Back or Forward to someone who was on a
@@ -320,10 +270,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     const seen = !ours && selectedId ? lineSeen.current.get(selectedId) : undefined;
     if (seen && !putAway.current.has(seen.token) && seen.line.every((x) => data.people.has(x))) {
       lineToken.current = seen.token;
-      // the whole line drawn again, from its far end down to the first person
-      const down = lineDown(data, seen.line[0]);
-      setExpanded((s) => withAll(s, down));
-      setCollapsed((s) => (down.some((x) => s.has(x)) ? new Set([...s].filter((x) => !down.includes(x))) : s));
       setPath(seen.line);
     } else if (path.length) setPath([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -510,44 +456,40 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       window.removeEventListener('resize', soon);
     };
   }, [marks, layout, selectedId, guideOpen, inView]);
-  /** bring the marked people into view, a group at a time from the top: unfold any
-   *  that are folded away, then frame the highest one not yet in view with those
-   *  nearest it, as many as fit at reading size clear of the key */
+  /** bring the marked people into view, a group at a time from the top: frame the
+   *  highest one not yet in view with those nearest it, as many as fit at reading
+   *  size clear of the key */
   const showMarks = () => {
     if (!marks?.length) return;
-    const folded = marks.filter((id) => !layout.byId.has(id));
-    if (folded.length) setExpanded((s) => withAll(s, folded.flatMap((id) => lineDown(data, id))));
-    window.setTimeout(() => {
-      const L = layoutRef.current;
-      const at = (id: string) => L.byId.get(id)!;
-      const drawn = marks.filter((id) => L.byId.has(id) && !at(id).ghost);
-      const unseen = drawn.filter((id) => !inView(id)).sort((a, b) => at(a).y - at(b).y || at(a).x - at(b).x);
-      // start from someone not yet shown; once everyone has been, start again
-      let fresh = unseen.filter((id) => !shownMarks.current.has(id));
-      if (!fresh.length) {
-        shownMarks.current.clear();
-        fresh = unseen;
-      }
-      const first = fresh[0];
-      const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
-      if (!first || !svg) return;
-      // the open stone at reading size, less the key's height above and below so the
-      // group, centred, stays clear of it
-      const pane = document.querySelector('.pane')?.getBoundingClientRect();
-      const dock = document.querySelector('.stage-dock')?.getBoundingClientRect();
-      const side = sidePanel();
-      const w = (pane && side ? pane.left - svg.left : svg.width) / 0.9 - 120;
-      const h = ((pane && !side ? pane.top : svg.bottom) - svg.top - 2 * (dock?.height ?? 0)) / 0.9 - 80;
-      const near = [...drawn].sort((a, b) => Math.hypot(at(a).x - at(first).x, at(a).y - at(first).y) - Math.hypot(at(b).x - at(first).x, at(b).y - at(first).y));
-      const group: string[] = [];
-      for (const id of near) {
-        const xs = [...group, id].map((g) => at(g).x);
-        const ys = [...group, id].map((g) => at(g).y);
-        if (Math.max(...xs) - Math.min(...xs) + CARD_W <= w && Math.max(...ys) - Math.min(...ys) + CARD_H <= h) group.push(id);
-      }
-      for (const id of group.length ? group : [first]) shownMarks.current.add(id);
-      void sceneRef.current?.fit(group.length ? group : [first], { maxK: 0.95, pad: 60 });
-    }, folded.length ? 160 : 0);
+    const L = layoutRef.current;
+    const at = (id: string) => L.byId.get(id)!;
+    const drawn = marks.filter((id) => L.byId.has(id) && !at(id).ghost);
+    const unseen = drawn.filter((id) => !inView(id)).sort((a, b) => at(a).y - at(b).y || at(a).x - at(b).x);
+    // start from someone not yet shown; once everyone has been, start again
+    let fresh = unseen.filter((id) => !shownMarks.current.has(id));
+    if (!fresh.length) {
+      shownMarks.current.clear();
+      fresh = unseen;
+    }
+    const first = fresh[0];
+    const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
+    if (!first || !svg) return;
+    // the open stone at reading size, less the key's height above and below so the
+    // group, centred, stays clear of it
+    const pane = document.querySelector('.pane')?.getBoundingClientRect();
+    const dock = document.querySelector('.stage-dock')?.getBoundingClientRect();
+    const side = sidePanel();
+    const w = (pane && side ? pane.left - svg.left : svg.width) / 0.9 - 120;
+    const h = ((pane && !side ? pane.top : svg.bottom) - svg.top - 2 * (dock?.height ?? 0)) / 0.9 - 80;
+    const near = [...drawn].sort((a, b) => Math.hypot(at(a).x - at(first).x, at(a).y - at(first).y) - Math.hypot(at(b).x - at(first).x, at(b).y - at(first).y));
+    const group: string[] = [];
+    for (const id of near) {
+      const xs = [...group, id].map((g) => at(g).x);
+      const ys = [...group, id].map((g) => at(g).y);
+      if (Math.max(...xs) - Math.min(...xs) + CARD_W <= w && Math.max(...ys) - Math.min(...ys) + CARD_H <= h) group.push(id);
+    }
+    for (const id of group.length ? group : [first]) shownMarks.current.add(id);
+    void sceneRef.current?.fit(group.length ? group : [first], { maxK: 0.95, pad: 60 });
   };
   const root = data.people.get(bundle.meta.rootId);
   const nBands = layout.bands.length;
@@ -558,7 +500,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     return { label: band.era.label, from: band.era.from, to: band.era.to, stratum: nBands <= 1 ? 0 : Math.round((band.index * 9) / (nBands - 1)) };
   };
   // a tooltip names the plate it was opened over, where it was: once the plates move
-  // (a branch unfolds) or the view does, it would point at the wrong place
+  // (other possible parents shown or hidden) or the view does, it would point at the wrong place
   useEffect(() => setHover((h) => (h.id || h.link ? {} : h)), [layout]);
   useEffect(() => {
     const off = sceneRef.current?.camera()?.watch(() => setHover((h) => (h.id || h.link ? {} : h)));
@@ -701,7 +643,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               // one press, one meaning: the view flies back to the first person. With a
               // line traced they are opened on it, so the view (the line's top end), the
               // panel and the strip ("Back at …") all agree and the gold stays; otherwise
-              // the panel and any unfolded branches stay as they are.
+              // the panel stays as it is.
               if (root && pathShown && path.includes(root.id)) {
                 if (selectedId !== root.id) return select(root.id);
                 void (path.length > 1 ? sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id }) : sceneRef.current?.focus(root.id, 1.05));
@@ -774,24 +716,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           cardH={CARD_H}
           onSelect={open}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
-          onToggle={(id, open) => {
-            if (open) {
-              // "+N more" opens the whole folded branch, so the count is what appears
-              const branch = branchUp(data, id);
-              setExpanded((s) => withAll(s, branch));
-              setCollapsed((s) => (branch.some((x) => s.has(x)) ? new Set([...s].filter((x) => !branch.includes(x))) : s));
-            } else {
-              // folding a branch back: it closes to its "+N more" whatever its depth;
-              // the person open in it, or a line running through it, is put away too
-              const above = branchUp(data, id).filter((x) => x !== id);
-              if (selectedId && above.includes(selectedId)) {
-                setPath([]);
-                go('');
-              } else if (path.some((x) => above.includes(x))) setPath([]);
-              setExpanded((s) => { const n = new Set(s); n.delete(id); return n; });
-              setCollapsed((s) => (s.has(id) ? s : new Set([...s, id])));
-            }
-          }}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
             // stone closes nothing, and with a mouse it closes the panel but never while a

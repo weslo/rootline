@@ -150,8 +150,6 @@ export interface Bundle {
     palette: Palette;
     fonts?: { display?: string; text?: string };
     badges: Record<string, Badge>;
-    pinned: string[];
-    collapseDepth: number;
     counts: { people: number; claims: number; sources: number; media: number };
   };
   people: BundlePerson[];

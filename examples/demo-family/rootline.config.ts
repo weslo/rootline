@@ -5,8 +5,6 @@ export default defineConfig({
   title: 'The Ashdown Roots',
   subtitle: 'An invented family, made to show how Rootline works.',
   root: 'juniper-ashdown-1996',
-  pinned: ['obadiah-ashdown-1690', 'ezra-vey-1881'],
-  collapseDepth: 9,
   badges: {
     'first-settlers': { label: 'First Settlers of Ardane', short: 'FS', color: '#2f5d50' },
     'harbour-guild': { label: 'Harbour Guild', short: 'HG', color: '#3d5a80' },

@@ -63,11 +63,6 @@
 @media (hover: hover) { .ts-hide:hover { color: var(--ink); text-decoration-color: var(--ink-soft); } }
 .ts-hide:focus-visible { outline-offset: -3px; }
 
-/* ---------------------------------------------------------------- "+N more" */
-/* the pill is small; an invisible 50-unit band around it takes the tap */
-.stub rect.stub-hit, .stub:hover rect.stub-hit { fill: transparent; stroke: none; }
-.stub:focus-visible { outline: none; }
-.stub:focus-visible rect.stub-pill { stroke: var(--cut); stroke-width: 3; }
 
 /* ---------------------------------------------------------------- the corner dock */
 /* "What the lines mean", and the key to a highlight while one is on, docked flush in

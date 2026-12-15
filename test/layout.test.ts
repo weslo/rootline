@@ -52,7 +52,7 @@ describe('demo bundle', () => {
 describe('layout', () => {
   it('puts every parent below its child and never overlaps cards', async () => {
     const b = await demoBundle();
-    const L = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99 });
+    const L = computeLayout(b);
     for (const l of L.links) {
       if (l.extra) continue;
       expect(L.byId.get(l.parent)!.y).toBeGreaterThan(L.byId.get(l.child)!.y);
@@ -70,7 +70,7 @@ describe('layout', () => {
 
   it('draws a collapsed-pedigree ancestor once, with an extra link', async () => {
     const b = await demoBundle();
-    const L = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99 });
+    const L = computeLayout(b);
     const thaddeus = L.nodes.filter((n) => n.id === 'thaddeus-quayle-1844');
     expect(thaddeus).toHaveLength(1);
     expect(L.links.filter((l) => l.parent === 'thaddeus-quayle-1844')).toHaveLength(2);
@@ -78,17 +78,22 @@ describe('layout', () => {
 
   it('places alternates as ghost subtrees only when asked', async () => {
     const b = await demoBundle();
-    const on = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99, showAlternates: true });
-    const off = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99, showAlternates: false });
+    const on = computeLayout(b, { ...DEFAULT_LAYOUT, showAlternates: true });
+    const off = computeLayout(b, { ...DEFAULT_LAYOUT, showAlternates: false });
     expect(on.byId.get('hiram-vey-1850')?.ghost).toBe(true);
     expect(off.byId.has('hiram-vey-1850')).toBe(false);
   });
 
-  it('collapses deep branches into stubs and keeps pinned lines open', async () => {
+  it('draws every ancestor, however far back', async () => {
     const b = await demoBundle();
-    const L = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 4, pinned: ['obadiah-ashdown-1690'] });
-    expect(L.byId.has('obadiah-ashdown-1690')).toBe(true);
-    expect(L.nodes.some((n) => n.hiddenAncestors > 0)).toBe(true);
+    const L = computeLayout(b, { ...DEFAULT_LAYOUT, showAlternates: true });
+    // everyone reached from the first person along any line is on the stone
+    const reached = new Set([b.meta.rootId]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const r of b.relationships) if (r.type === 'parent-child' && reached.has(r.b) && !reached.has(r.a)) grew = !!reached.add(r.a);
+    }
+    for (const id of reached) expect(L.byId.has(id), id).toBe(true);
   });
 
   it('keeps era bands contiguous and time monotone', async () => {
@@ -101,7 +106,7 @@ describe('layout', () => {
 
   it('keeps every plate wholly inside the band of the era its person lived in', async () => {
     const b = await demoBundle();
-    const L = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99 });
+    const L = computeLayout(b);
     expect(L.nodes.length).toBeGreaterThan(40);
     for (const n of L.nodes) {
       const band = L.bands[n.eraIndex];
@@ -139,7 +144,7 @@ describe('layout', () => {
       frontier = next;
     }
     const t0 = performance.now();
-    const L = computeLayout({ ...b, people, relationships: rels }, { ...DEFAULT_LAYOUT, collapseDepth: 99 });
+    const L = computeLayout({ ...b, people, relationships: rels }, DEFAULT_LAYOUT);
     const ms = performance.now() - t0;
     expect(L.nodes.length).toBeGreaterThan(900);
     expect(ms).toBeLessThan(1500);

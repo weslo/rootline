@@ -35,7 +35,6 @@ interface Props {
   cardH: number;
   onSelect: (id: string) => void;
   onHover: (id: string | undefined, link?: LayoutLink) => void;
-  onToggle: (id: string, open: boolean) => void;
   onBackground: () => void;
   handleRef: Ref<SceneHandle>;
 }
@@ -61,8 +60,6 @@ const TOP = 10;
  *  badge hangs above it) and below the bottom one */
 const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
-/** how far "+N more" (and Fold) reach below a plate's bottom edge, in world units */
-const STUB_DROP = 40;
 /** the radius of a far-zoom dot on screen, in pixels, and the least it shrinks to */
 const DOT_PX = 7;
 const DOT_MIN_PX = 4;
@@ -113,8 +110,6 @@ export function Scene(props: Props) {
   onHoverRef.current = props.onHover;
   const posRef = useRef(new Map<string, Pos>());
   const labelSize = useRef(new Map<string, [number, number, number]>());
-  /** plates showing a Fold control below them (a branch opened here with "+N more") */
-  const foldRef = useRef(new Set<string>());
   const altNotesRef = useRef<Array<{ id: string; x: number; y: number }>>([]);
   const badgesRef = useRef(data.b.meta.badges);
   badgesRef.current = data.b.meta.badges;
@@ -125,20 +120,18 @@ export function Scene(props: Props) {
   const dockBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
-  /** the person whose "+N more" was just pressed: once their branch is laid out, the view makes room for it */
-  const unfoldRef = useRef<string | null>(null);
 
   const measureDock = () => {
     const dock = document.querySelector<HTMLElement>('.stage-dock');
     dockBox.current = dock?.offsetParent && dock.offsetWidth ? [dock.offsetLeft, dock.offsetTop, dock.offsetLeft + dock.offsetWidth, dock.offsetTop + dock.offsetHeight] : null;
   };
 
-  /** a plate's screen box in a given view, at its laid-out place, with its ×N badge above and "+N more" (or Fold) below */
+  /** a plate's screen box in a given view, at its laid-out place, with its ×N badge above */
   const plateBox = (n: LayoutNode, k: number, tx: number, ty: number): Box => {
     const { w: cw, h: ch } = cardRef.current;
     const x = n.x * k + tx;
     const y = n.y * k + ty;
-    return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 22 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * k : 0)];
+    return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 22 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k];
   };
 
   /** where a plate's names and dates are inked, in screen pixels, in a given view */
@@ -378,7 +371,7 @@ export function Scene(props: Props) {
    * of the layer on the left edge if that is clear, else on the right edge, else the
    * name alone (no years), then the name alone set narrower, and only then lower in
    * the layer or in a gap between plates. Clear means clear of every plate (with its
-   * ×N badge and "+N more"), the "other possible parents" notes, the corner dock, the
+   * ×N badge), the "other possible parents" notes, the corner dock, the
    * panel or sheet, the names already placed and, at far zoom, the dots. A layer
    * only a sliver of which is in view keeps no name.
    */
@@ -403,8 +396,8 @@ export function Scene(props: Props) {
         const p = posRef.current.get(n.id);
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
-        // the ×N badge hangs above a plate; "+N more" (or Fold) below; a thumbnail beside it up close
-        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 22 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * t.k : 0)];
+        // the ×N badge hangs above a plate; a thumbnail beside it up close
+        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 22 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch];
         if (box[2] < 0 || box[0] > right || box[3] < 0 || box[1] > bottom) continue;
         obstacles.push(box);
       }
@@ -610,10 +603,6 @@ export function Scene(props: Props) {
         if (p.y.get() !== n.y) anims.push(animate(p.y, n.y, spring));
       }
     }
-    // after "+N more": make room for the branch as it grows out
-    const unfolded = unfoldRef.current;
-    unfoldRef.current = null;
-    if (unfolded) frameUnfold(unfolded);
     // the era names keep clear of plates on the move, and
     // settle again where the springs come to rest: a name placed against the old
     // positions would sit on a plate that has since arrived
@@ -642,44 +631,6 @@ export function Scene(props: Props) {
       anims.forEach((a) => a.stop());
     };
   }, [layout, reducedMotion, pos]);
-
-  /**
-   * After "+N more" the person's parents grow out beneath them, often below the edge
-   * of the view or under the corner dock. Slide the view by the least that shows the
-   * person and that first generation whole in the open stone, clear of the dock (the
-   * person kept at the top when both won't fit), and leaves no plate under the dock.
-   */
-  const frameUnfold = (id: string) => {
-    const cam = cameraRef.current;
-    const L = layoutRef.current;
-    const n = L.byId.get(id);
-    if (!cam || !n || n.hiddenAncestors) return;
-    const t = cam.current();
-    if (t.k <= 0.42) return; // far zoom: the whole branch is in sight already
-    const area = openStone();
-    const group = [n, ...L.links.filter((l) => l.child === id && !l.extra).map((l) => L.byId.get(l.parent)!).filter(Boolean)];
-    const boxes = group.map((g) => plateBox(g, t.k, t.x, t.y));
-    const bb: Box = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
-    const m = 16;
-    const top = TOP + m;
-    let bottom = area.h - m;
-    measureDock();
-    const d = dockBox.current;
-    if (d && bb[0] < d[2] + m) bottom = Math.min(bottom, d[1] - m);
-    let dy = 0;
-    if (bb[3] - bb[1] <= bottom - top) dy = bb[3] > bottom ? bottom - bb[3] : bb[1] < top ? top - bb[1] : 0;
-    else dy = top - boxes[0][1];
-    let dx = 0;
-    if (bb[2] - bb[0] <= area.w - 2 * m) dx = bb[2] > area.w - m ? area.w - m - bb[2] : bb[0] < m ? m - bb[0] : 0;
-    // too wide (a phone): from the left edge (the father's side, names read from the
-    // left) as far as the person stays whole, else the person centred
-    else if (boxes[0][2] + (m - bb[0]) <= area.w - m) dx = m - bb[0];
-    else dx = area.w / 2 - (boxes[0][0] + boxes[0][2]) / 2;
-    const c = clearDock(t.k, t.x + dx, t.y + dy, group, area);
-    dx = c.tx - t.x;
-    dy = c.ty - t.y;
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) void cam.panBy(dx, dy, 700);
-  };
 
   const worldPos = (id: string) => {
     const n = layoutRef.current.byId.get(id);
@@ -710,7 +661,7 @@ export function Scene(props: Props) {
     return { w, h: h - sheetH, paneW: 0, sheetH };
   };
 
-  /** keyboard focus on a plate (or its "+N more") outside the open stone slides it into view */
+  /** keyboard focus on a plate outside the open stone slides it into view */
   const revealRef = useRef<(el: Element) => void>(() => {});
   revealRef.current = (el: Element) => {
     const cam = cameraRef.current;
@@ -734,25 +685,23 @@ export function Scene(props: Props) {
   /**
    * Arrow keys walk the tree from a focused plate, as Tab does across it:
    *  - Down: their first parent drawn (further back; preferred before possible, father
-   *    first), or their "+N more" when the branch is folded
-   *  - Up: their child (toward the first person); from "+N more" or Fold, back to its plate
+   *    first)
+   *  - Up: their child (toward the first person)
    *  - Left / Right: the nearest plate in the same generation on that side
    * The plate reached slides into the open stone, as one reached by Tab does.
    */
-  const arrowRef = useRef<(id: string, key: string, from: 'plate' | 'more') => void>(() => {});
-  arrowRef.current = (id, key, from) => {
+  const arrowRef = useRef<(id: string, key: string) => void>(() => {});
+  arrowRef.current = (id, key) => {
     const L = layoutRef.current;
     const n = L.byId.get(id);
     const svg = svgRef.current;
     if (!n || !svg) return;
     const plate = (x: string) => svg.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(x)}"]`);
     let el: SVGGElement | null = null;
-    if (from === 'more') {
-      if (key === 'ArrowUp') el = plate(id);
-    } else if (key === 'ArrowDown') {
+    if (key === 'ArrowDown') {
       const ls = L.links.filter((l) => l.child === id);
       const first = ls.find((l) => !l.ghost && !l.extra) ?? ls.find((l) => !l.extra) ?? ls[0];
-      el = first ? plate(first.parent) : svg.querySelector<SVGGElement>(`[data-for="${CSS.escape(id)}"]`);
+      if (first) el = plate(first.parent);
     } else if (key === 'ArrowUp') {
       const down = L.links.find((l) => l.parent === id && !l.extra) ?? L.links.find((l) => l.parent === id);
       if (down) el = plate(down.child);
@@ -770,60 +719,7 @@ export function Scene(props: Props) {
     el.focus({ preventScroll: true });
     revealRef.current(el);
   };
-  const onArrow = useMemo(() => (id: string, key: string, from: 'plate' | 'more') => arrowRef.current(id, key, from), []);
-  const onToggleRef = useRef(props.onToggle);
-  onToggleRef.current = props.onToggle;
-  /** "+N more": note who, so the view can make room for the branch once it is laid out */
-  /** branches opened here with "+N more": each offers Fold to close it again */
-  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(() => new Set());
-  const onToggle = useMemo(
-    () => (id: string, open: boolean) => {
-      if (open) unfoldRef.current = id;
-      setUnfolded((s) => {
-        const next = new Set(s);
-        if (open) next.add(id);
-        else next.delete(id);
-        return next;
-      });
-      // the control pressed goes away with the fold or unfold: keyboard focus stays
-      // on the plate it belongs to rather than dropping to the page
-      const had = document.activeElement;
-      window.setTimeout(() => {
-        if (had && had !== document.body && !had.isConnected) svgRef.current?.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
-      }, 60);
-      onToggleRef.current(id, open);
-    },
-    [],
-  );
-  // Fold shows on a branch opened with "+N more" while it is still open, and not
-  // while the opened person or the traced line lies within it (folding would take
-  // them off the stone)
-  const foldable = useMemo(() => {
-    const out = new Set<string>();
-    if (!unfolded.size) return out;
-    const up = new Map<string, string[]>();
-    for (const l of layout.links) (up.get(l.child) ?? up.set(l.child, []).get(l.child)!).push(l.parent);
-    for (const id of unfolded) {
-      const n = layout.byId.get(id);
-      if (!n || n.hiddenAncestors || !up.has(id)) continue;
-      const seen = new Set<string>();
-      const stack = [...up.get(id)!];
-      let held = false;
-      while (stack.length && !held) {
-        const x = stack.pop()!;
-        if (seen.has(x)) continue;
-        seen.add(x);
-        held = x === props.selectedId || props.pathIds.has(x);
-        stack.push(...(up.get(x) ?? []));
-      }
-      if (!held) out.add(id);
-    }
-    return out;
-  }, [unfolded, layout, props.selectedId, props.pathIds]);
-  foldRef.current = foldable;
-  /** the plate whose "+N more" or Fold has keyboard focus: its face above the plates wears the ring */
-  const [stubFocus, setStubFocus] = useState<string | null>(null);
-
+  const onArrow = useMemo(() => (id: string, key: string) => arrowRef.current(id, key), []);
   /**
    * Opening someone above the sheet (narrow screens): where their plate's centre
    * goes, in scene pixels. They sit at the top of the open stone with their parents
@@ -885,17 +781,15 @@ export function Scene(props: Props) {
   };
 
   /** how far below a person (world units) the bottom of what focus shows with them reaches,
-   *  less a plate: their lowest drawn preferred parent, and any "+N more" under them or it */
+   *  less a plate: their lowest drawn preferred parent */
   const parentsDrop = (id: string) => {
     const L = layoutRef.current;
     const n = L.byId.get(id);
-    // "+N more" (or Fold) hangs this far below a plate
-    const under = (m: LayoutNode) => (m.hiddenAncestors || foldRef.current.has(m.id) ? STUB_DROP : 0);
-    let drop = n ? under(n) : 0;
+    let drop = 0;
     for (const l of L.links) {
       if (l.child !== id || l.ghost) continue;
       const p = L.byId.get(l.parent);
-      if (n && p) drop = Math.max(drop, p.y - n.y + under(p));
+      if (n && p) drop = Math.max(drop, p.y - n.y);
     }
     return drop;
   };
@@ -1120,7 +1014,7 @@ export function Scene(props: Props) {
   const altNotes = useMemo(() => {
     const cw = props.cardW / 2;
     const ch = props.cardH / 2;
-    const taken: Array<[number, number, number, number]> = layout.nodes.map((n) => [n.x - cw - 6, n.y - ch - 16, n.x + cw + 6, n.y + ch + (n.hiddenAncestors ? 50 : 6)]);
+    const taken: Array<[number, number, number, number]> = layout.nodes.map((n) => [n.x - cw - 6, n.y - ch - 16, n.x + cw + 6, n.y + ch + 6]);
     const out: Array<{ id: string; x: number; y: number }> = [];
     const seen = new Set<string>();
     for (const l of layout.links) {
@@ -1244,11 +1138,8 @@ export function Scene(props: Props) {
                       badges={data.b.meta.badges}
                       onSelect={props.onSelect}
                       onHover={props.onHover}
-                      onToggle={onToggle}
                       onReveal={onReveal}
                       onArrow={onArrow}
-                      foldable={foldable.has(n.id)}
-                      onStubFocus={setStubFocus}
                     />
                   ))}
                 </g>
@@ -1263,24 +1154,6 @@ export function Scene(props: Props) {
                 <text textAnchor="middle" dy="4.5">other possible parents</text>
               </g>
             ))}
-          </g>
-          {/* "+N more" and Fold, above every plate (the buttons themselves are with their plates) */}
-          <g className="stub-layer" aria-hidden="true">
-            {layout.nodes
-              .filter((n) => n.hiddenAncestors > 0 || foldable.has(n.id))
-              .map((n) => (
-                <StubFace
-                  key={`st-${n.id}`}
-                  node={n}
-                  pos={pos.get(n.id)!}
-                  cardW={props.cardW}
-                  cardH={props.cardH}
-                  fold={!n.hiddenAncestors}
-                  focused={stubFocus === n.id}
-                  badged={n.person.tags.some((t) => data.b.meta.badges[t])}
-                  onToggle={onToggle}
-                />
-              ))}
           </g>
         </g>
       </svg>
@@ -1428,14 +1301,9 @@ const PersonNode = memo(function PersonNode(props: {
   badges: Record<string, { label: string; short?: string; color?: string }>;
   onSelect: (id: string) => void;
   onHover: (id: string | undefined) => void;
-  onToggle: (id: string, open: boolean) => void;
   onReveal: (el: Element) => void;
-  /** an arrow key on this plate (or its "+N more"): see arrowRef in Scene */
-  onArrow: (id: string, key: string, from: 'plate' | 'more') => void;
-  /** a branch opened here with "+N more": offer Fold beneath the plate */
-  foldable: boolean;
-  /** keyboard focus on this plate's "+N more" or Fold (its face, drawn above, shows it), or null */
-  onStubFocus: (id: string | null) => void;
+  /** an arrow key on this plate: see arrowRef in Scene */
+  onArrow: (id: string, key: string) => void;
 }) {
   const { node, pos, cardW: w, cardH: h } = props;
   const p = node.person;
@@ -1456,8 +1324,6 @@ const PersonNode = memo(function PersonNode(props: {
     node.clamped ? 'clamped' : '',
   ].join(' ');
   const { fitted, dates, LINE, DATES, nameY, told, toldAt } = plateText(p, w, h, badgeTags.length > 0);
-  // the plate and its "+N more" are sibling buttons in one positioned group: a
-  // button inside a button reads as one control, and its keys reach both
   return (
     <motion.g style={{ x: pos.x, y: pos.y }} className="pnode">
       <g
@@ -1478,7 +1344,7 @@ const PersonNode = memo(function PersonNode(props: {
             props.onSelect(node.id);
           } else if (ARROWS.has(e.key)) {
             e.preventDefault();
-            props.onArrow(node.id, e.key, 'plate');
+            props.onArrow(node.id, e.key);
           }
         }}
         onFocus={(e) => {
@@ -1525,7 +1391,7 @@ const PersonNode = memo(function PersonNode(props: {
               </g>
             )}
             {p.paths > 1 && (() => {
-              // 16px, as "+N more" and the tier word: 14.4px at the reading-size floor
+              // 16px, as the tier word: 14.4px at the reading-size floor
               const bw = Math.max(38, Math.ceil(measureText(`×${p.paths}`, '700 16px')) + 18);
               return (
                 <g className="badge-multi" transform={`translate(${w - 6 - bw / 2},${-9})`}>
@@ -1553,115 +1419,7 @@ const PersonNode = memo(function PersonNode(props: {
           </g>
         </g>
       </g>
-      {/* "+N more", or Fold for a branch opened here. The button keeps its place
-          after its plate (the Tab order) with its 44px hit area, drawn invisibly, so a
-          later plate over the margin of that area keeps its own taps; its face is drawn
-          again in the layer above every plate (StubFace), so none covers any of it */}
-      {(node.hiddenAncestors > 0 || props.foldable) && (() => {
-        const fold = !node.hiddenAncestors;
-        const at = stubAt(node, w, h, fold);
-        const hit = stubHit(node, fold);
-        return (
-          <g
-            className={`stub stub-key${fold ? ' fold' : ''}`}
-            data-for={node.id}
-            transform={`translate(${at.x},${at.y})`}
-            onClick={(e) => {
-              e.stopPropagation();
-              props.onToggle(node.id, !fold);
-            }}
-            onKeyDown={(e) => {
-              if (ARROWS.has(e.key)) {
-                e.preventDefault();
-                props.onArrow(node.id, e.key, 'more');
-              }
-              if (e.key !== 'Enter' && e.key !== ' ') return;
-              e.preventDefault();
-              props.onToggle(node.id, !fold);
-            }}
-            onFocus={(e) => {
-              const kbd = (e.target as Element).matches(':focus-visible');
-              props.onStubFocus(kbd ? node.id : null);
-              if (performance.now() - tabbedAt < 600 && kbd) props.onReveal(e.target as Element);
-            }}
-            onBlur={() => props.onStubFocus(null)}
-            role="button"
-            tabIndex={0}
-            aria-label={fold ? `Fold away the ancestors of ${p.name}` : `Show ${node.hiddenAncestors} more ${node.hiddenAncestors === 1 ? 'ancestor' : 'ancestors'} of ${p.name}`}
-          >
-            {/* an invisible hit area, 44px or more tall at reading size */}
-            <rect className="stub-hit" x={hit.x} y={hit.y} width={hit.w} height={hit.h} />
-            <StubMark node={node} fold={fold} />
-          </g>
-        );
-      })()}
     </motion.g>
   );
 });
 
-/** where "+N more" sits under its plate (centred, on the line to the parents it
- *  hides) or Fold (set off to the right, clear of the lines leaving the plate's
- *  bottom centre for the parents), in the plate's own coordinates */
-function stubAt(node: LayoutNode, w: number, h: number, fold: boolean) {
-  return { x: fold ? w / 2 - stubPill(node, true).w / 2 - 4 : 0, y: h / 2 + 18 };
-}
-
-/** the pill's size for its word, set at 16px (14.4px at the reading-size floor) */
-function stubPill(node: LayoutNode, fold: boolean) {
-  const word = fold ? 'Fold' : `+${node.hiddenAncestors} more`;
-  return { word, w: Math.max(fold ? 64 : 92, Math.ceil(measureText(word, '600 16px')) + 28), h: 30 };
-}
-
-/** the invisible hit area around the pill: 50 tall, 44px or more at reading size */
-function stubHit(node: LayoutNode, fold: boolean) {
-  const pill = stubPill(node, fold);
-  const w = pill.w + 44;
-  return { x: -w / 2, y: -16, w, h: 50 };
-}
-
-/** the face of "+N more" or Fold: the dotted lead to the hidden parents, the pill, its word */
-function StubMark({ node, fold }: { node: LayoutNode; fold: boolean }) {
-  const pill = stubPill(node, fold);
-  return (
-    <>
-      {!fold && <line y1={-18} y2={-9} />}
-      <rect className="stub-pill" x={-pill.w / 2} y={-9} width={pill.w} height={pill.h} rx={pill.h / 2} />
-      <text textAnchor="middle" dy="11.6">{pill.word}</text>
-    </>
-  );
-}
-
-/**
- * "+N more" or Fold, drawn again above every plate: a plate laid out close beneath
- * (a parent born a few decades earlier sits only a little lower) never covers any
- * part of it, and a tap anywhere on the pill reaches it. The button proper (its
- * name, focus and keys) stays after its plate; this face shows its keyboard focus.
- */
-const StubFace = memo(function StubFace(props: {
-  node: LayoutNode;
-  pos: Pos;
-  cardW: number;
-  cardH: number;
-  fold: boolean;
-  focused: boolean;
-  badged: boolean;
-  onToggle: (id: string, open: boolean) => void;
-}) {
-  const { node, fold } = props;
-  const at = stubAt(node, props.cardW, props.cardH, fold);
-  return (
-    <motion.g style={{ x: props.pos.x, y: props.pos.y }} className="pnode-stub">
-      <g
-        className={`stub stub-face${fold ? ' fold' : ''}${node.person.hasDocuments ? '' : ' no-docs'}${props.badged ? '' : ' no-badges'}${props.focused ? ' kbd' : ''}`}
-        data-top-for={node.id}
-        transform={`translate(${at.x},${at.y})`}
-        onClick={(e) => {
-          e.stopPropagation();
-          props.onToggle(node.id, !fold);
-        }}
-      >
-        <StubMark node={node} fold={fold} />
-      </g>
-    </motion.g>
-  );
-});

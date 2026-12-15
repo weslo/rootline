@@ -57,10 +57,6 @@ export const RootlineConfig = z.object({
   media: z.string().default('media'),
   theme: ThemeConfig.optional(),
   badges: z.record(z.string(), Badge).default({}),
-  /** people whose ancestor lines stay expanded */
-  pinned: z.array(z.string()).default([]),
-  /** generations shown before branches start collapsed */
-  collapseDepth: z.number().default(8),
   privacy: z
     .object({
       livingYears: z.number().default(110),

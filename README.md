@@ -66,7 +66,7 @@ export default defineConfig({
 - **Layout:** ancestors grow down from the first person on a time axis. Line
   styles show how sure each link is. Other possible parents are drawn as faint,
   dashed branches. Someone reached along two lines appears once, with a ×2 badge.
-  Deep branches fold into "+N more" stubs.
+  Every ancestor is drawn, however far back.
 - **Zoom levels:** zoomed out every person is a dot (hover one for its name); closer
   in, name plates; closest, document thumbnails.
 - **Reading:** a panel per person lists each fact with its source underneath, links

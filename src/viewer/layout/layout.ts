@@ -7,7 +7,6 @@
  *    a few passes pulling each node back over its parents
  *  - pedigree collapse: one node, extra links, a ×N badge
  *  - alternates: ghost subtrees beside the preferred parents (toggle)
- *  - deep branches collapse into "+N" stubs unless pinned or expanded
  * Pure functions: no DOM, so it is unit-tested and runs in a worker if needed.
  */
 import { hierarchy, tree } from 'd3-hierarchy';
@@ -17,10 +16,6 @@ import type { Tier } from '../../schema/records';
 
 export interface LayoutOptions {
   showAlternates: boolean;
-  expanded: Set<string>;
-  collapsed: Set<string>;
-  collapseDepth: number;
-  pinned: string[];
   cardW: number;
   cardH: number;
   gapX: number;
@@ -33,10 +28,6 @@ export interface LayoutOptions {
 
 export const DEFAULT_LAYOUT: LayoutOptions = {
   showAlternates: true,
-  expanded: new Set(),
-  collapsed: new Set(),
-  collapseDepth: 8,
-  pinned: [],
   cardW: 168,
   cardH: 58,
   gapX: 22,
@@ -55,8 +46,6 @@ export interface LayoutNode {
   ghost: boolean;
   /** number of times this person is reached (pedigree collapse) */
   multiplicity: number;
-  hiddenAncestors: number;
-  canCollapse: boolean;
   clamped: boolean;
   eraIndex: number;
 }
@@ -98,7 +87,6 @@ interface TNode {
   depth: number;
   ghost: boolean;
   children: TNode[];
-  hidden: number;
 }
 
 export function indexParents(b: Bundle) {
@@ -115,66 +103,24 @@ export function indexParents(b: Bundle) {
   return { parentsOf, people };
 }
 
-/** All ancestors (preferred and alternate) of a person, for "+N" counts. */
-function countAncestors(id: string, parentsOf: Map<string, BundleRelationship[]>, showAlternates: boolean): number {
-  const seen = new Set<string>();
-  const stack = [id];
-  while (stack.length) {
-    const cur = stack.pop()!;
-    for (const r of parentsOf.get(cur) ?? []) {
-      if (r.status !== 'preferred' && !showAlternates) continue;
-      if (!seen.has(r.a)) {
-        seen.add(r.a);
-        stack.push(r.a);
-      }
-    }
-  }
-  return seen.size;
-}
-
 export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): Layout {
   const { parentsOf, people } = indexParents(b);
   const rootId = b.meta.rootId;
   const visible = (r: BundleRelationship) => r.status === 'preferred' || (opts.showAlternates && r.status !== undefined);
-
-  // lines kept open: the path root → pinned, plus everything above pinned
-  const keepOpen = new Set<string>();
-  {
-    const childrenOf = new Map<string, string[]>();
-    for (const r of b.relationships) if (r.type === 'parent-child') (childrenOf.get(r.a) ?? childrenOf.set(r.a, []).get(r.a)!).push(r.b);
-    for (const pin of opts.pinned) {
-      // keep the whole path from the root down to the pinned person open;
-      // the pinned person's own ancestors still collapse normally
-      const stack = [pin];
-      while (stack.length) {
-        const cur = stack.pop()!;
-        if (keepOpen.has(cur)) continue;
-        keepOpen.add(cur);
-        for (const c of childrenOf.get(cur) ?? []) stack.push(c);
-      }
-    }
-  }
 
   /* ---- spanning tree: DFS, father first, first visit wins ---- */
   const visits = new Map<string, number>();
   const placed = new Set<string>();
   const extraLinks: Array<{ child: string; rel: BundleRelationship; ghost: boolean }> = [];
   const treeLinks: Array<{ child: string; rel: BundleRelationship; ghost: boolean }> = [];
-  const nodeInfo = new Map<string, { depth: number; ghost: boolean; hidden: number; canCollapse: boolean }>();
+  const nodeInfo = new Map<string, { depth: number; ghost: boolean }>();
 
   const build = (id: string, depth: number, ghost: boolean): TNode => {
     placed.add(id);
     visits.set(id, (visits.get(id) ?? 0) + 1);
-    const node: TNode = { id, depth, ghost, children: [], hidden: 0 };
+    const node: TNode = { id, depth, ghost, children: [] };
     const rels = (parentsOf.get(id) ?? []).filter(visible).filter((r) => people.has(r.a));
-    const forcedClosed = opts.collapsed.has(id);
-    const autoClosed = depth >= opts.collapseDepth && !opts.expanded.has(id) && !keepOpen.has(id);
-    if (rels.length && (forcedClosed || autoClosed)) {
-      node.hidden = countAncestors(id, parentsOf, opts.showAlternates);
-      nodeInfo.set(id, { depth, ghost, hidden: node.hidden, canCollapse: false });
-      return node;
-    }
-    nodeInfo.set(id, { depth, ghost, hidden: 0, canCollapse: rels.length > 0 });
+    nodeInfo.set(id, { depth, ghost });
     for (const r of rels) {
       const g = ghost || r.status !== 'preferred';
       if (placed.has(r.a)) {
@@ -248,7 +194,7 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
     const n: LayoutNode = {
       id: d.data.id, person: p, x: d.x ?? 0, y: yearToY(yearOf(d.data.id)), year: yearOf(d.data.id),
       depth: info.depth, ghost: info.ghost, multiplicity: visits.get(d.data.id) ?? 1,
-      hiddenAncestors: info.hidden, canCollapse: info.canCollapse && d.data.id !== rootId, clamped: false,
+      clamped: false,
       eraIndex: eraIndexOf(yearOf(d.data.id)),
     };
     nodes.push(n);

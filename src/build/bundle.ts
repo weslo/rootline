@@ -205,7 +205,7 @@ export function makeBundle(m: Model, cfg: RootlineConfig, opts: MakeBundleOption
     meta: {
       title: cfg.title, subtitle: cfg.subtitle, rootId: m.rootId, audience: aud, target: opts.target,
       generatedAt: (opts.now ?? new Date()).toISOString(), eras, palette, fonts: cfg.theme?.fonts,
-      badges: cfg.badges, pinned: cfg.pinned, collapseDepth: cfg.collapseDepth,
+      badges: cfg.badges,
       counts: { people: people.length, claims: claims.length, sources: sources.length, media: media.length },
     },
     people, relationships, claims, sources, media, stories,

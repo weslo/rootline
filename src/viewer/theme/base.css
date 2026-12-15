@@ -178,18 +178,13 @@ button { cursor: pointer; }
 .card-thumb { display: none; }
 .card-thumb rect { fill: var(--stone-hi); stroke: var(--stone-edge); }
 .lod-near .card-thumb { display: block; }
-.stub { cursor: pointer; }
-.stub line { stroke: var(--cut-dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
-.stub rect { fill: var(--slate-950); stroke: rgba(255, 255, 255, .28); }
-.stub text { font-family: var(--font-text); font-size: 14px; font-weight: 600; fill: var(--cut); }
-@media (hover: hover) { .stub:hover rect { stroke: var(--cut); } }
 
 .alt-note rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 .alt-note text { font-family: var(--font-text); font-size: 14px; fill: var(--cut); }
 .lod-far .alt-note { display: none; }
 
 /* semantic zoom */
-.lod-far .card, .lod-far .stub { display: none; }
+.lod-far .card { display: none; }
 
 /* far zoom: each person is a dot of one size on screen, with no names; the tooltip
    names it. Scene sets the scales on the people's group: --ds the dot, --hs its

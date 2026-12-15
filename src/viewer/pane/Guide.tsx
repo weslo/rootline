@@ -187,10 +187,6 @@ export function Guide(props: {
           <h4>Marks</h4>
           <ul className="key-list marks">
             <li>
-              <span className="key-mark pill">+12 more</span>
-              <span>More ancestors are folded away here. Tap it to open the rest of that branch; <strong>Fold</strong> closes it again.</span>
-            </li>
-            <li>
               <span className="key-mark pill">×2</span>
               <span>The same person is {rootName}'s ancestor along two different lines.</span>
             </li>
