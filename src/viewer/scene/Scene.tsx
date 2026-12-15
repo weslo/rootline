@@ -889,6 +889,8 @@ export function Scene(props: Props) {
       <svg
         ref={svgRef}
         className="scene-svg"
+        role="group"
+        aria-label="Family tree"
         onClick={(e) => {
           // bare stone: the strata cover the whole svg, so a tap there lands on them
           // (a drag never ends in a click: the zoom behaviour swallows it)
@@ -921,7 +923,7 @@ export function Scene(props: Props) {
           </pattern>
         </defs>
         <g ref={gRef}>
-          <g className="strata">
+          <g className="strata" aria-hidden="true">
             <rect x={span.x0} width={span.w} y={-8000} height={8000} style={{ fill: 'var(--stratum-0)' }} />
             {layout.bands.map((b) => (
               <rect key={b.era.id} x={span.x0} width={span.w} y={b.y0} height={b.y1 - b.y0 + (b.index === nBands - 1 ? 6000 : 0)} className={`stratum stratum-${b.index}`} style={{ fill: `var(--stratum-${stratumOf(b.index)})` }} />
@@ -942,13 +944,13 @@ export function Scene(props: Props) {
               <rect key={`m-${b.era.id}`} className="mist" x={span.x0} width={span.w} y={b.y0 - 200} height={b.y1 - b.y0 + 6200} fill="url(#mist-grad)" />
             ))}
           </g>
-          <g className="links">
+          <g className="links" aria-hidden="true">
             {layout.links.map((l) => (
               <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={props.onHover} inPath={props.pathIds.has(l.child) && props.pathIds.has(l.parent)} />
             ))}
           </g>
           {props.pathIds.size > 1 && (
-            <g className="path-glow">
+            <g className="path-glow" aria-hidden="true">
               {layout.links
                 .filter((l) => props.pathIds.has(l.child) && props.pathIds.has(l.parent))
                 .map((l) => (
@@ -956,35 +958,46 @@ export function Scene(props: Props) {
                 ))}
             </g>
           )}
-          <g className="surnames" ref={surnameRef}>
+          <g className="surnames" ref={surnameRef} aria-hidden="true">
             {layout.nodes
               .filter((n) => familyName(n.person) && (!childOf.get(n.id) || familyName(data.people.get(childOf.get(n.id)!)) !== familyName(n.person)))
               .map((n) => (
                 <SurnameLabel key={`s-${n.id}`} node={n} pos={pos.get(n.id)!} />
               ))}
           </g>
+          {/* the people, grouped by era for assistive tech: "The railway years, group" */}
           <g className="nodes">
-            {layout.nodes.map((n) => (
-              <PersonNode
-                key={n.id}
-                node={n}
-                pos={pos.get(n.id)!}
-                cardW={props.cardW}
-                cardH={props.cardH}
-                selected={props.selectedId === n.id}
-                hovered={props.hoverId === n.id}
-                inPath={props.pathIds.has(n.id)}
-                isRoot={n.id === data.b.meta.rootId}
-                thumb={n.person.mediaIds.length ? data.media.get(n.person.mediaIds[0])?.thumb : undefined}
-                badges={data.b.meta.badges}
-                onSelect={props.onSelect}
-                onHover={props.onHover}
-                onToggle={onToggle}
-                onReveal={onReveal}
-              />
-            ))}
+            {layout.bands.map((b) => {
+              const here = layout.nodes.filter((n) => n.eraIndex === b.index);
+              if (!here.length) return null;
+              return (
+                <g key={b.era.id} className="era-group" role="group" aria-label={b.era.label}>
+                  {here.map((n) => (
+                    <PersonNode
+                      key={n.id}
+                      node={n}
+                      pos={pos.get(n.id)!}
+                      cardW={props.cardW}
+                      cardH={props.cardH}
+                      era={b.era.label}
+                      selected={props.selectedId === n.id}
+                      hovered={props.hoverId === n.id}
+                      inPath={props.pathIds.has(n.id)}
+                      isRoot={n.id === data.b.meta.rootId}
+                      thumb={n.person.mediaIds.length ? data.media.get(n.person.mediaIds[0])?.thumb : undefined}
+                      badges={data.b.meta.badges}
+                      onSelect={props.onSelect}
+                      onHover={props.onHover}
+                      onToggle={onToggle}
+                      onReveal={onReveal}
+                    />
+                  ))}
+                </g>
+              );
+            })}
           </g>
-          <g className="alt-notes">
+          {/* each plate's name says "a possible parent"; the notes are for the eye */}
+          <g className="alt-notes" aria-hidden="true">
             {altNotes.map((a) => (
               <g key={`a-${a.id}`} className="alt-note" transform={`translate(${a.x},${a.y})`}>
                 <rect x={-84} y={-13} width={168} height={24} rx={12} />
@@ -1023,6 +1036,31 @@ function plateText(p: BundlePerson, w: number, h: number) {
   // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
   const nameY = Math.round(h / 2 - block / 2 + 5);
   return { fitted, dates, LINE, DATES, nameY, inkTop: nameY - 15, inkBottom: nameY + block + 5 };
+}
+
+/**
+ * What a plate says to assistive tech: everything its face shows, in words.
+ * "Clara Penrose, grandmother, 1934 – 2011, The railway years, sources disagree"
+ */
+export function spokenName(p: BundlePerson, ghost: boolean, era?: string): string {
+  // "c. 1150 – ?" is read as "about 1150, death unknown"
+  const dates = shortSpan(p).replace(/^c\. /, 'about ').replace(/ – \?$/, ', death unknown');
+  const relation = p.relation && p.relation !== 'root' ? p.relation : '';
+  // a plate drawn as another possible parent is never stated as certain
+  const kin = ghost ? (relation ? `possibly the ${relation}` : 'a possible ancestor') : relation;
+  const told = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'family tradition' : '';
+  return [
+    p.name,
+    kin,
+    dates,
+    era,
+    // the era may already be called "Legend"
+    told && told !== era?.toLowerCase() ? told : '',
+    p.conflicts ? 'sources disagree' : '',
+    p.paths > 1 ? `reached by ${p.paths} lines` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 /** a generational suffix is not a family name: "Jr." or "III" never labels a branch */
@@ -1099,6 +1137,8 @@ const PersonNode = memo(function PersonNode(props: {
   pos: Pos;
   cardW: number;
   cardH: number;
+  /** the era the person lived in, read out with their name */
+  era: string;
   selected: boolean;
   hovered: boolean;
   inPath: boolean;
@@ -1144,7 +1184,7 @@ const PersonNode = memo(function PersonNode(props: {
         }}
         role="button"
         tabIndex={0}
-        aria-label={`${p.name}${p.relation && p.relation !== 'root' ? `, ${p.relation}` : ''}`}
+        aria-label={spokenName(p, node.ghost, props.era)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
