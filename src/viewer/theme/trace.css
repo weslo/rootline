@@ -176,9 +176,11 @@
   .controls .alt-toggle { display: none; }
 }
 
-/* "Back to Juniper": on a phone, the arrow and the name */
+/* "Back to Juniper": on a phone, the arrow and "Top" */
+.top-btn .top-short { display: none; }
 @media (max-width: 760px) {
-  .top-btn .top-to { display: none; }
+  .top-btn .top-long { display: none; }
+  .top-btn .top-short { display: inline; }
 }
 
 /* ---------------------------------------------------------------- load error */

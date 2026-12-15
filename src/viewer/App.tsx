@@ -572,7 +572,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               aria-controls={listOpen ? 'search-results' : undefined}
               aria-autocomplete="list"
               aria-activedescendant={active >= 0 ? `search-opt-${active}` : undefined}
-              placeholder={narrow ? 'Find a name or place' : 'Find a person, place or year'}
+              placeholder={narrow ? 'Name, place or year' : 'Find a person, place or year'}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -669,10 +669,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               }
               void sceneRef.current?.home();
             }}
-            aria-label={`Back to ${root?.given ?? root?.name ?? 'the top'}`}
           >
-            {/* on a phone, just the name beside the arrow */}
-            <TopIcon /><span className="label"><span className="top-to">Back to </span>{root?.given ?? root?.name ?? 'the top'}</span>
+            {/* on a phone "Top", which can't be taken for a person's name; said in full */}
+            <TopIcon />
+            <span className="label">
+              <span className="top-long">Back to {root?.given ?? root?.name ?? 'the top'}</span>
+              <span className="top-short">Top<span className="visually-hidden">: back to {root?.given ?? root?.name ?? 'the top'}</span></span>
+            </span>
           </button>
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => { setGuideAtKey(false); setGuideOpen(!guideOpen); }}>
             <BookIcon /><span className="label">How to read</span>
