@@ -19,6 +19,25 @@ function LineSample({ cls }: { cls: string }) {
   );
 }
 
+/** A plate as the stone draws it, small: the scene's own plate classes (face, edge, seat, letters)
+ *  on a swatch of slate, so the key can't drift from the tree. `kind` is the plate's state class;
+ *  the text is set where the scene sets a name, a date, or the corner word. */
+function PlateSample({ kind, name, dates, told }: { kind: string; name?: string; dates?: string; told?: string }) {
+  return (
+    <svg className="key-plate" width="104" height="52" viewBox="0 0 104 52" aria-hidden="true">
+      <rect className="kp-ground" width="104" height="52" rx="4" />
+      <g className={`person ${kind}`} transform="translate(8 7)">
+        <rect className="card-shadow" y={2} width={88} height={36} rx={6} opacity={0.32} />
+        <rect className="card-bg" width={88} height={36} rx={6} />
+        <line className="card-hi" x1={6} x2={82} y1={1.2} y2={1.2} />
+        {name && <text className="card-name" x={9} y={24} style={{ fontSize: 15 }}>{name}</text>}
+        {dates && <text className="card-dates" x={9} y={23} style={{ fontSize: 14 }}>{dates}</text>}
+        {told && <text className="card-told" x={80} y={23} textAnchor="end">{told}</text>}
+      </g>
+    </svg>
+  );
+}
+
 /** How to read the tree, where it comes from, and the view settings. */
 export function Guide(props: {
   data: Indexed;
@@ -106,7 +125,8 @@ export function Guide(props: {
         </section>
 
         <section id="guide-key">
-          <h3>What the lines and marks mean</h3>
+          <h3>What the lines, plates and marks mean</h3>
+          <h4>Lines</h4>
           <ul className="key-list">
             {TIERS.map((t) => (
               <li key={t}>
@@ -123,6 +143,30 @@ export function Guide(props: {
               <span><strong>Gold.</strong> The line you are tracing, and the person you opened.</span>
             </li>
           </ul>
+          <h4>Plates</h4>
+          <ul className="key-list plates">
+            <li>
+              <PlateSample kind="ghost" name="Name" />
+              <span><strong>Another possible parent.</strong> See-through, with a dashed edge.</span>
+            </li>
+            <li>
+              <PlateSample kind="living" dates="born 1964" />
+              <span><strong>Living.</strong> A brighter stone, and only the year of birth.</span>
+            </li>
+            <li>
+              <PlateSample kind="placeholder" name="Unknown" />
+              <span><strong>Name not recorded.</strong> A stand-in, set in italics.</span>
+            </li>
+            <li>
+              <PlateSample kind="tier-legend" told="legend" />
+              <span><strong>Tradition or legend.</strong> The plate says which, and fades toward the mist.</span>
+            </li>
+            <li>
+              <PlateSample kind="" dates="c. 1720 – ?" />
+              <span><strong>c.</strong> means about, and <strong>?</strong> means not recorded.</span>
+            </li>
+          </ul>
+          <h4>Marks</h4>
           <ul className="key-list marks">
             <li>
               <span className="key-mark pill">+12 more</span>

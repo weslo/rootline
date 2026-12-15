@@ -428,12 +428,17 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide ul { padding-left: 20px; margin: 0; }
 .guide li { margin: 7px 0; }
 .guide .key-list { list-style: none; padding: 0; }
-.guide .key-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+.guide .key-list li { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
+/* the key's three groups: lines, plates, marks */
+.guide h4 { margin: 22px 0 4px; font-size: 17px; font-weight: 650; }
+.guide h3 + h4 { margin-top: 0; }
 /* each line drawn on a swatch of the stone with the scene's own .link classes */
 .key-swatch rect { fill: var(--stratum-2); }
+/* each plate drawn small with the scene's own plate classes (Guide.tsx PlateSample) */
+.key-plate .kp-ground { fill: var(--stratum-2); }
+.key-plate .person { cursor: default; }
 /* the marks found on and beside the plates, drawn as they appear */
-.guide .key-list.marks { margin-top: 16px; }
 .key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }
 .key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .key-mark.dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
