@@ -1129,80 +1129,87 @@ const PersonNode = memo(function PersonNode(props: {
     node.clamped ? 'clamped' : '',
   ].join(' ');
   const { fitted, dates, LINE, DATES, nameY } = plateText(p, w, h);
+  // the plate and its "+N more" are sibling buttons in one positioned group: a
+  // button inside a button reads as one control, and its keys reach both
   return (
-    <motion.g
-      style={{ x: pos.x, y: pos.y }}
-      className={cls}
-      data-id={node.id}
-      onPointerEnter={() => props.onHover(node.id)}
-      onPointerLeave={() => props.onHover(undefined)}
-      onClick={(e) => {
-        e.stopPropagation();
-        props.onSelect(node.id);
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`${p.name}${p.relation && p.relation !== 'root' ? `, ${p.relation}` : ''}`}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') props.onSelect(node.id);
-      }}
-      onFocus={(e) => {
-        // only for focus the reader moved with Tab: a tap focuses too, and a closing
-        // panel hands focus back to its plate, and neither should move the view
-        if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
-      }}
-    >
-      <g className="lift">
-        <circle className="dot" r={9} />
-        <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
-          {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
-          <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
-          {/* a soft, offset shadow from two stacked shapes: no per-card filters */}
-          <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={8} opacity={0.22} />
-          <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={6} opacity={0.32} />
-          <rect className="card-bg" width={w} height={h} rx={6} />
-          <line className="card-hi" x1={6} x2={w - 6} y1={1.2} y2={1.2} />
-          {fitted.lines.map((line, i) => (
-            <text key={i} className="card-name" x={14} y={nameY + i * LINE} style={{ fontSize: fitted.size }}>
-              {line}
-            </text>
-          ))}
-          {dates && (
-            <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
-              {dates}
-            </text>
-          )}
-          {props.thumb && (
-            <g className="card-thumb" transform={`translate(${w + 6},${-4})`}>
-              <rect width={54} height={h + 8} rx={4} />
-              <image href={props.thumb} x={3} y={3} width={48} height={h + 2} preserveAspectRatio="xMidYMid slice" />
-            </g>
-          )}
-          {p.paths > 1 && (
-            <g className="badge-multi" transform={`translate(${w - 22},${-8})`}>
-              <title>{`Reached by ${p.paths} different lines`}</title>
-              <rect x={-16} y={-11} width={32} height={22} rx={11} />
-              <text textAnchor="middle" dy="0.36em">×{p.paths}</text>
-            </g>
-          )}
-          {p.conflicts > 0 && (
-            <g className="badge-conflict" transform={`translate(${w - 18},${p.paths > 1 ? 24 : 18})`}>
-              <title>The sources disagree about this person</title>
-              <path className="bg" d="M0,-9 L9,0 L0,9 L-9,0 Z" />
-              <path className="mark" d="M0,-4 V1 M0,4 V4.2" />
-            </g>
-          )}
-          {badgeTags.slice(0, 3).map((t, i) => (
-            <g key={t} className="badge-tag" transform={`translate(${w - 16 - i * 17},${h - 15})`}>
-              <title>{props.badges[t].label}</title>
-              <circle r={6} style={{ fill: props.badges[t].color }} />
-            </g>
-          ))}
+    <motion.g style={{ x: pos.x, y: pos.y }} className="pnode">
+      <g
+        className={cls}
+        data-id={node.id}
+        onPointerEnter={() => props.onHover(node.id)}
+        onPointerLeave={() => props.onHover(undefined)}
+        onClick={(e) => {
+          e.stopPropagation();
+          props.onSelect(node.id);
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={`${p.name}${p.relation && p.relation !== 'root' ? `, ${p.relation}` : ''}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            props.onSelect(node.id);
+          }
+        }}
+        onFocus={(e) => {
+          // only for focus the reader moved with Tab: a tap focuses too, and a closing
+          // panel hands focus back to its plate, and neither should move the view
+          if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
+        }}
+      >
+        <g className="lift">
+          <circle className="dot" r={9} />
+          <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
+            {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
+            <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
+            {/* a soft, offset shadow from two stacked shapes: no per-card filters */}
+            <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={8} opacity={0.22} />
+            <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={6} opacity={0.32} />
+            <rect className="card-bg" width={w} height={h} rx={6} />
+            <line className="card-hi" x1={6} x2={w - 6} y1={1.2} y2={1.2} />
+            {fitted.lines.map((line, i) => (
+              <text key={i} className="card-name" x={14} y={nameY + i * LINE} style={{ fontSize: fitted.size }}>
+                {line}
+              </text>
+            ))}
+            {dates && (
+              <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
+                {dates}
+              </text>
+            )}
+            {props.thumb && (
+              <g className="card-thumb" transform={`translate(${w + 6},${-4})`}>
+                <rect width={54} height={h + 8} rx={4} />
+                <image href={props.thumb} x={3} y={3} width={48} height={h + 2} preserveAspectRatio="xMidYMid slice" />
+              </g>
+            )}
+            {p.paths > 1 && (
+              <g className="badge-multi" transform={`translate(${w - 22},${-8})`}>
+                <title>{`Reached by ${p.paths} different lines`}</title>
+                <rect x={-16} y={-11} width={32} height={22} rx={11} />
+                <text textAnchor="middle" dy="0.36em">×{p.paths}</text>
+              </g>
+            )}
+            {p.conflicts > 0 && (
+              <g className="badge-conflict" transform={`translate(${w - 18},${p.paths > 1 ? 24 : 18})`}>
+                <title>The sources disagree about this person</title>
+                <path className="bg" d="M0,-9 L9,0 L0,9 L-9,0 Z" />
+                <path className="mark" d="M0,-4 V1 M0,4 V4.2" />
+              </g>
+            )}
+            {badgeTags.slice(0, 3).map((t, i) => (
+              <g key={t} className="badge-tag" transform={`translate(${w - 16 - i * 17},${h - 15})`}>
+                <title>{props.badges[t].label}</title>
+                <circle r={6} style={{ fill: props.badges[t].color }} />
+              </g>
+            ))}
+          </g>
         </g>
       </g>
       {node.hiddenAncestors > 0 && (
         <g
-          className="stub"
+          className={`stub${p.hasDocuments ? '' : ' no-docs'}${badgeTags.length ? '' : ' no-badges'}`}
+          data-for={node.id}
           transform={`translate(0,${h / 2 + 18})`}
           onClick={(e) => {
             e.stopPropagation();
@@ -1210,10 +1217,11 @@ const PersonNode = memo(function PersonNode(props: {
           }}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
-            // the plate around it opens the person on the same keys
             e.preventDefault();
-            e.stopPropagation();
             props.onToggle(node.id, true);
+          }}
+          onFocus={(e) => {
+            if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
           }}
           role="button"
           tabIndex={0}

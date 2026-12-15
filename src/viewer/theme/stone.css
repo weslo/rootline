@@ -26,3 +26,7 @@
 .era-label.era-right { text-align: right; }
 .era-label.era-compact .era-years { display: none; }
 .era-label.era-small .era-name { font-size: 14px; letter-spacing: .06em; }
+
+/* ---------------------------------------------------------------- "+N more" */
+/* a sibling of its plate now, not inside it, so it dims with its plate by its own classes */
+.lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
