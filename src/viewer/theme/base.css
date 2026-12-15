@@ -229,6 +229,7 @@ button { cursor: pointer; }
 
 /* ---------------------------------------------------------------- reading panel */
 .pane {
+  --kind-w: 7rem; /* the label column: fact kinds, family roles, and each source's tier word */
   position: absolute; top: 0; right: 0; bottom: 0; width: var(--pane-w); z-index: 10; overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); color: var(--ink); box-shadow: -14px 0 40px rgba(0, 0, 0, .35);
   animation: pane-in .35s var(--ease-out);
@@ -268,19 +269,20 @@ button { cursor: pointer; }
 .facts { list-style: none; margin: 0; padding: 0; }
 .fact { padding: 12px 0; border-top: 1px solid var(--rule); }
 .fact:first-child { border-top: 0; padding-top: 2px; }
-.fact-line { display: grid; grid-template-columns: 6.6em 1fr; gap: 12px; align-items: baseline; }
+.fact-line { display: grid; grid-template-columns: var(--kind-w) 1fr; gap: 12px; align-items: baseline; }
 .fact-kind { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .fact-what { font-size: 18px; }
-.fact-note { margin: 4px 0 0 calc(6.6em + 12px); font-size: 15px; color: var(--ink-soft); }
-.sources { list-style: none; margin: 5px 0 0 calc(6.6em + 12px); padding: 0; }
-.source { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
-.source + .source { margin-top: 6px; }
-.source .how { margin: 9px 0 0; }
+.fact-note { margin: 4px 0 0 calc(var(--kind-w) + 12px); font-size: 15px; color: var(--ink-soft); }
+/* each source under its fact: how sure (line and word) in the label column, then the source itself */
+.sources { list-style: none; margin: 6px 0 0; padding: 0; }
+.source { display: grid; grid-template-columns: var(--kind-w) 1fr; column-gap: 12px; align-items: baseline; }
+.source > .source-detail { grid-column: 2; }
+.source + .source { margin-top: 4px; }
 .source-btn { display: inline; padding: 2px 0; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
-.source-btn .s-title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.source-btn .s-title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .source-btn:hover .s-title { text-decoration-color: var(--accent); }
 .source-btn .s-loc { color: var(--ink-soft); }
-.how { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; color: var(--ink-faint); font-size: 14px; white-space: nowrap; }
+.how { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
 .how svg line, .key-list svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
 .how.tier-documented svg line { stroke-width: 2.6; }
 .how.tier-compiled svg line, .key-list .tier-compiled line { stroke-dasharray: 4 3; }
@@ -292,19 +294,20 @@ button { cursor: pointer; }
 .linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .disagree .fact-what { color: var(--ink-soft); }
 /* a disagreeing version, directly under the fact it contests */
-.versions { margin: 10px 0 0 calc(6.6em + 12px); padding-top: 8px; border-top: 1px dashed var(--rule); }
-.versions-lede { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 15px; color: var(--ink-soft); }
+.versions { margin-top: 12px; }
+.versions-lede, .version-what, .version .fact-note { margin-left: calc(var(--kind-w) + 12px); }
+.versions-lede { display: flex; gap: 8px; align-items: center; margin-top: 0; margin-bottom: 0; font-size: 15px; color: var(--ink-soft); }
 .versions-lede .icon { color: var(--ink-soft); }
 .version { margin-top: 6px; }
-.version-what { margin: 0; font-size: 17px; color: var(--ink-soft); }
-.version .sources, .version .fact-note { margin-left: 0; }
+.version-what { margin-top: 0; margin-bottom: 0; font-size: 17px; color: var(--ink-soft); }
 .alt-parent { margin-top: 10px; font-size: 17px; }
+.alt-parent .how { margin-left: 8px; }
 .family { list-style: none; padding: 0; margin: 0; }
-.family li { display: grid; grid-template-columns: 6.6em 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
+.family li { display: grid; grid-template-columns: var(--kind-w) 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
 .family li:first-child { border-top: 0; }
 .family .role { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .family .who { font-size: 18px; }
-.namebtn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 3px; text-decoration-thickness: 1px; text-align: left; }
+.namebtn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left; }
 .namebtn:hover { text-decoration-color: var(--accent); }
 .family .who small { display: block; font-size: 14px; color: var(--ink-soft); }
 .family li.alt .namebtn { color: var(--ink-soft); }
@@ -401,7 +404,11 @@ button { cursor: pointer; }
   .pane-head h2 { font-size: 31px; }
   .pane-body { padding: 18px 18px 48px; }
   .fact-line, .family li { grid-template-columns: 1fr; gap: 0; }
-  .fact-note, .sources, .versions { margin-left: 0; }
+  .fact-note, .versions-lede, .version-what, .version .fact-note { margin-left: 0; }
+  /* one column: how sure (line and word) on a line of its own, the source beneath */
+  .source { display: block; }
+  .source .how { display: flex; margin-bottom: 1px; }
+  .source > .source-detail { margin-top: 6px; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 13px; }

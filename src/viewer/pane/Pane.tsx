@@ -130,7 +130,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               <div key={r.id} className="alt-parent">
                 Possibly the {role(r.a).toLowerCase()}:{' '}
                 <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
-                <span className={`how tier-${r.tier}`}><TierLine /> {TIER_LABEL[r.tier].toLowerCase()}</span>
+                <TierTag tier={r.tier} />
               </div>
             ))}
           </section>
@@ -230,6 +230,25 @@ function TierLine() {
   );
 }
 
+/** How sure a source is: the line it would draw on the stone, and the word. */
+function TierTag({ tier }: { tier: Tier }) {
+  return (
+    <span className={`how tier-${tier}`} title={`${TIER_HELP[tier]}.`}>
+      <TierLine />
+      {TIER_LABEL[tier]}
+    </span>
+  );
+}
+
+function NoSource({ tier }: { tier: Tier }) {
+  return (
+    <li className="source">
+      <TierTag tier={tier} />
+      <span className="uncited">No source recorded</span>
+    </li>
+  );
+}
+
 /** How a disagreeing version is introduced, by how sure its evidence is. */
 const SAYS: Record<Tier, string> = {
   documented: 'Another record says',
@@ -266,12 +285,7 @@ function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = 
         {cites.map((x, i) => (
           <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
         ))}
-        {!cites.length && (
-          <li className="source">
-            <span className={`how tier-${c.tier}`} title={`${TIER_LABEL[c.tier]}: ${TIER_HELP[c.tier]}`}><TierLine /></span>
-            <span className="uncited">No source recorded</span>
-          </li>
-        )}
+        {!cites.length && <NoSource tier={c.tier} />}
       </ul>
       {versions.length > 0 && (
         <div className="versions">
@@ -290,12 +304,7 @@ function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = 
                 {v.citations.map((x, i) => (
                   <Source key={i} cit={x} tier={v.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
                 ))}
-                {!v.citations.length && (
-                  <li className="source">
-                    <span className={`how tier-${v.tier}`} title={`${TIER_LABEL[v.tier]}: ${TIER_HELP[v.tier]}`}><TierLine /></span>
-                    <span className="uncited">No source recorded</span>
-                  </li>
-                )}
+                {!v.citations.length && <NoSource tier={v.tier} />}
               </ul>
             </div>
           ))}
@@ -323,34 +332,32 @@ function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitatio
   const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
     <li className="source">
-      <span className={`how tier-${t}`} title={`${TIER_LABEL[t]}: ${TIER_HELP[t]}`}><TierLine /></span>
-      <div>
-        <button className="source-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <span className="s-title">{s?.title ?? cit.sourceId}</span>
-          {cit.locator ? <span className="s-loc">, {cit.locator}</span> : null}
-        </button>
-        {open && (
-          <div className="source-detail">
-            <strong>{TIER_LABEL[t]}.</strong>
-            <span className="muted">{TIER_HELP[t]}.</span>
-            {detail && <span>{detail}</span>}
-            {cit.quote && <q>{cit.quote}</q>}
-            {cit.note && <span className="muted">{cit.note}</span>}
-            {s?.notes && <span className="muted">{s.notes}</span>}
-            {cit.mediaId && data.media.get(cit.mediaId) && (
-              <button className="linkbtn" onClick={() => onOpenMedia(cit.mediaId!)}>
-                <PageIcon size={18} /> See the document: {data.media.get(cit.mediaId)!.title}
+      <TierTag tier={t} />
+      <button className="source-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="s-title">{s?.title ?? cit.sourceId}</span>
+        {cit.locator ? <span className="s-loc">, {cit.locator}</span> : null}
+      </button>
+      {open && (
+        <div className="source-detail">
+          <strong>{TIER_LABEL[t]}.</strong>
+          <span className="muted">{TIER_HELP[t]}.</span>
+          {detail && <span>{detail}</span>}
+          {cit.quote && <q>{cit.quote}</q>}
+          {cit.note && <span className="muted">{cit.note}</span>}
+          {s?.notes && <span className="muted">{s.notes}</span>}
+          {cit.mediaId && data.media.get(cit.mediaId) && (
+            <button className="linkbtn" onClick={() => onOpenMedia(cit.mediaId!)}>
+              <PageIcon size={18} /> See the document: {data.media.get(cit.mediaId)!.title}
+            </button>
+          )}
+          {!cit.mediaId &&
+            pageHits.map((h) => (
+              <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
+                <PageIcon size={18} /> See the page: {h.m.title}
               </button>
-            )}
-            {!cit.mediaId &&
-              pageHits.map((h) => (
-                <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
-                  <PageIcon size={18} /> See the page: {h.m.title}
-                </button>
-              ))}
-          </div>
-        )}
-      </div>
+            ))}
+        </div>
+      )}
     </li>
   );
 }
