@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
@@ -189,6 +189,35 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
       )}
       <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
     </section>
+  );
+}
+
+/**
+ * A note about what the pointer is on: centred above it (`top`), or below it (`below`)
+ * when there is no room above, and always wholly inside the window.
+ */
+function Tooltip({ x, top, below, children }: { x: number; top: number; below: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ dx: 0, flip: false });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const m = 8;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const left = x - w / 2;
+    const dx = left < m ? m - left : left + w > window.innerWidth - m ? window.innerWidth - m - (left + w) : 0;
+    const flip = top - 12 - h < m && below + 12 + h <= window.innerHeight - m;
+    setFit((f) => (f.dx === dx && f.flip === flip ? f : { dx, flip }));
+  });
+  return (
+    <div
+      ref={ref}
+      className="tooltip"
+      style={{ left: x + fit.dx, top: fit.flip ? below : top, transform: fit.flip ? 'translate(-50%, 12px)' : undefined }}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -527,6 +556,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     if (!band) return undefined;
     return { label: band.era.label, from: band.era.from, to: band.era.to, stratum: nBands <= 1 ? 0 : Math.round((band.index * 9) / (nBands - 1)) };
   };
+  // a tooltip names the plate it was opened over, where it was: once the plates move
+  // (a branch unfolds) or the view does, it would point at the wrong place
+  useEffect(() => setHover((h) => (h.id || h.link ? {} : h)), [layout]);
+  useEffect(() => {
+    const off = sceneRef.current?.camera()?.watch(() => setHover((h) => (h.id || h.link ? {} : h)));
+    return () => off?.();
+  }, []);
   const hovered = hover.id ? data.people.get(hover.id) : undefined;
   const hp = hover.id ? sceneRef.current?.screenPos(hover.id) : null;
 
@@ -806,7 +842,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>
 
       {hovered && hp && (
-        <div className="tooltip" style={{ left: hp.x, top: hp.y - (CARD_H / 2) * hp.k }}>
+        <Tooltip x={hp.x} top={hp.y - (CARD_H / 2) * hp.k} below={hp.y + (CARD_H / 2) * hp.k}>
           <div className="t-name">{hovered.name}</div>
           {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
           {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
@@ -815,10 +851,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             {TIER_LABEL[hovered.tier]} · {tierCount(hovered.citationCount)}
             {hovered.conflicts ? ' · sources disagree' : ''}
           </div>
-        </div>
+        </Tooltip>
       )}
       {hover.link && !hover.id && (
-        <div className="tooltip" style={{ left: pointer.current.x, top: pointer.current.y - 10 }}>
+        <Tooltip x={pointer.current.x} top={pointer.current.y - 10} below={pointer.current.y + 10}>
           <div className="t-name">{data.people.get(hover.link.parent)?.name}</div>
           <div className="t-meta">
             {hover.link.rel.status !== 'preferred' ? 'possibly the' : 'the'}{' '}
@@ -826,7 +862,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             {hover.link.rel.qualifier !== 'biological' ? ` (${hover.link.rel.qualifier})` : ''} of {data.people.get(hover.link.child)?.name}
           </div>
           <div className="t-how">{TIER_LABEL[hover.link.tier]} · {tierCount(hover.link.rel.citationCount)}</div>
-        </div>
+        </Tooltip>
       )}
 
       {mediaOpen && data.media.get(mediaOpen.id) && (
