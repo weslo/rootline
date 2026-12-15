@@ -101,6 +101,7 @@ export function Guide(props: {
             <li><strong>Up the line</strong> and <strong>Further back</strong> walk along it, one person at a time.</li>
             <li><strong>Hide the line</strong> puts it away.</li>
             <li><strong>Back to {rootName}</strong> takes you back to where you started.</li>
+            <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
         </section>
 
@@ -125,7 +126,7 @@ export function Guide(props: {
           <ul className="key-list marks">
             <li>
               <span className="key-mark pill">+12 more</span>
-              <span>More ancestors are folded away here. Tap it to open the rest of that branch.</span>
+              <span>More ancestors are folded away here. Tap it to open the rest of that branch; <strong>Fold</strong> closes it again.</span>
             </li>
             <li>
               <span className="key-mark pill">×2</span>
