@@ -14,7 +14,7 @@
 .ts-step { min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; }
 /* at the top of the line the step up stays where it is, and keeps focus, but does nothing */
 .ts-step[aria-disabled="true"] { opacity: .42; cursor: default; }
-.ts-step[aria-disabled="true"]:hover { background: var(--slate-900); }
+@media (hover: hover) { .ts-step[aria-disabled="true"]:hover { background: var(--slate-900); } }
 /* at the far end: the next generation by name */
 .ts-parent { max-width: 100%; text-align: left; line-height: 1.25; padding-block: 6px; }
 .ts-parent .ts-role { color: var(--cut-dim); }
@@ -51,7 +51,7 @@
   font-size: 16px; color: var(--ink-soft);
   text-decoration: underline; text-decoration-color: var(--stone-edge); text-decoration-thickness: 1px; text-underline-offset: 6px;
 }
-.ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); }
+@media (hover: hover) { .ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); } }
 .ts-name:focus-visible { outline-offset: -3px; }
 /* the person open, marked in Gilt Ink: Gold Leaf would fail on paper */
 .ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
@@ -60,7 +60,7 @@
   font-size: 15px; color: var(--ink-soft);
   text-decoration: underline; text-decoration-color: var(--stone-edge); text-decoration-thickness: 1px; text-underline-offset: 5px;
 }
-.ts-hide:hover { color: var(--ink); text-decoration-color: var(--ink-soft); }
+@media (hover: hover) { .ts-hide:hover { color: var(--ink); text-decoration-color: var(--ink-soft); } }
 .ts-hide:focus-visible { outline-offset: -3px; }
 
 /* ---------------------------------------------------------------- "+N more" */
@@ -103,7 +103,7 @@
   text-decoration: underline; text-decoration-color: rgba(230, 226, 216, .5); text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .lk-show { font-weight: 650; }
-.lk-show:hover, .lens-stop:hover { text-decoration-color: var(--cut); }
+@media (hover: hover) { .lk-show:hover, .lens-stop:hover { text-decoration-color: var(--cut); } }
 /* the swatches flow in the row with everything else, so a narrow key wraps like a line of words */
 .lens-key ul { display: contents; list-style: none; }
 .lens-key li { display: flex; align-items: center; gap: 8px; min-height: 30px; white-space: nowrap; }
@@ -129,7 +129,7 @@
     background: color-mix(in srgb, var(--slate-950) 60%, transparent); box-shadow: none;
     animation: pane-in .35s var(--ease-out);
   }
-  .app.has-pane .key-btn.key-btn-band:hover { background: var(--slate-950); }
+  @media (hover: hover) { .app.has-pane .key-btn.key-btn-band:hover { background: var(--slate-950); } }
 }
 /* a short screen's band is 56px: the key sits level with the close */
 @media (max-height: 500px) {
@@ -151,7 +151,7 @@
     min-height: 44px; border-color: transparent; background: transparent; box-shadow: none;
     transition: bottom .3s var(--ease-out); animation: sheet-in .35s var(--ease-out);
   }
-  .app.has-pane .key-btn.key-btn-band:hover { background: color-mix(in srgb, var(--slate-950) 60%, transparent); }
+  @media (hover: hover) { .app.has-pane .key-btn.key-btn-band:hover { background: color-mix(in srgb, var(--slate-950) 60%, transparent); } }
   .stage:has(.pane.tracing:not(.expanded)) .key-btn-band { bottom: 36%; }
   .stage:has(.pane.expanded) .key-btn-band { bottom: 94%; }
   .stage:has(.pane.dragging) .key-btn-band { visibility: hidden; }
@@ -177,7 +177,7 @@
     content: ''; position: absolute; inset: 6px 0; border-radius: 99px; z-index: -1;
     background: color-mix(in srgb, var(--slate-950) 55%, transparent); border: 1px solid color-mix(in srgb, var(--cut) 30%, transparent);
   }
-  .lens-chip:hover::before { background: var(--slate-950); }
+  @media (hover: hover) { .lens-chip:hover::before { background: var(--slate-950); } }
   .lens-chip:focus-visible { outline-offset: -2px; border-radius: 99px; }
   .lens-chip .lc-what { overflow: hidden; text-overflow: ellipsis; }
   .lens-chip .lc-stop::before { content: '·'; margin: 0 7px; color: var(--cut-dim); text-decoration: none; display: inline-block; }
