@@ -58,16 +58,22 @@ export default defineConfig({
 
 ### The viewer
 
-- **Layout:** roots grow down through era bands, on a time axis. Line styles show
-  confidence. Alternate parentage is drawn as a ghost branch. Pedigree collapse
-  appears as one card with a ×N badge. Deep branches fold into "+N" stubs.
-- **Zoom levels:** zoomed out you see surnames; closer in, cards; closest, document
-  thumbnails.
-- **Exploring:** a detail panel per person with evidence and citations, "View the
-  page" links into scans, and a document viewer with transcriptions. There is also a
-  glowing path to the root, search, and lenses (confidence, documents, society badges).
-- **Motion and sound:** the viewer honours `prefers-reduced-motion`, and the About
-  panel has a "Calm motion" switch.
+- **Look:** the family is cut into layered slate, one layer per era, with each
+  person on a pale stone plate. Headings are set in Marcellus (bundled, OFL); names
+  and reading text use the device's own sans for clarity. Gold marks only the line
+  you are tracing and the person you opened. Palette and era names come from the
+  config.
+- **Layout:** ancestors grow down from the first person on a time axis. Line
+  styles show how sure each link is. Other possible parents are drawn as faint,
+  dashed branches. Someone reached along two lines appears once, with a ×2 badge.
+  Deep branches fold into "+N more" stubs.
+- **Zoom levels:** zoomed out you see surnames; closer in, name plates; closest,
+  document thumbnails.
+- **Reading:** a panel per person lists each fact with its source underneath, links
+  into the scanned page, and a document viewer with transcriptions. There is also
+  "Trace the line", search, and highlights (how sure, documents, societies).
+- **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
+  "Calm motion" switch.
 
 See `examples/demo-family` for every feature: pedigree collapse, a disputed
 parentage drawn as a ghost branch, a legend line in the mist, placeholder

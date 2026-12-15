@@ -3,7 +3,7 @@ import { defineConfig } from 'rootline';
 // A fictional family. Every name, place and source here is invented.
 export default defineConfig({
   title: 'The Ashdown Roots',
-  subtitle: 'A demo family for Rootline: every fact shows its evidence.',
+  subtitle: 'An invented family, made to show how Rootline works.',
   root: 'juniper-ashdown-1996',
   pinned: ['obadiah-ashdown-1690', 'ezra-vey-1881'],
   collapseDepth: 9,
