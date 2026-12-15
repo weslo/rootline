@@ -116,6 +116,18 @@ describe('validator', () => {
     const { findings } = build();
     expect(findings.some((f) => f.code === 'possible-duplicate' && f.subjects.includes('otto-vane-1990'))).toBe(true);
   });
+  it('flags a future date as an error, or as info once the claim is disputed', () => {
+    const { m } = build();
+    const c = [...m.claims.values()].find((x) => x.kind === 'birth' && x.parsed?.year !== undefined)!;
+    c.parsed = { ...c.parsed!, year: 2853 };
+    c.status = 'preferred';
+    expect(validate(m).find((f) => f.code === 'future-date')?.severity).toBe('error');
+    c.status = 'disputed';
+    const f = validate(m).find((x) => x.code === 'future-date');
+    expect(f?.severity).toBe('info');
+    expect(f?.message).toContain('kept as recorded');
+  });
+
   it('reports conflicts as info, not errors', () => {
     const { findings } = build();
     const conflicts = findings.filter((f) => f.code.startsWith('conflict'));

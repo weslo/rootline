@@ -55,7 +55,13 @@ export function validate(m: Model, opts: ValidateOptions = {}): Finding[] {
       add({ severity: 'warning', code: 'date-parse', subjects: subj, message: `${label(m, c)}: could not read date "${c.date}"`, evidence: [c.id] });
     }
     if (c.parsed?.year !== undefined && c.parsed.year > thisYear) {
-      add({ severity: 'error', code: 'future-date', subjects: subj, message: `${label(m, c)}: date "${c.date}" is in the future (typo?)`, evidence: [c.id] });
+      // a disputed claim is a typo already recognised and kept on purpose as recorded
+      const known = c.status === 'disputed';
+      add({
+        severity: known ? 'info' : 'error', code: 'future-date', subjects: subj,
+        message: `${label(m, c)}: date "${c.date}" is in the future (${known ? 'disputed, kept as recorded' : 'typo?'})`,
+        evidence: [c.id],
+      });
     }
     if (c.tier !== 'legend' && c.citations.length === 0) {
       add({ severity: 'warning', code: 'uncited', subjects: subj, message: `${label(m, c)} has no citation`, evidence: [c.id] });
