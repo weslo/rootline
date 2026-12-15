@@ -18,16 +18,24 @@ interface Props {
   rootName: string;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
+  /** carry the line on one generation, past its far end, to this parent, and open them */
+  onExtend: (id: string) => void;
 }
 
 /**
  * Where you are on a traced line, and a way to walk it: one generation up or
  * further back, or straight to any name along it. Each step opens that person;
- * the line stays drawn and the camera follows.
+ * the line stays drawn and the camera follows. At the far end the line can be
+ * carried on to that person's father or mother.
  */
-export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect }: Props) {
+export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect, onExtend }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const upRef = useRef<HTMLButtonElement>(null);
+  // who was open when a step was pressed in the strip: if the button it was pressed
+  // on is gone once the step lands (the far end has no parents to offer), focus stays
+  // in the strip
+  const stepped = useRef<string | null>(null);
   // read top-down, as the tree is drawn: the first person, then each generation back
   const line = [...path].reverse();
   const at = line.indexOf(currentId);
@@ -53,6 +61,15 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     ol.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [currentId, reducedMotion]);
 
+  // a step that took away the button it was pressed on (the far end, with no parents
+  // to offer) leaves focus on the step up rather than dropping it to the page
+  useLayoutEffect(() => {
+    if (!stepped.current || stepped.current === currentId) return;
+    stepped.current = null;
+    const f = document.activeElement;
+    if (!f || f === document.body || !f.isConnected) upRef.current?.focus({ preventScroll: true });
+  }, [currentId]);
+
   // On a narrow screen the sheet drops to a low peek while a line is traced, and the
   // panel starts each person at its top: bring the strip up into the peek so the
   // steps stay under the reader's thumb, clear of the panel's sticky top (its band,
@@ -77,35 +94,91 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     };
   }, [currentId]);
 
-  if (at < 0 || n < 2) return null;
+  if (at < 0 || n < 1) return null;
   const up = at > 0 ? line[at - 1] : undefined;
   const back = at < n - 1 ? line[at + 1] : undefined;
   const oldest = line[n - 1];
+  // at the far end, the next generation: the recorded parents, father first
+  const sex = (id: string) => data.people.get(id)?.sex;
+  const sexRank = (id: string) => (sex(id) === 'M' ? 0 : sex(id) === 'F' ? 1 : 2);
+  const parents = back
+    ? []
+    : (data.parentsOf.get(oldest) ?? [])
+        .filter((r) => r.status === 'preferred' && data.people.has(r.a) && !path.includes(r.a))
+        .sort((x, y) => sexRank(x.a) - sexRank(y.a));
+  const others = !back && !parents.length && (data.parentsOf.get(oldest) ?? []).some((r) => r.status !== 'preferred');
+  const role = (id: string) => (sex(id) === 'M' ? 'Father' : sex(id) === 'F' ? 'Mother' : 'Parent');
+  const step = (fn: () => void) => () => {
+    stepped.current = currentId;
+    fn();
+  };
 
   return (
-    <nav ref={navRef} className="trace-strip" aria-label={`The line from ${rootName} back to ${label(oldest)}`}>
+    <nav
+      ref={navRef}
+      className="trace-strip"
+      aria-label={n > 1 ? `The line from ${rootName} back to ${label(oldest)}` : `A line back from ${rootName}`}
+    >
       <p className="ts-where">
-        {at === 0 ? `${rootName} is at the top of this line of ${n} generations` : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
+        {n === 1
+          ? `Follow ${rootName}'s line back, one generation at a time`
+          : at === 0
+            ? `${rootName} is at the top of this line of ${n} generations`
+            : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
       </p>
       <div className="ts-steps">
-        <button className="pbtn ts-step" disabled={!up} onClick={() => up && onSelect(up)} aria-label={up ? `Up the line, to ${label(up)}` : 'Up the line'}>
-          <Arrow dir="up" />
-          Up the line
-        </button>
-        <button className="pbtn ts-step" disabled={!back} onClick={() => back && onSelect(back)} aria-label={back ? `Further back, to ${label(back)}` : 'Further back'}>
-          <Arrow dir="down" />
-          Further back
-        </button>
-      </div>
-      <ol className="ts-names" ref={listRef}>
-        {line.map((id, k) => (
-          <li key={id}>
-            <button className="ts-name" aria-current={k === at ? 'step' : undefined} onClick={() => onSelect(id)}>
-              {label(id)}
+        {n > 1 && (
+          <button
+            key="up"
+            ref={upRef}
+            className="pbtn ts-step"
+            aria-disabled={!up}
+            onClick={up ? step(() => onSelect(up)) : undefined}
+            aria-label={up ? `Up the line, to ${label(up)}` : `Up the line: ${rootName} is at the top`}
+          >
+            <Arrow dir="up" />
+            Up the line
+          </button>
+        )}
+        {/* one list either way, so the step further back keeps focus as it turns into
+            the father's name at the far end */}
+        {(back ? [back] : parents.map((r) => r.a)).map((id, i) =>
+          back ? (
+            <button key="back" className="pbtn ts-step" onClick={step(() => onSelect(id))} aria-label={`Further back, to ${label(id)}`}>
+              <Arrow dir="down" />
+              Further back
             </button>
-          </li>
-        ))}
-      </ol>
+          ) : (
+            <button
+              key={i ? `back${i}` : 'back'}
+              className="pbtn ts-step ts-parent"
+              onClick={step(() => onExtend(id))}
+              aria-label={`Further back, to ${given(oldest)}'s ${role(id).toLowerCase()}, ${data.people.get(id)!.name}`}
+            >
+              <Arrow dir="down" />
+              <span>
+                <span className="ts-role">{role(id)}:</span> {data.people.get(id)!.name}
+              </span>
+            </button>
+          ),
+        )}
+      </div>
+      {!back && !parents.length && (
+        <p className="ts-end" role="status">
+          {others ? `Only other possible parents are recorded for ${given(oldest)}.` : `No parents recorded for ${given(oldest)} yet.`}
+        </p>
+      )}
+      {n > 1 && (
+        <ol className="ts-names" ref={listRef}>
+          {line.map((id, k) => (
+            <li key={id}>
+              <button className="ts-name" aria-current={k === at ? 'step' : undefined} onClick={() => onSelect(id)}>
+                {label(id)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
     </nav>
   );
 }

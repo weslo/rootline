@@ -164,7 +164,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(selectedId ? lineDown(data, selectedId) : []));
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
-  /** the traced line, in order: the person it was traced from, then each child down to the first person */
+  /** the traced line, in order: the person it was traced from (or the furthest it has been
+   *  carried back to), then each child down to the first person; the first person alone
+   *  when they start a line of their own */
   const [path, setPath] = useState<string[]>([]);
   const pathIds = useMemo(() => new Set(path), [path]);
   const pathRef = useRef(path);
@@ -283,7 +285,19 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     setHover({});
     setHash(id);
   };
-  const pathShown = !!selectedId && path.length > 1 && path.includes(selectedId);
+  const rootId = bundle.meta.rootId;
+  // a line runs from the first person back; the first person alone starts one of their own
+  const pathShown = !!selectedId && path.includes(selectedId) && (path.length > 1 || path[0] === rootId);
+  /** carry the line one generation further back, to a parent of its far end, and open them */
+  const extend = (id: string) => {
+    setPath((p) => (p.length && !p.includes(id) ? [id, ...p] : p));
+    select(id);
+  };
+  /** a parent of the line's far end, drawn on the stone: opening them carries the line on */
+  const nextBack = (id: string) =>
+    pathShown && !path.includes(id) && layout.byId.has(id) && (data.parentsOf.get(path[0]) ?? []).some((r) => r.a === id);
+  // from the tree or the panel, opening the next generation past the far end walks the line on
+  const open = (id: string) => (nextBack(id) ? extend(id) : select(id));
   const showPath = (id: string) => {
     if (id === selectedId && pathShown) {
       // the Trace button is a toggle: put the line away, and on narrow screens bring
@@ -294,8 +308,12 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     }
     const p = pathToRoot(bundle, id);
     setPath(p);
-    // let the glow start drawing, then frame the whole line
-    window.setTimeout(() => void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id }), 80);
+    // let the glow start drawing, then frame the whole line; the first person on their
+    // own is framed with their parents beneath, where the line will go
+    window.setTimeout(() => {
+      if (p.length > 1) void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id });
+      else void sceneRef.current?.focus(id, 1.05);
+    }, 80);
   };
   const root = data.people.get(bundle.meta.rootId);
   const nBands = layout.bands.length;
@@ -425,7 +443,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           reducedMotion={reducedMotion}
           cardW={CARD_W}
           cardH={CARD_H}
-          onSelect={select}
+          onSelect={open}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onToggle={(id, open) => {
             if (open) {
@@ -468,10 +486,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 rootName={root?.given ?? root?.name ?? ''}
                 reducedMotion={reducedMotion}
                 onSelect={select}
+                onExtend={extend}
               />
             }
             onClose={() => setHash('')}
-            onSelect={select}
+            onSelect={open}
             onShowPath={showPath}
             onOpenMedia={(id, region) => setMediaOpen({ id, region })}
           />

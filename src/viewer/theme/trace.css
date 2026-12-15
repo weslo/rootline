@@ -8,8 +8,13 @@
 .ts-where { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
 .ts-steps { display: flex; gap: 8px; flex-wrap: wrap; }
 .ts-step { min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; }
-.ts-step:disabled { opacity: .42; cursor: default; }
-.ts-step:disabled:hover { background: var(--slate-900); }
+/* at the top of the line the step up stays where it is, and keeps focus, but does nothing */
+.ts-step[aria-disabled="true"] { opacity: .42; cursor: default; }
+.ts-step[aria-disabled="true"]:hover { background: var(--slate-900); }
+/* at the far end: the next generation by name */
+.ts-parent { max-width: 100%; text-align: left; line-height: 1.25; padding-block: 6px; }
+.ts-parent .ts-role { color: var(--cut-dim); }
+.ts-end { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
 .ts-names {
   position: relative; display: flex; align-items: center; margin: 6px 0 0; padding: 0 0 2px; list-style: none;
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--stone-edge) transparent;
