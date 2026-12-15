@@ -376,9 +376,14 @@ button { cursor: pointer; }
 .lb-frame img { width: 100%; display: block; }
 .lb-image.zoomed .lb-frame { width: 220%; cursor: zoom-out; }
 /* lines on the page: invisible until pointed at or tapped, or all faintly outlined when asked */
-.region { position: absolute; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: background .15s, border-color .15s; }
+.region { position: absolute; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: border-color .15s, box-shadow .2s; }
 .lb-frame.outlined .region { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
-.region.active, .lb-frame.outlined .region.active { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); border-color: var(--accent); }
+/* the marked line: a firm Gilt Ink outline on a pale ring, and the rest of the page dimmed round
+   it, so it is plain at a glance on any page (the dimming stops at the page's edge) */
+.region.active, .lb-frame.outlined .region.active {
+  z-index: 1; border: 3px solid var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 100vmax color-mix(in srgb, var(--slate-950) 40%, transparent);
+}
 .lb-text h3 { margin: 0 52px 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 27px; line-height: 1.15; }
 .lb-text p { font-size: 16px; }
 .toggle { display: flex; gap: 10px; align-items: center; font-size: 15px; margin: 8px 0; }
