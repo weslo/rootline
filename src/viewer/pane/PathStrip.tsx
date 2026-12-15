@@ -55,17 +55,19 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
 
   // On a narrow screen the sheet drops to a low peek while a line is traced, and the
   // panel starts each person at its top: bring the strip up into the peek so the
-  // steps stay under the reader's thumb. Runs after the panel's own scroll reset (a
-  // frame later), and again once the sheet has finished dropping.
+  // steps stay under the reader's thumb, clear of the panel's sticky top (its band,
+  // handle and close: the strip's scroll-margin-top). Runs after the panel's own
+  // scroll reset (a frame later), and again once the sheet has finished dropping.
   useEffect(() => {
     const show = () => {
       const nav = navRef.current;
       const pane = nav?.closest<HTMLElement>('.pane');
       if (!nav || !pane || window.innerWidth > 900) return;
+      const sticky = parseFloat(getComputedStyle(nav).scrollMarginTop) || 0;
       const p = pane.getBoundingClientRect();
       const r = nav.getBoundingClientRect();
       const over = r.bottom + 12 - p.bottom;
-      if (over > 0) pane.scrollTop += Math.min(over, r.top - p.top - 8);
+      if (over > 0) pane.scrollTop += Math.min(over, r.top - p.top - sticky - 8);
     };
     const raf = requestAnimationFrame(show);
     const t = window.setTimeout(show, 380);

@@ -3,7 +3,8 @@
    under the person who is open on the traced line. */
 
 /* ---------------------------------------------------------------- the line strip */
-.trace-strip { margin-top: 14px; }
+/* scrolled into view inside the panel, it stops below the panel's sticky top */
+.trace-strip { margin-top: 14px; scroll-margin-top: var(--pane-sticky-h, 48px); }
 .ts-where { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
 .ts-steps { display: flex; gap: 8px; flex-wrap: wrap; }
 .ts-step { min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; }
