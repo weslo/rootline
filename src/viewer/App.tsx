@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './layout/layout';
-import { indexBundle, type Indexed, lifeSpan, shortSpan, TIER_LABEL } from './lib/data';
+import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
 import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { setHash, useHash } from './lib/router';
@@ -381,12 +381,12 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     pathShown && !path.includes(id) && layout.byId.has(id) && (data.parentsOf.get(path[0]) ?? []).some((r) => r.a === id);
   // from the tree or the panel, opening the next generation past the far end walks the line on
   const open = (id: string) => (nextBack(id) ? extend(id) : select(id));
-  /** put the line away, and on narrow screens bring the person back above the sheet
+  /** put the line away, and with a bottom sheet bring the person back above it
    *  as it rises to its reading height */
   const hideLine = () => {
     putAway.current.add(lineToken.current);
     setPath([]);
-    if (narrow && selectedId) window.setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05), 80);
+    if (!sidePanel() && selectedId) window.setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05), 80);
   };
   const showPath = (id: string) => {
     // the Trace button is a toggle
@@ -418,8 +418,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
     if (!at || !svg) return false;
     const pane = document.querySelector('.pane')?.getBoundingClientRect();
-    const right = pane && window.innerWidth > 900 ? pane.left : svg.right;
-    const bottom = pane && window.innerWidth <= 900 ? pane.top : svg.bottom;
+    const side = sidePanel();
+    const right = pane && side ? pane.left : svg.right;
+    const bottom = pane && !side ? pane.top : svg.bottom;
     const key = document.querySelector('.stage-dock')?.getBoundingClientRect();
     if (key && key.width && at.x > key.left && at.x < key.right && at.y > key.top && at.y < key.bottom) return false;
     // allow a fifth of the plate past an edge
@@ -479,8 +480,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       // group, centred, stays clear of it
       const pane = document.querySelector('.pane')?.getBoundingClientRect();
       const dock = document.querySelector('.stage-dock')?.getBoundingClientRect();
-      const w = (pane && window.innerWidth > 900 ? pane.left - svg.left : svg.width) / 0.9 - 120;
-      const h = ((pane && window.innerWidth <= 900 ? pane.top : svg.bottom) - svg.top - 2 * (dock?.height ?? 0)) / 0.9 - 80;
+      const side = sidePanel();
+      const w = (pane && side ? pane.left - svg.left : svg.width) / 0.9 - 120;
+      const h = ((pane && !side ? pane.top : svg.bottom) - svg.top - 2 * (dock?.height ?? 0)) / 0.9 - 80;
       const near = [...drawn].sort((a, b) => Math.hypot(at(a).x - at(first).x, at(a).y - at(first).y) - Math.hypot(at(b).x - at(first).x, at(b).y - at(first).y));
       const group: string[] = [];
       for (const id of near) {
@@ -665,9 +667,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         {/* on a wide screen, with someone open, the key moves up onto the panel's slate
             band, clear of the plates the panel's framing sets in the corner */}
         {selectedId && !guideOpen && (
-          <button className="key-btn key-btn-band" onClick={openKey}>
+          <button className="key-btn key-btn-band" onClick={openKey} aria-label="What the lines mean">
             <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-            What the lines mean
+            {/* once the person's name shows in the band, the key there is its line alone */}
+            <span className="key-words">What the lines mean</span>
           </button>
         )}
 
