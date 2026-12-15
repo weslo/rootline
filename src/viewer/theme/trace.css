@@ -67,3 +67,8 @@
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
 }
+
+/* ---------------------------------------------------------------- search */
+/* the count of what is not shown stays in view at the foot of a scrolling list */
+.results .r-more { position: sticky; bottom: -6px; margin: 4px -6px -6px; padding: 10px 18px 12px; border-top: 1px solid var(--rule); background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); }
+.results .r-note { margin: 0; color: var(--ink); }

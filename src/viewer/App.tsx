@@ -160,6 +160,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [lens, setLens] = useState('none');
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
   const [query, setQuery] = useState('');
+  // the results drop closes when the reader taps or tabs away (the query stays) and
+  // opens again when they come back to the field
+  const [resultsOpen, setResultsOpen] = useState(false);
+  // a link to someone who isn't in the tree (stale or mistyped): say so, at the search
+  const [notFound, setNotFound] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
   const focusedOnce = useRef(false);
   const openedWith = useRef(selectedId);
@@ -223,7 +230,40 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       ),
     [bundle],
   );
-  const results = query.trim() ? fuse.search(query.trim(), { limit: 8 }) : [];
+  const found = query.trim() ? fuse.search(query.trim()) : [];
+  const results = found.slice(0, 8);
+  const moreFound = found.length - results.length;
+
+  useEffect(() => {
+    if (!resultsOpen) return;
+    const down = (e: PointerEvent) => {
+      if (searchRef.current?.contains(e.target as Node)) return;
+      setResultsOpen(false);
+      setNotFound(false);
+    };
+    document.addEventListener('pointerdown', down, true);
+    return () => document.removeEventListener('pointerdown', down, true);
+  }, [resultsOpen]);
+
+  useEffect(() => {
+    const check = () => {
+      let id = '';
+      try {
+        id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      } catch {
+        id = window.location.hash;
+      }
+      const missing = !!id && !data.people.has(id);
+      setNotFound(missing);
+      if (missing) {
+        setResultsOpen(true);
+        inputRef.current?.focus({ preventScroll: true });
+      }
+    };
+    check();
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
+  }, [data]);
 
   // opening someone on the traced line keeps the line; anyone else puts it away (see above)
   const select = (id: string) => {
@@ -270,28 +310,44 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <OakMark />
           <h1 className="brand-title">{bundle.meta.title}</h1>
         </div>
-        <div className="search" role="search">
+        <div
+          className="search"
+          role="search"
+          ref={searchRef}
+          onBlur={(e) => {
+            // tabbing out of the field and its results closes them; a tap elsewhere is
+            // handled on pointerdown (Safari gives a tapped button no focus to check)
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setResultsOpen(false);
+          }}
+        >
           <label className="search-field">
             <SearchIcon />
             <input
+              ref={inputRef}
               type="search"
               placeholder={narrow ? 'Find a name or place' : 'Find a person, place or year'}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setResultsOpen(true);
+                setNotFound(false);
+              }}
+              onFocus={() => setResultsOpen(true)}
+              onClick={() => setResultsOpen(true)}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') setQuery('');
-                if (e.key === 'Enter' && results[0]) { select(results[0].item.id); setQuery(''); }
+                if (e.key === 'Escape') { setQuery(''); setNotFound(false); }
+                if (e.key === 'Enter' && results[0]) { select(results[0].item.id); setQuery(''); setResultsOpen(false); }
               }}
               aria-label="Find a person, place or year"
             />
           </label>
-          {query.trim() && (
+          {resultsOpen && query.trim() && (
             <ul className="results">
               {results.map((r) => {
                 const p = data.people.get(r.item.id)!;
                 return (
                   <li key={p.id}>
-                    <button onClick={() => { select(p.id); setQuery(''); }}>
+                    <button onClick={() => { select(p.id); setQuery(''); setResultsOpen(false); }}>
                       <span className="r-name">{p.name}</span>
                       <span className="r-meta">{[shortSpan(p), p.relation && p.relation !== 'root' ? `${root_?.given ?? root_?.name}'s ${p.relation}` : ''].filter(Boolean).join(' · ')}</span>
                     </button>
@@ -299,7 +355,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 );
               })}
               {results.length === 0 && <li className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</li>}
+              {moreFound > 0 && <li className="r-none r-more">and {moreFound} more: add a first name or a year</li>}
             </ul>
+          )}
+          {resultsOpen && notFound && !query.trim() && (
+            <div className="results">
+              <p className="r-none r-note" role="status">We couldn't find that person. Try searching for them.</p>
+            </div>
           )}
         </div>
         <div className="controls">
