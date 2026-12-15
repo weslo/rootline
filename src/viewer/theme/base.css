@@ -440,6 +440,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 /* each plate drawn small with the scene's own plate classes (Guide.tsx PlateSample) */
 .key-plate .kp-ground { fill: var(--stratum-2); }
 .key-plate .person { cursor: default; }
+.guide .key-list.plates li { align-items: center; margin: 6px 0; }
 /* the marks found on and beside the plates, drawn as they appear */
 .key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }
 .key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
