@@ -1,0 +1,770 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T03:06:21.831853+00:00",
+  "title": "Design System: Rootline",
+  "extensions": {
+    "colorMeta": {
+      "slate-950": {
+        "role": "neutral",
+        "displayName": "Header Slate",
+        "canonical": "#1a1e22",
+        "tonalRamp": [
+          "#080c0f",
+          "#222629",
+          "#3f4246",
+          "#5e6265",
+          "#808385",
+          "#a3a5a7",
+          "#c7c9cb",
+          "#edeff1"
+        ]
+      },
+      "slate-900": {
+        "role": "neutral",
+        "displayName": "Field Slate",
+        "canonical": "#22272b",
+        "tonalRamp": [
+          "#080c0f",
+          "#21262a",
+          "#3e4346",
+          "#5e6265",
+          "#7f8386",
+          "#a2a5a8",
+          "#c7c9cb",
+          "#eceff1"
+        ]
+      },
+      "slate-800": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "canonical": "#2c3237",
+        "tonalRamp": [
+          "#080c0f",
+          "#20262a",
+          "#3d4348",
+          "#5d6266",
+          "#7e8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#eceff1"
+        ]
+      },
+      "slate-700": {
+        "role": "neutral",
+        "displayName": "Edge Slate",
+        "canonical": "#3b434a",
+        "tonalRamp": [
+          "#070c10",
+          "#20262b",
+          "#3b434a",
+          "#5b6269",
+          "#7d8389",
+          "#a0a6ab",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-0": {
+        "role": "neutral",
+        "displayName": "Stratum 0: Top Slate",
+        "canonical": "#424b53",
+        "tonalRamp": [
+          "#070c10",
+          "#1f262c",
+          "#3b434b",
+          "#5a626a",
+          "#7c838a",
+          "#9fa6ac",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-1": {
+        "role": "neutral",
+        "displayName": "Stratum 1: Upper Slate",
+        "canonical": "#3d454d",
+        "tonalRamp": [
+          "#070c10",
+          "#1f262c",
+          "#3b434b",
+          "#5a626a",
+          "#7c838a",
+          "#9fa6ac",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-2": {
+        "role": "neutral",
+        "displayName": "Stratum 2: Mid Slate",
+        "canonical": "#373f46",
+        "tonalRamp": [
+          "#070c10",
+          "#1f262c",
+          "#3b434b",
+          "#5a626a",
+          "#7c838a",
+          "#9fa6ac",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-3": {
+        "role": "neutral",
+        "displayName": "Stratum 3: Lower Slate",
+        "canonical": "#323940",
+        "tonalRamp": [
+          "#070c10",
+          "#1f262c",
+          "#3b434b",
+          "#5a626a",
+          "#7c838a",
+          "#9fa6ac",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-4": {
+        "role": "neutral",
+        "displayName": "Stratum 4: Deep Slate",
+        "canonical": "#2d3439",
+        "tonalRamp": [
+          "#070c10",
+          "#1f262c",
+          "#3b434b",
+          "#5a626a",
+          "#7c838a",
+          "#9fa6ac",
+          "#c5cace",
+          "#ebeff2"
+        ]
+      },
+      "stratum-5": {
+        "role": "neutral",
+        "displayName": "Stratum 5: Brownstone",
+        "canonical": "#36322e",
+        "tonalRamp": [
+          "#0d0b08",
+          "#282421",
+          "#45413d",
+          "#64605d",
+          "#85827f",
+          "#a7a4a2",
+          "#cbc9c7",
+          "#f0eeec"
+        ]
+      },
+      "stratum-6": {
+        "role": "neutral",
+        "displayName": "Stratum 6: Dark Brownstone",
+        "canonical": "#312e2b",
+        "tonalRamp": [
+          "#0d0b08",
+          "#282421",
+          "#45413d",
+          "#64605d",
+          "#85827f",
+          "#a7a4a2",
+          "#cbc9c7",
+          "#f0eeec"
+        ]
+      },
+      "stratum-7": {
+        "role": "neutral",
+        "displayName": "Stratum 7: Umber Stone",
+        "canonical": "#2b2a29",
+        "tonalRamp": [
+          "#0d0b08",
+          "#282421",
+          "#45413d",
+          "#64605d",
+          "#85827f",
+          "#a7a4a2",
+          "#cbc9c7",
+          "#f0eeec"
+        ]
+      },
+      "stratum-8": {
+        "role": "neutral",
+        "displayName": "Stratum 8: Granite",
+        "canonical": "#252628",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232528",
+          "#404245",
+          "#606164",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9ca",
+          "#edeef0"
+        ]
+      },
+      "stratum-9": {
+        "role": "neutral",
+        "displayName": "Stratum 9: Deep Granite",
+        "canonical": "#1f2124",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232528",
+          "#404245",
+          "#606164",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9ca",
+          "#edeef0"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Legend Mist",
+        "canonical": "#8d97a0",
+        "tonalRamp": [
+          "#090b0e",
+          "#222629",
+          "#3d4348",
+          "#5b6269",
+          "#7b848c",
+          "#9da6af",
+          "#c2cad2",
+          "#e8eff6"
+        ]
+      },
+      "cut": {
+        "role": "neutral",
+        "displayName": "Cut Stone",
+        "canonical": "#e6e2d8",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423f",
+          "#63615d",
+          "#84827c",
+          "#a8a59d",
+          "#ccc9c0",
+          "#f2eee5"
+        ]
+      },
+      "cut-dim": {
+        "role": "neutral",
+        "displayName": "Dim Cut",
+        "canonical": "#c2c8cb",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#404243",
+          "#5f6263",
+          "#7f8385",
+          "#a1a6a8",
+          "#c4cacd",
+          "#eaeff2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Stone Paper",
+        "canonical": "#f4f2ec",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252523",
+          "#424240",
+          "#62615f",
+          "#83827f",
+          "#a6a5a1",
+          "#cbc9c4",
+          "#f0eee8"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Limestone Plate",
+        "canonical": "#ece8de",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423f",
+          "#63615d",
+          "#84827d",
+          "#a8a59e",
+          "#ccc9c0",
+          "#f2eee4"
+        ]
+      },
+      "stone-hi": {
+        "role": "neutral",
+        "displayName": "Fresh Stone",
+        "canonical": "#f7f5ef",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252523",
+          "#424240",
+          "#62615f",
+          "#83827f",
+          "#a6a5a1",
+          "#cbc9c4",
+          "#f0eee9"
+        ]
+      },
+      "stone-edge": {
+        "role": "neutral",
+        "displayName": "Stone Edge",
+        "canonical": "#bdb6a6",
+        "tonalRamp": [
+          "#0d0b07",
+          "#272520",
+          "#45423b",
+          "#656157",
+          "#878276",
+          "#aba496",
+          "#cfc9b9",
+          "#f4eee1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#d9d4c7",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262522",
+          "#43423d",
+          "#63615b",
+          "#85827a",
+          "#a9a59b",
+          "#cec9bc",
+          "#f3eee2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#1d2226",
+        "tonalRamp": [
+          "#080c0f",
+          "#21262a",
+          "#3e4346",
+          "#5e6265",
+          "#7f8386",
+          "#a3a5a8",
+          "#c7c9cb",
+          "#eceff1"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#4d555a",
+        "tonalRamp": [
+          "#080c0e",
+          "#202629",
+          "#3c4348",
+          "#5b6267",
+          "#7d8388",
+          "#a0a6aa",
+          "#c5cacd",
+          "#ebeff1"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#5e6569",
+        "tonalRamp": [
+          "#090c0d",
+          "#212628",
+          "#3d4346",
+          "#5b6266",
+          "#7d8387",
+          "#a0a6a9",
+          "#c5cacd",
+          "#ebeff1"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Gold Leaf",
+        "canonical": "#d4ae55",
+        "tonalRamp": [
+          "#130900",
+          "#2f2307",
+          "#513f16",
+          "#755e28",
+          "#9b7e3a",
+          "#c3a04d",
+          "#e8c575",
+          "#ffeba8"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Gilt Ink",
+        "canonical": "#7f5d14",
+        "tonalRamp": [
+          "#160700",
+          "#362000",
+          "#583c00",
+          "#7c5b12",
+          "#9c7d45",
+          "#bca172",
+          "#dcc69f",
+          "#feecce"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Gilt Wash",
+        "canonical": "#efe3c2",
+        "tonalRamp": [
+          "#0e0b05",
+          "#28251c",
+          "#454238",
+          "#666153",
+          "#89826f",
+          "#ada58d",
+          "#d3c9ac",
+          "#faeece"
+        ]
+      },
+      "documented": {
+        "role": "tertiary",
+        "displayName": "Documented",
+        "canonical": "#ece8de",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423f",
+          "#63615d",
+          "#84827d",
+          "#a8a59e",
+          "#ccc9c0",
+          "#f2eee4"
+        ]
+      },
+      "published": {
+        "role": "tertiary",
+        "displayName": "Published",
+        "canonical": "#cfd4d6",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#414243",
+          "#5f6263",
+          "#808384",
+          "#a2a6a7",
+          "#c5cacc",
+          "#ebeff1"
+        ]
+      },
+      "compiled": {
+        "role": "tertiary",
+        "displayName": "Compiled",
+        "canonical": "#aab2b7",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232527",
+          "#3f4345",
+          "#5d6265",
+          "#7d8387",
+          "#9fa6ab",
+          "#c3cacf",
+          "#e9f0f4"
+        ]
+      },
+      "tradition": {
+        "role": "tertiary",
+        "displayName": "Tradition",
+        "canonical": "#9aa3a8",
+        "tonalRamp": [
+          "#090b0d",
+          "#222627",
+          "#3e4345",
+          "#5c6266",
+          "#7c8488",
+          "#9ea7ac",
+          "#c3cacf",
+          "#e9f0f3"
+        ]
+      },
+      "legend": {
+        "role": "tertiary",
+        "displayName": "Legend",
+        "canonical": "#86909a",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262a",
+          "#3d4349",
+          "#5b626a",
+          "#7a848d",
+          "#9da6b0",
+          "#c2cad2",
+          "#e8eff6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The opened person's name in the reading panel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Reading-panel section heads."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The site title in the header, uppercase."
+      },
+      "era": {
+        "displayName": "Era",
+        "purpose": "Era names at the left edge of each stratum, uppercase."
+      },
+      "plate-name": {
+        "displayName": "Plate Name",
+        "purpose": "Names on stone plates; one size for every plate."
+      },
+      "plate-dates": {
+        "displayName": "Plate Dates",
+        "purpose": "Life dates on plates."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Fact values and family names in the panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Story text, guide prose, search input."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fact kinds, family roles, header controls (regular weight)."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Metadata, tier tags, captions; the reading floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "header",
+        "value": "0 1px 0 rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.28)",
+        "purpose": "Topbar over the stone."
+      },
+      {
+        "name": "plate-seat",
+        "value": "two #0d1013 rects offset 2px down at 0.22 and 0.32 opacity, plus a 1.2px rgba(255,255,255,.8) top highlight",
+        "purpose": "Seats a person plate in the slate; plates only."
+      },
+      {
+        "name": "panel",
+        "value": "-14px 0 40px rgba(0,0,0,.35)",
+        "purpose": "Reading panel over the tree (wide)."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -12px 40px rgba(0,0,0,.45)",
+        "purpose": "Bottom sheet over the tree (narrow)."
+      },
+      {
+        "name": "results",
+        "value": "0 14px 34px rgba(0,0,0,.4)",
+        "purpose": "Search results dropdown."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 10px 28px rgba(0,0,0,.45)",
+        "purpose": "Hover tooltip."
+      },
+      {
+        "name": "key-button",
+        "value": "0 4px 14px rgba(0,0,0,.35)",
+        "purpose": "Floating line-key button."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "All entrances and lifts."
+      },
+      {
+        "name": "plate-lift",
+        "value": "transform .25s ease-out, translateY(-2px)",
+        "purpose": "Plate hover."
+      },
+      {
+        "name": "pane-in",
+        "value": ".35s ease-out, from translateX(24px) opacity 0",
+        "purpose": "Reading panel entrance (sheet: translateY(30px))."
+      },
+      {
+        "name": "sheet-height",
+        "value": "height .3s ease-out",
+        "purpose": "Sheet expand 64% to 94%."
+      },
+      {
+        "name": "trace-fit",
+        "value": "flyTo at READABLE_K 0.9, anchor at 74% of view height",
+        "purpose": "Trace the line when the whole line cannot fit at reading size."
+      },
+      {
+        "name": "gild",
+        "value": "1.6s ease-out stroke-dashoffset 1 to 0",
+        "purpose": "Gold sweep along a newly traced line."
+      },
+      {
+        "name": "reduced",
+        "value": ".001ms",
+        "purpose": "prefers-reduced-motion and the calm motion switch collapse all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "header-compact",
+        "value": "1100px"
+      },
+      {
+        "name": "sheet",
+        "value": "900px"
+      },
+      {
+        "name": "narrow",
+        "value": "760px"
+      }
+    ],
+    "palette": {
+      "source": "src/schema/config.ts DEFAULT_PALETTE",
+      "emittedBy": "src/build/emit.ts themeCss",
+      "override": "theme.palette and theme.fonts in a family config"
+    }
+  },
+  "components": [
+    {
+      "name": "Header Button",
+      "kind": "button",
+      "refersTo": "header-button",
+      "description": "Labelled header control on slate (Top, How to read).",
+      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14M12 20V8M7 13l5-5 5 5\"/></svg><span>Top</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} .ds-hbtn:hover{background:var(--slate-800)} .ds-hbtn[aria-pressed=\"true\"]{border-color:rgba(230,226,216,.5);background:var(--slate-800)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-900)}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Header search on raised slate.",
+      "html": "<div class=\"ds-bar\"><label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg><input type=\"search\" placeholder=\"Find a person\"></label></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{padding:10px 20px;background:var(--slate-950)} .ds-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:6px;background:var(--slate-800);border:1px solid rgba(255,255,255,.1);color:var(--cut-dim);max-width:420px} .ds-search:focus-within{border-color:var(--cut);color:var(--cut)} .ds-search input{flex:1;height:100%;border:0;background:transparent;color:var(--cut);font:17px var(--font-text);outline:none} .ds-search input::placeholder{color:var(--cut-dim)}"
+    },
+    {
+      "name": "Stone Plate",
+      "kind": "card",
+      "refersTo": "stone-plate",
+      "description": "A person: pale limestone plate seated in slate; opened state in gold leaf.",
+      "html": "<div class=\"ds-stone\"><button class=\"ds-plate\"><b>Edmund Ashdown</b><span>1821 – 1890</span><i class=\"ds-dot\"></i></button><button class=\"ds-plate ds-open\"><b>Harriet Ashdown</b><span>1826 – 1903</span></button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:24px;padding:28px;background:#3d454d} .ds-plate{width:236px;height:92px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;border-radius:6px;background:var(--card);border:1px solid var(--stone-edge);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.8),0 2px 0 rgba(13,16,19,.32),0 3px 1px rgba(13,16,19,.22);color:var(--ink);cursor:pointer;transition:transform .25s var(--ease-out)} .ds-plate b{font:650 20px/23px var(--font-text)} .ds-plate span{font:16.5px var(--font-text);color:var(--ink-soft);font-variant-numeric:tabular-nums} .ds-plate:hover{transform:translateY(-2px)} .ds-plate:focus-visible{outline:none;border:3px solid var(--ink)} .ds-plate:active{transform:none} .ds-open{border:4px solid var(--gold)} .ds-plate{position:relative} .ds-dot{position:absolute;right:10px;bottom:9px;width:12px;height:12px;border-radius:50%;background:#5b6f86;box-shadow:0 0 0 1px var(--stone-edge)}"
+    },
+    {
+      "name": "Era Label",
+      "kind": "custom",
+      "refersTo": "era",
+      "description": "Era name in Marcellus capitals set straight on the stratum, with years.",
+      "html": "<div class=\"ds-stratum\"><span class=\"ds-era\">Colonial Era</span><span class=\"ds-years\">1620 – 1775</span></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stratum{padding:20px;background:#373f46} .ds-era,.ds-years{display:block;text-shadow:0 0 3px var(--slate-900),0 0 7px var(--slate-900),0 0 12px var(--slate-900)} .ds-era{font:16px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--cut)} .ds-years{margin-top:2px;font:14px var(--font-text);color:var(--cut-dim)}"
+    },
+    {
+      "name": "Panel Button",
+      "kind": "button",
+      "refersTo": "panel-button",
+      "description": "Slate action on the reading panel; Trace on turns gold.",
+      "html": "<div class=\"ds-paper\"><button class=\"ds-pbtn\">Documents</button><button class=\"ds-pbtn ds-on\" aria-pressed=\"true\">Tracing to the root</button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{display:flex;gap:8px;padding:22px 24px;background:var(--surface)} .ds-pbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--slate-700);background:var(--slate-900);color:var(--cut);font:16px var(--font-text);cursor:pointer} .ds-pbtn:hover{background:var(--slate-950)} .ds-pbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-pbtn:active{background:var(--slate-800)} .ds-on{border-color:var(--gold);color:var(--gold)}"
+    },
+    {
+      "name": "Fact Row",
+      "kind": "custom",
+      "refersTo": "reading-panel",
+      "description": "A fact with its source written underneath in plain words.",
+      "html": "<div class=\"ds-paper\"><h3 class=\"ds-h3\">Facts</h3><div class=\"ds-fact\"><span class=\"ds-kind\">Born</span><span class=\"ds-what\">1821, Ashdown Parish</span></div><div class=\"ds-src\"><a href=\"#\" class=\"ds-s\">Parish register, baptisms</a> <span class=\"ds-how\">documented</span></div></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface);color:var(--ink);font:17px/1.5 var(--font-text)} .ds-h3{margin:0 0 10px;font:400 24px var(--font-display);letter-spacing:.01em} .ds-fact{display:grid;grid-template-columns:6.6em 1fr;gap:12px;align-items:baseline;padding-top:2px} .ds-kind{font-size:15px;font-weight:650;color:var(--ink-soft)} .ds-what{font-size:18px} .ds-src{margin:5px 0 0 calc(6.6em + 12px);font-size:15px} .ds-s{color:var(--ink);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:3px} .ds-s:hover{text-decoration-color:var(--accent)} .ds-s:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-how{margin-left:6px;font-size:14px;color:var(--ink-faint)}"
+    },
+    {
+      "name": "Badge Chip",
+      "kind": "chip",
+      "refersTo": "badge-chip",
+      "description": "Lineage-society or group badge in the panel head.",
+      "html": "<div class=\"ds-paper\"><span class=\"ds-badge\"><i></i>Founders society</span></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface)} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:14px var(--font-text);color:var(--ink);padding:4px 11px 4px 7px;border-radius:99px;background:var(--card);border:1px solid var(--rule)} .ds-badge i{width:12px;height:12px;border-radius:50%;background:#5b6f86}"
+    },
+    {
+      "name": "Evidence Lines",
+      "kind": "custom",
+      "refersTo": "documented",
+      "description": "Line key: tier by weight and dash, the traced line in gold leaf.",
+      "html": "<svg class=\"ds-lines\" viewBox=\"0 0 300 150\" width=\"300\" height=\"150\"><rect width=\"300\" height=\"150\" fill=\"#2d3439\"/><line x1=\"20\" x2=\"280\" y1=\"20\" y2=\"20\" stroke=\"#ece8de\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"45\" y2=\"45\" stroke=\"#cfd4d6\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"70\" y2=\"70\" stroke=\"#aab2b7\" stroke-width=\"2.4\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"95\" y2=\"95\" stroke=\"#9aa3a8\" stroke-width=\"2.8\" stroke-dasharray=\"1.5 7\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"115\" y2=\"115\" stroke=\"#86909a\" stroke-width=\"2.8\" stroke-dasharray=\"1 10\" stroke-linecap=\"round\" opacity=\".6\"/><line x1=\"20\" x2=\"280\" y1=\"135\" y2=\"135\" stroke=\"#d4ae55\" stroke-width=\"3.6\" stroke-linecap=\"round\"/></svg>",
+      "css": ".ds-lines{display:block}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Slate, Made Clear",
+    "overview": "**Creative North Star: \"Slate, Made Clear\"**\n\nThe family is cut into layered slate, and each person is a clear, pale stone plate set into it. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.\n\nThere are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks only the line being followed and the person opened. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.\n\nRootline is an open-source engine: every colour token below is the default palette (`DEFAULT_PALETTE` in `src/schema/config.ts`), emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). A family override replaces values, never roles; the rules in this file hold for any palette.",
+    "keyCharacteristics": [
+      "Slate strata that darken with time, with fine cleavage lines in the stone.",
+      "Pale limestone plates carrying names in a 650-weight sans at reading size.",
+      "Marcellus capitals, letterspaced and set straight on the stone, for the title and era names.",
+      "Lines drawn as grooves whose weight and dash say how sure the evidence is.",
+      "Gold for the followed line and the opened person only.",
+      "Large touch targets (44px minimum) and calm, reducible motion."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Leaf Rule",
+        "body": "Gold Leaf (#d4ae55) marks only the line being followed and the person opened; if gold appears anywhere a relative is not tracing or reading someone, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Inks Rule",
+        "body": "Every surface is slate, pale stone, or gold; a new colour enters only as a family's configured badge colour or a palette override of an existing role.",
+        "section": "colors"
+      },
+      {
+        "name": "The Certainty Shows Rule",
+        "body": "A line's weight, brightness and dash always encode its evidence tier; never style a line for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Letter on Stone Rule",
+        "body": "Marcellus capitals sit straight on the slate in Cut Stone with a soft slate halo for legibility where lines cross; no bevels, inset shadows or embossing to fake carving.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Plate Size Rule",
+        "body": "Every plate name is set at 20px and every date at 16.5px; a long name wraps or shortens on its last line, it never shrinks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Seated Stone Rule",
+        "body": "A plate lifts 2px on hover and is seated by its own soft shadow; nothing else on the stone casts a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.",
+      "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line.",
+      "**Do** set Marcellus capitals straight on the slate with the slate halo; Marcellus is for the title, era names, surnames at far zoom and panel headings only.",
+      "**Do** encode evidence tier in every line's weight, brightness and dash, and keep the key in How to read in step with it.",
+      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Top and How to read labelled.",
+      "**Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.",
+      "**Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.",
+      "**Do** treat palette values as defaults: a family overrides them through `theme.palette`, keeping each role's contrast."
+    ],
+    "donts": [
+      "**Don't** use a white page, green leaves or avatar circles (the genealogy-site default).",
+      "**Don't** use parchment, sepia, scrolls or aged-paper textures (antique costume).",
+      "**Don't** fake carving with bevels, inset shadows or embossed text.",
+      "**Don't** let a plate name shrink to fit; wrap it or shorten its last line.",
+      "**Don't** put letters or labels inside plate badge dots; a badge's name belongs in the reading panel.",
+      "**Don't** put gold on hover, focus, badges or decoration.",
+      "**Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.",
+      "**Don't** show portraits or invented imagery for people; none exist.",
+      "**Don't** add small labels above headings, glyph icons, or a system face for display text."
+    ]
+  }
+}
