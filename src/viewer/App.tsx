@@ -4,6 +4,7 @@ import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './la
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
 import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
+import { SocietyMark, societyIndex } from './lib/marks';
 import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
 import { hasYear, matchReason, peopleSearch } from './lib/search';
@@ -137,7 +138,6 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
   onShow: () => void;
   onStop: () => void;
 }) {
-  const societies = Object.values(badges);
   const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
   const where = !seen || !seen.total ? '' : seen.inView === seen.total ? (seen.total === 1 ? 'in view' : 'all in view') : seen.inView ? `${seen.inView} in view` : 'none in view';
   return (
@@ -167,8 +167,9 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
         {lens === 'badges' && (
           <>
             <li><i className="sw sw-marked" />A member</li>
-            {societies.map((b) => (
-              <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
+            {/* each society by its own shape, as the plates mark them, not by colour alone */}
+            {Object.entries(badges).map(([tag, b]) => (
+              <li key={tag}><SocietyMark index={societyIndex(badges, tag)} color={b.color} size={14} />{b.label}</li>
             ))}
           </>
         )}
