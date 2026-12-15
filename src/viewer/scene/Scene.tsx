@@ -47,6 +47,14 @@ const LOD = [
 const READABLE_K = 0.9;
 /** the scene sits below the header; era labels keep this much clear of its top edge */
 const TOP = 10;
+/** framing a person or a line: screen pixels kept clear above the top plate (its ×N
+ *  badge hangs above it) and below the bottom one */
+const CLEAR_ABOVE = 30;
+const CLEAR_BELOW = 12;
+/** a traced line's bottom plate may sit this share of its height under the sheet's edge */
+const TUCK = 0.24;
+/** on narrow screens a traced run may overhang the sides by this share of a plate's width */
+const SLACK = 0.18;
 
 export function Scene(props: Props) {
   const { layout, data, reducedMotion } = props;
@@ -264,17 +272,63 @@ export function Scene(props: Props) {
     return { x: n.x, y: n.y };
   };
 
+  /**
+   * The open stone: the part of the scene, in scene pixels, not covered by the
+   * reading panel (wide screens) or the bottom sheet (narrow). The sheet is 64% of
+   * the stage, or a 36% peek while a line is traced (see .pane.tracing in base.css).
+   */
+  const openStone = () => {
+    const svg = svgRef.current!;
+    const w = svg.clientWidth || window.innerWidth;
+    const h = svg.clientHeight || window.innerHeight;
+    const pane = document.querySelector<HTMLElement>('.pane:not(.guide)') ?? document.querySelector<HTMLElement>('.pane');
+    if (!pane) return { w, h, paneW: 0, sheetH: 0 };
+    if (window.innerWidth > 900) {
+      const paneW = pane.offsetWidth || 440;
+      return { w: w - paneW, h, paneW, sheetH: 0 };
+    }
+    const peek = pane.classList.contains('tracing') && !pane.classList.contains('expanded');
+    const sheetH = h * (peek ? 0.36 : 0.64);
+    return { w, h: h - sheetH, paneW: 0, sheetH };
+  };
+
+  /** how far below a person (world units) their lowest drawn preferred parent sits */
+  const parentsDrop = (id: string) => {
+    const L = layoutRef.current;
+    const n = L.byId.get(id);
+    let drop = 0;
+    for (const l of L.links) {
+      if (l.child !== id || l.ghost) continue;
+      const p = L.byId.get(l.parent);
+      if (n && p) drop = Math.max(drop, p.y - n.y);
+    }
+    return drop;
+  };
+
   useImperativeHandle(props.handleRef, () => ({
     camera: () => cameraRef.current,
     worldPos,
     focus: async (id: string, k = 1.1, instant = false) => {
       const n = layoutRef.current.byId.get(id);
       if (!n || !cameraRef.current) return;
-      const wide = window.innerWidth > 900;
       placed.current = true;
-      const kk = Math.max(READABLE_K, k);
-      const fx = wide ? 0.4 : 0.5;
-      const fy = wide ? 0.45 : 0.24;
+      let kk = Math.max(READABLE_K, k);
+      let fx = 0.5;
+      let fy = 0.24;
+      if (window.innerWidth > 900) {
+        fx = 0.4;
+        fy = 0.45;
+      } else {
+        const area = openStone();
+        if (area.sheetH) {
+          // the sheet covers the lower stage, and a person's parents are drawn below
+          // them: set the person at the top of the open stone with the parents
+          // beneath, easing toward reading size if that is what it takes to show them
+          const drop = parentsDrop(id);
+          if (drop) kk = Math.max(READABLE_K, Math.min(kk, (area.h - CLEAR_ABOVE - CLEAR_BELOW) / (drop + props.cardH)));
+          fy = (CLEAR_ABOVE + (props.cardH / 2) * kk) / (area.h + area.sheetH);
+        }
+      }
       if (instant) cameraRef.current.jumpTo(n.x, n.y, kk, fx, fy);
       else await cameraRef.current.flyTo(n.x, n.y, kk, { fx, fy });
     },
@@ -283,32 +337,80 @@ export function Scene(props: Props) {
       const L = layoutRef.current;
       const nodesOf = (xs: string[]) => xs.map((id) => L.byId.get(id)).filter(Boolean) as LayoutNode[];
       if (!cam || !nodesOf(ids).length) return;
-      const pad = opts.pad ?? 120;
+      placed.current = true;
       const svg = svgRef.current!;
-      const paneW = window.innerWidth > 900 && document.querySelector('.pane') ? 440 : 0;
-      const sheetH = window.innerWidth <= 900 && document.querySelector('.pane') ? svg.clientHeight * 0.64 : 0;
-      const vw = svg.clientWidth - paneW;
-      const vh = svg.clientHeight - sheetH;
-      const frameOf = (pts: LayoutNode[], p: number) => {
-        const x0 = Math.min(...pts.map((n) => n.x)) - props.cardW / 2 - p;
-        const x1 = Math.max(...pts.map((n) => n.x)) + props.cardW / 2 + p;
-        const y0 = Math.min(...pts.map((n) => n.y)) - props.cardH / 2 - p;
-        const y1 = Math.max(...pts.map((n) => n.y)) + props.cardH / 2 + p;
-        return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.min(opts.maxK ?? 1.1, vw / (x1 - x0), vh / (y1 - y0)) };
-      };
-      let f = frameOf(nodesOf(ids), pad);
-      if (f.k < READABLE_K && opts.anchor) {
-        // too long to read whole: frame the person and the next few people along
-        // the line (ids run from the person toward the first person), as many as
-        // fit at reading size, so the gold leads up into the open stone
-        const i = Math.max(0, ids.indexOf(opts.anchor));
-        for (let n = 4; n >= 1; n--) {
-          f = frameOf(nodesOf(ids.slice(i, i + n)), 48);
-          if (f.k >= READABLE_K || n === 1) break;
+      const W = svg.clientWidth || window.innerWidth;
+      const H = svg.clientHeight || window.innerHeight;
+      const area = openStone();
+      const maxK = opts.maxK ?? 1.1;
+      const extent = (pts: LayoutNode[]) => ({
+        x0: Math.min(...pts.map((n) => n.x)) - props.cardW / 2,
+        x1: Math.max(...pts.map((n) => n.x)) + props.cardW / 2,
+        y0: Math.min(...pts.map((n) => n.y)) - props.cardH / 2,
+        y1: Math.max(...pts.map((n) => n.y)) + props.cardH / 2,
+      });
+      // the whole set, centred in the open stone with `pad` world units around it
+      const pad = opts.pad ?? 120;
+      const all = extent(nodesOf(ids));
+      let k = Math.min(maxK, area.w / (all.x1 - all.x0 + 2 * pad), area.h / (all.y1 - all.y0 + 2 * pad));
+      let cx = (all.x0 + all.x1) / 2;
+      let cy = (all.y0 + all.y1) / 2;
+      let fy = area.h / 2 / H;
+      const a = opts.anchor ? L.byId.get(opts.anchor) : undefined;
+      if (k < READABLE_K && a) {
+        // Too long to read whole: hold reading size and frame the person with the
+        // longest run of the line around them that fits. ids run from the oldest end
+        // (index 0, lowest on the stone) to the first person (highest). Among runs of
+        // equal length, prefer the one reaching back, so the person sits at the top
+        // with the line going on beneath them.
+        k = READABLE_K;
+        const i = Math.max(0, ids.indexOf(a.id));
+        const wide = window.innerWidth > 900;
+        const side = wide ? 48 : 8;
+        // on a phone the run may overhang by a little: the rightmost plate loses some
+        // of its right edge, never the start of a name (names are set from the left)
+        const slack = wide ? 0 : SLACK * props.cardW * k;
+        const room = area.h - CLEAR_ABOVE - CLEAR_BELOW;
+        let best: { s: number; e: number; tucked: boolean } | undefined;
+        for (let n = ids.length; n >= 1 && !best; n--) {
+          for (let s = Math.max(0, i - n + 1); s <= i && s + n <= ids.length; s++) {
+            const pts = nodesOf(ids.slice(s, s + n));
+            if (pts.length < n) continue;
+            const ex = extent(pts);
+            if ((ex.x1 - ex.x0) * k > area.w - 2 * side + slack) continue;
+            const tall = (ex.y1 - ex.y0) * k;
+            if (tall <= room) best = { s, e: s + n - 1, tucked: false };
+            // or the bottom plate tucked a little under the sheet's edge, its name and
+            // dates still showing, as the line runs on beneath it
+            else if (area.sheetH && s !== i && tall - TUCK * props.cardH * k <= area.h - CLEAR_ABOVE) best = { s, e: s + n - 1, tucked: true };
+            if (best) break;
+          }
         }
-        f = { ...f, k: Math.max(READABLE_K, f.k) };
+        best ??= { s: i, e: i, tucked: false };
+        const run = nodesOf(ids.slice(best.s, best.e + 1));
+        const ex = extent(run);
+        // across: centre the run; if it overhangs, let the rightmost plate take it
+        // (or the leftmost, when the rightmost is the person), never the person
+        const reach = (area.w / 2 - side) / k;
+        cx = (ex.x0 + ex.x1) / 2;
+        if ((ex.x1 - ex.x0) * k > area.w - 2 * side) {
+          const rightmost = run.reduce((p, q) => (q.x > p.x ? q : p));
+          cx = rightmost.id !== a.id ? ex.x0 + reach : ex.x1 - reach;
+        }
+        cx = Math.min(a.x - props.cardW / 2 + reach, Math.max(a.x + props.cardW / 2 - reach, cx));
+        // down: spare room goes where the line goes on, so the next plate shows
+        if (best.tucked || best.s > 0) {
+          cy = ex.y0;
+          fy = CLEAR_ABOVE / H;
+        } else if (best.e < ids.length - 1) {
+          cy = ex.y1;
+          fy = (area.h - CLEAR_BELOW) / H;
+        } else {
+          cy = (ex.y0 + ex.y1) / 2;
+          fy = (CLEAR_ABOVE + area.h - CLEAR_BELOW) / 2 / H;
+        }
       }
-      await cam.flyTo(f.cx, f.cy, f.k, { fx: (vw / 2) / svg.clientWidth, fy: (vh / 2) / svg.clientHeight, duration: opts.duration });
+      await cam.flyTo(cx, cy, k, { fx: area.w / 2 / W, fy, duration: opts.duration });
     },
     screenPos: (id: string) => {
       const n = layoutRef.current.byId.get(id);
