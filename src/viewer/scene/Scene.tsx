@@ -1,5 +1,5 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
@@ -688,13 +688,53 @@ export function Scene(props: Props) {
   const onToggleRef = useRef(props.onToggle);
   onToggleRef.current = props.onToggle;
   /** "+N more": note who, so the view can make room for the branch once it is laid out */
+  /** branches opened here with "+N more": each offers Fold to close it again */
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(() => new Set());
   const onToggle = useMemo(
     () => (id: string, open: boolean) => {
       if (open) unfoldRef.current = id;
+      setUnfolded((s) => {
+        const next = new Set(s);
+        if (open) next.add(id);
+        else next.delete(id);
+        return next;
+      });
+      // the control pressed goes away with the fold or unfold: keyboard focus stays
+      // on the plate it belongs to rather than dropping to the page
+      const had = document.activeElement;
+      window.setTimeout(() => {
+        if (had && had !== document.body && !had.isConnected) svgRef.current?.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+      }, 60);
       onToggleRef.current(id, open);
     },
     [],
   );
+  // Fold shows on a branch opened with "+N more" while it is still open, and not
+  // while the opened person or the traced line lies within it (folding would take
+  // them off the stone)
+  const foldable = useMemo(() => {
+    const out = new Set<string>();
+    if (!unfolded.size) return out;
+    const up = new Map<string, string[]>();
+    for (const l of layout.links) (up.get(l.child) ?? up.set(l.child, []).get(l.child)!).push(l.parent);
+    for (const id of unfolded) {
+      const n = layout.byId.get(id);
+      if (!n || n.hiddenAncestors || !up.has(id)) continue;
+      const seen = new Set<string>();
+      const stack = [...up.get(id)!];
+      let held = false;
+      while (stack.length && !held) {
+        const x = stack.pop()!;
+        if (seen.has(x)) continue;
+        seen.add(x);
+        held = x === props.selectedId || props.pathIds.has(x);
+        stack.push(...(up.get(x) ?? []));
+      }
+      if (!held) out.add(id);
+    }
+    return out;
+  }, [unfolded, layout, props.selectedId, props.pathIds]);
+  foldRef.current = foldable;
 
   /** how far below a person (world units) the bottom of what focus shows with them reaches,
    *  less a plate: their lowest drawn preferred parent, and any "+N more" under them or it */
@@ -1060,6 +1100,7 @@ export function Scene(props: Props) {
                       onToggle={onToggle}
                       onReveal={onReveal}
                       onArrow={onArrow}
+                      foldable={foldable.has(n.id)}
                     />
                   ))}
                 </g>
@@ -1249,6 +1290,8 @@ const PersonNode = memo(function PersonNode(props: {
   onReveal: (el: Element) => void;
   /** an arrow key on this plate (or its "+N more"): see arrowRef in Scene */
   onArrow: (id: string, key: string, from: 'plate' | 'more') => void;
+  /** a branch opened here with "+N more": offer Fold beneath the plate */
+  foldable: boolean;
 }) {
   const { node, pos, cardW: w, cardH: h } = props;
   const p = node.person;
@@ -1386,6 +1429,39 @@ const PersonNode = memo(function PersonNode(props: {
           <line y1={-18} y2={-8} />
           <rect className="stub-pill" x={-42} y={-8} width={84} height={26} rx={13} />
           <text textAnchor="middle" dy="10">+{node.hiddenAncestors} more</text>
+        </g>
+      )}
+      {props.foldable && !node.hiddenAncestors && (
+        // Fold: "+N more" undone. Set off to the right under the plate, clear of the
+        // lines that leave its bottom centre for the parents
+        <g
+          className="stub fold"
+          data-for={node.id}
+          transform={`translate(${w / 2 - 34},${h / 2 + 18})`}
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onToggle(node.id, false);
+          }}
+          onKeyDown={(e) => {
+            if (ARROWS.has(e.key)) {
+              e.preventDefault();
+              props.onArrow(node.id, e.key, 'more');
+            }
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            props.onToggle(node.id, false);
+          }}
+          onFocus={(e) => {
+            if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label={`Fold away the ancestors of ${p.name}`}
+        >
+          {/* an invisible hit area: 50 tall, 44px or more at reading size */}
+          <rect className="stub-hit" x={-40} y={-16} width={80} height={50} />
+          <rect className="stub-pill" x={-30} y={-8} width={60} height={26} rx={13} />
+          <text textAnchor="middle" dy="10">Fold</text>
         </g>
       )}
     </motion.g>
