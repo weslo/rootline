@@ -258,13 +258,21 @@ const SAYS: Record<Tier, string> = {
   legend: 'A family story says',
 };
 
+/** The fact in words; a value that opens with its own label ("Arrived · Arrived on the brig…")
+ *  drops the repeated word ("Arrived · 1714, Port…, on the brig…"). */
+function factText(c: BundleClaim, label: string): string {
+  const lead = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+(?=\\S)`, 'i');
+  const value = c.value?.replace(lead, '');
+  return [c.dateText, c.place, value].filter(Boolean).join(', ');
+}
+
 function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; onSelect: (id: string) => void; also?: BundleCitation[]; versions?: BundleClaim[]; disagree?: boolean }) {
-  const what = [c.dateText, c.place, c.value].filter(Boolean).join(', ');
   let label = KIND_LABEL[c.kind] ?? c.kind;
   // a marriage names the spouse, so it is told in one place
   const rel = data.rels.get(c.subject);
   const spouse = rel?.type === 'partner' ? (rel.a === personId ? rel.b : rel.a) : undefined;
   if (rel?.type === 'partner') label = 'Married';
+  const what = factText(c, label);
   const cites = [...c.citations, ...also];
   return (
     <li className={`fact${disagree ? ' disagree' : ''}`}>
@@ -296,7 +304,7 @@ function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = 
           {versions.map((v) => (
             <div key={v.id} className="version">
               <p className="version-what">
-                {SAYS[v.tier]} {[v.dateText, v.place, v.value].filter(Boolean).join(', ') || 'something different'}
+                {SAYS[v.tier]} {factText(v, label) || 'something different'}
                 {v.status === 'disputed' ? ' (disputed)' : ''}
               </p>
               {(v.note || v.qualifierNote) && <div className="fact-note">{[v.qualifierNote, v.note].filter(Boolean).join(' ')}</div>}
