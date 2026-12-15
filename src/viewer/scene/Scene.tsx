@@ -258,7 +258,7 @@ export function Scene(props: Props) {
         if (!n || !p) return null;
         const sx = p.x.get() * t.k + t.x;
         const sy = p.y.get() * t.k + t.y;
-        const w = (n.person.surname?.length ?? 4) * 9.6 + 10;
+        const w = (familyName(n.person)?.length ?? 4) * 9.6 + 10;
         return { el, n, box: [sx - w / 2, sy - 11, sx + w / 2, sy + 11] as [number, number, number, number] };
       })
       .filter(Boolean) as Array<{ el: SVGGElement; n: LayoutNode; box: [number, number, number, number] }>;
@@ -609,7 +609,7 @@ export function Scene(props: Props) {
           )}
           <g className="surnames" ref={surnameRef}>
             {layout.nodes
-              .filter((n) => n.person.surname && (!childOf.get(n.id) || data.people.get(childOf.get(n.id)!)?.surname !== n.person.surname))
+              .filter((n) => familyName(n.person) && (!childOf.get(n.id) || familyName(data.people.get(childOf.get(n.id)!)) !== familyName(n.person)))
               .map((n) => (
                 <SurnameLabel key={`s-${n.id}`} node={n} pos={pos.get(n.id)!} />
               ))}
@@ -657,9 +657,25 @@ export function Scene(props: Props) {
   );
 }
 
+/** a generational suffix is not a family name: "Jr." or "III" never labels a branch */
+const SUFFIX = /^(?:jr|sr|jnr|snr|junior|senior)\.?$/i;
+const NUMERAL = /^(?:II|III|IV|V|VI|VII|VIII)$/;
+const isSuffix = (w: string) => SUFFIX.test(w) || NUMERAL.test(w);
+
+/** The family name to show at far zoom: the surname without "Jr.", "Sr.", "III" and the like. */
+export function familyName(p?: { name: string; surname?: string }): string | undefined {
+  if (!p?.surname) return undefined;
+  const kept = p.surname.split(/[\s,]+/).filter((w) => w && !isSuffix(w));
+  if (kept.length) return kept.join(' ');
+  // the surname field held only the suffix: take the last real word of the full name
+  const words = p.name.split(/[\s,]+/).filter((w) => w && !isSuffix(w));
+  return words.length > 1 ? words[words.length - 1] : undefined;
+}
+
 export function eraYears(from?: number, to?: number) {
   const f = (y: number) => (y < 0 ? `${-y} BC` : String(y));
-  if (from !== undefined && to !== undefined) return `${f(from)}–${f(to)}`;
+  // one convention for every span: a spaced en dash, as in "1850 – 1900" and "1940 – now"
+  if (from !== undefined && to !== undefined) return `${f(from)} – ${f(to)}`;
   if (from !== undefined) return `${f(from)} – now`;
   if (to !== undefined) return `before ${f(to)}`;
   return '';
@@ -703,7 +719,7 @@ const SurnameLabel = memo(function SurnameLabel({ node, pos }: { node: LayoutNod
   return (
     <motion.g style={{ x: pos.x, y: pos.y }} className={`surname${node.ghost ? ' ghost' : ''}`} data-id={node.id}>
       <text className="surname-text" textAnchor="middle" dy="0.35em">
-        {node.person.surname}
+        {familyName(node.person)}
       </text>
     </motion.g>
   );
