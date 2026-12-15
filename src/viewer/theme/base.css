@@ -102,7 +102,7 @@ button { cursor: pointer; }
   background: transparent; border: 1px solid transparent; color: var(--cut); font-size: 15px; white-space: nowrap;
 }
 .hbtn:hover { background: var(--slate-800); }
-.hbtn[aria-pressed="true"] { border-color: rgba(230, 226, 216, .5); background: var(--slate-800); }
+.hbtn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--cut) 50%, transparent); background: var(--slate-800); }
 .hbtn[aria-pressed="false"] { color: var(--cut-dim); }
 .hselect { position: relative; display: inline-flex; align-items: center; }
 .hselect select {
@@ -158,7 +158,7 @@ button { cursor: pointer; }
 .card-dates { font-family: var(--font-text); font-size: 16.5px; fill: var(--ink-soft); }
 .person.living .card-bg { fill: var(--stone-hi); }
 .person.placeholder .card-name { font-style: italic; font-weight: 500; fill: var(--ink-soft); }
-.person.ghost .card-bg { fill: rgba(236, 232, 222, .1); stroke: var(--cut-dim); stroke-dasharray: 5 4; }
+.person.ghost .card-bg { fill: color-mix(in srgb, var(--card) 10%, transparent); stroke: var(--cut-dim); stroke-dasharray: 5 4; }
 .person.ghost .card-shadow, .person.ghost .card-hi { display: none; }
 .person.ghost .card-name { fill: var(--cut); font-weight: 550; }
 .person.ghost .card-dates { fill: var(--cut-dim); }
@@ -166,7 +166,7 @@ button { cursor: pointer; }
 .person.selected .card-bg { stroke: var(--gold); stroke-width: 4; }
 .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; }
 .person.clamped .card-dates { font-style: italic; }
-.badge-multi rect { fill: var(--slate-950); stroke: rgba(230, 226, 216, .45); stroke-width: 1.2; }
+.badge-multi rect { fill: var(--slate-950); stroke: color-mix(in srgb, var(--cut) 45%, transparent); stroke-width: 1.2; }
 .badge-multi text { font-family: var(--font-text); font-size: 14px; font-weight: 700; fill: var(--cut); }
 /* sources disagree: a quiet mark cut into the face of the plate */
 .badge-conflict .bg { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linejoin: round; }
@@ -243,7 +243,7 @@ button { cursor: pointer; }
 @keyframes pane-in { from { transform: translateX(24px); opacity: 0; } }
 .pane-close {
   position: absolute; top: 12px; right: 12px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; border-radius: 50%; background: rgba(26, 30, 34, .6); color: var(--cut);
+  border: 0; border-radius: 50%; background: color-mix(in srgb, var(--slate-950) 60%, transparent); color: var(--cut);
 }
 .pane-close:hover { background: var(--slate-950); }
 .pane-band { position: relative; height: 64px; overflow: hidden; background: var(--slate-800); }
@@ -338,7 +338,7 @@ button { cursor: pointer; }
 .lb-image.zoomed .lb-frame { width: 220%; cursor: zoom-out; }
 /* floats over the page without pushing it down (the negative bottom margin cancels its height),
    so the image and its line regions share one frame */
-.lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px 10px -54px; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: rgba(26, 30, 34, .85); color: var(--cut); font-size: 15px; }
+.lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px 10px -54px; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: color-mix(in srgb, var(--slate-950) 85%, transparent); color: var(--cut); font-size: 15px; }
 /* lines on the page: invisible until pointed at or tapped, or all faintly outlined when asked */
 .region { position: absolute; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: background .15s, border-color .15s; }
 .lb-frame.outlined .region { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
@@ -402,7 +402,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
     display: block; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; width: min(176px, 46%); height: 44px;
     border: 0; background: transparent; touch-action: none; cursor: grab;
   }
-  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 15px auto 0; border-radius: 3px; background: rgba(230, 226, 216, .75); }
+  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 15px auto 0; border-radius: 99px; background: color-mix(in srgb, var(--cut) 75%, transparent); }
   .sheet-grabber:active { cursor: grabbing; }
   .pane.dragging { transition: none; }
   .lightbox-inner { grid-template-columns: 1fr; }
