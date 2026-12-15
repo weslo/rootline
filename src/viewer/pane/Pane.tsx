@@ -126,7 +126,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
           )}
           {p.relation && p.relation !== 'root' && (
             <div className="relation">
-              {rootName}'s {p.relation}
+              {p.reach === 'alternate' ? 'Possibly ' : ''}{rootName}'s {p.relation}
               {p.paths > 1 && <span className="relation-note"> · along {p.paths}{'\u00a0'}different lines</span>}
               {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
             </div>
@@ -152,7 +152,8 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
         <button className="pane-close close-btn" onClick={onClose} aria-label="Close">
           <CloseIcon />
         </button>
-        {(isRoot || p.relation) && (
+        {/* while a line is drawn, the strip carries its own Hide the line */}
+        {(isRoot || p.relation) && !pathShown && (
           <div className="pane-actions">
             <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
               <TraceIcon />
