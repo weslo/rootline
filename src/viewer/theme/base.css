@@ -86,7 +86,7 @@ button { cursor: pointer; }
 .search-field:focus-within { border-color: var(--cut); color: var(--cut); }
 .search input { flex: 1; height: 100%; border: 0; background: transparent; color: var(--cut); font-size: 17px; outline: none; caret-color: var(--cut); }
 .search input::placeholder { color: var(--cut-dim); opacity: 1; }
-.search input::-webkit-search-cancel-button { filter: invert(.8); }
+.search input::-webkit-search-cancel-button { filter: grayscale(1) invert(.8); } /* no tint: gold is for the line */
 .results {
   position: absolute; top: 50px; left: 0; right: 0; margin: 0; padding: 6px; list-style: none; z-index: 30; max-height: min(70vh, 520px); overflow-y: auto;
   background: var(--surface); color: var(--ink); border-radius: var(--radius); box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
