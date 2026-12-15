@@ -133,17 +133,20 @@ export function Scene(props: Props) {
    * (k, tx, ty), returns it slid up or down by the least that clears the dock, while
    * the `keep` plates that were wholly in the open stone stay so. Where no slide
    * clears it (a dense tree packs plates every 30px), the dock may sit over a
-   * plate's blank lower margin but never over its name or dates.
+   * plate's blank lower margin but never over its name or dates. `guard` limits
+   * which plates must stay clear (all of them by default): framing a person or a
+   * line guards just those it frames, and the dock is the frame's lower edge.
    */
-  const clearDock = (k: number, tx: number, ty: number, keep: LayoutNode[], area: { w: number; h: number }) => {
+  const clearDock = (k: number, tx: number, ty: number, keep: LayoutNode[], area: { w: number; h: number }, guard?: LayoutNode[]) => {
     measureDock();
     const d = dockBox.current;
-    if (!d) return { tx, ty, cost: 0 };
+    // no dock, or one wholly under the sheet, where nothing shows anyway
+    if (!d || d[1] >= area.h) return { tx, ty, cost: 0 };
     const m = 8;
     const dock: Box = [d[0] - m, d[1] - m, d[2] + m, d[3] + m];
     const cover = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     // only plates in the dock's column can meet it
-    const near = layoutRef.current.nodes.filter((n) => {
+    const near = (guard ?? layoutRef.current.nodes).filter((n) => {
       const b = plateBox(n, k, tx, ty);
       return b[0] < dock[2] && b[2] > dock[0];
     });
@@ -737,6 +740,16 @@ export function Scene(props: Props) {
           fy = (CLEAR_ABOVE + (props.cardH / 2) * kk) / (area.h + area.sheetH);
         }
       }
+      // and clear of the corner dock (a highlight's key stays there with someone open)
+      {
+        const svg = svgRef.current!;
+        const W = svg.clientWidth || window.innerWidth;
+        const H = svg.clientHeight || window.innerHeight;
+        const L = layoutRef.current;
+        const keep = [n, ...L.links.filter((l) => l.child === id && !l.extra).map((l) => L.byId.get(l.parent)!).filter(Boolean)];
+        const c = clearDock(kk, W * fx - n.x * kk, H * fy - n.y * kk, keep, openStone(), keep);
+        fy = (c.ty + n.y * kk) / H;
+      }
       if (instant) cameraRef.current.jumpTo(n.x, n.y, kk, fx, fy);
       else await cameraRef.current.flyTo(n.x, n.y, kk, { fx, fy });
     },
@@ -749,7 +762,12 @@ export function Scene(props: Props) {
       const svg = svgRef.current!;
       const W = svg.clientWidth || window.innerWidth;
       const H = svg.clientHeight || window.innerHeight;
-      const area = openStone();
+      const area = { ...openStone() };
+      // a wide dock along the bottom (a highlight's key) is the open stone's lower
+      // edge for a line; the small corner key is stepped around below (clearDock)
+      measureDock();
+      const d = dockBox.current;
+      if (d && d[1] < area.h && d[2] - d[0] > area.w * 0.3) area.h = Math.max(area.h / 2, d[1] - 8);
       const maxK = opts.maxK ?? 1.1;
       const extent = (pts: LayoutNode[]) => ({
         x0: Math.min(...pts.map((n) => n.x)) - props.cardW / 2,
@@ -876,6 +894,15 @@ export function Scene(props: Props) {
         cx = chosen.cx;
         cy = chosen.cy;
         fy = chosen.fy;
+      }
+      // and clear of the corner dock (a highlight's key stays there while a line is traced)
+      {
+        const shown = nodesOf(ids).filter((n) => {
+          const top = (n.y - props.cardH / 2 - cy) * k + fy * H;
+          return top >= 0 && top + props.cardH * k <= area.h;
+        });
+        const c = clearDock(k, area.w / 2 - cx * k, fy * H - cy * k, shown, area, nodesOf(ids));
+        fy = (c.ty + cy * k) / H;
       }
       await cam.flyTo(cx, cy, k, { fx: area.w / 2 / W, fy, duration: opts.duration });
     },
