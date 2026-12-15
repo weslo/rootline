@@ -1,6 +1,7 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
+import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
 import { shortSpan } from '../lib/data';
 import { fitName } from '../lib/textfit';
@@ -99,6 +100,77 @@ export function Scene(props: Props) {
   const dockBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
+  /** the person whose "+N more" was just pressed: once their branch is laid out, the view makes room for it */
+  const unfoldRef = useRef<string | null>(null);
+
+  const measureDock = () => {
+    const dock = document.querySelector<HTMLElement>('.stage-dock');
+    dockBox.current = dock?.offsetParent && dock.offsetWidth ? [dock.offsetLeft, dock.offsetTop, dock.offsetLeft + dock.offsetWidth, dock.offsetTop + dock.offsetHeight] : null;
+  };
+
+  /** a plate's screen box in a given view, at its laid-out place, with its ×N badge above and "+N more" (or Fold) below */
+  const plateBox = (n: LayoutNode, k: number, tx: number, ty: number): Box => {
+    const { w: cw, h: ch } = cardRef.current;
+    const x = n.x * k + tx;
+    const y = n.y * k + ty;
+    return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 20 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k + (n.hiddenAncestors || foldRef.current.has(n.id) ? 46 * k : 0)];
+  };
+
+  /** where a plate's names and dates are inked, in screen pixels, in a given view */
+  const inkBox = (n: LayoutNode, k: number, tx: number, ty: number): Box => {
+    const { w: cw, h: ch } = cardRef.current;
+    const ink = plateText(n.person, cw, ch);
+    const x0 = (n.x - cw / 2) * k + tx;
+    const y0 = (n.y - ch / 2) * k + ty;
+    return [x0 + 14 * k, y0 + ink.inkTop * k, x0 + (cw - 14) * k, y0 + ink.inkBottom * k];
+  };
+
+  /**
+   * The corner dock ("What the lines mean", and a highlight's key) is part of the
+   * frame, like the header: a framing keeps plates out from under it. Given a view
+   * (k, tx, ty), returns it slid up or down by the least that clears the dock, while
+   * the `keep` plates that were wholly in the open stone stay so. Where no slide
+   * clears it (a dense tree packs plates every 30px), the dock may sit over a
+   * plate's blank lower margin but never over its name or dates.
+   */
+  const clearDock = (k: number, tx: number, ty: number, keep: LayoutNode[], area: { w: number; h: number }) => {
+    measureDock();
+    const d = dockBox.current;
+    if (!d) return { tx, ty, cost: 0 };
+    const m = 8;
+    const dock: Box = [d[0] - m, d[1] - m, d[2] + m, d[3] + m];
+    const cover = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    // only plates in the dock's column can meet it
+    const near = layoutRef.current.nodes.filter((n) => {
+      const b = plateBox(n, k, tx, ty);
+      return b[0] < dock[2] && b[2] > dock[0];
+    });
+    const inView = (b: Box) => b[0] >= 0 && b[2] <= area.w && b[1] >= TOP && b[3] <= area.h;
+    const held = keep.filter((n) => inView(plateBox(n, k, tx, ty)));
+    // covered ink counts heavily, a covered blank margin a little, and so does every
+    // pixel the view moves from where the framing wanted it
+    const cost = (dy: number) => {
+      let c = Math.abs(dy) * 40;
+      for (const n of near) {
+        const a = cover(plateBox(n, k, tx, ty + dy), dock);
+        if (a) c += a / 2 + 100 * cover(inkBox(n, k, tx, ty + dy), dock);
+      }
+      return c;
+    };
+    let best = 0;
+    let bestCost = cost(0);
+    if (!bestCost) return { tx, ty, cost: 0 };
+    const reach = Math.round(area.h * 0.22);
+    for (let dy = -reach; dy <= reach; dy += 2) {
+      if (!held.every((n) => inView(plateBox(n, k, tx, ty + dy)))) continue;
+      const c = cost(dy);
+      if (c < bestCost) {
+        bestCost = c;
+        best = dy;
+      }
+    }
+    return { tx, ty: ty + best, cost: bestCost };
+  };
 
   /**
    * The first view: the first person near the top, with as many generations as stay
@@ -121,16 +193,27 @@ export function Scene(props: Props) {
       const y0 = Math.min(...pts.map((p) => p.y)) - ch / 2 - 64;
       const y1 = Math.max(...pts.map((p) => p.y)) + ch / 2 + 70;
       const k = Math.min(1.05, w / (x1 - x0), h / (y1 - y0));
-      return { k, cx: (x0 + x1) / 2, y0 };
+      return { k, cx: (x0 + x1) / 2, y0, pts };
     };
     // names stay at reading size (20px plates at k ≥ 0.9): show fewer generations
     // rather than shrink them
     let f = frame(2);
     if (f && f.k < READABLE_K) f = frame(1);
     if (!f) return null;
-    const k = Math.min(1.1, Math.max(READABLE_K, f.k));
-    // world y0 lands at the top edge of the scene
-    return { x: f.cx, y: f.y0 + h / 2 / k, k };
+    const k0 = Math.min(1.1, Math.max(READABLE_K, f.k));
+    // world y0 lands at the top edge of the scene; then the view steps clear of the
+    // corner dock, keeping the framed generations in view. Rows of plates come every
+    // 30px or so, so a slide alone can mean a long one: a slightly different zoom
+    // (never below reading size) often finds a clear spot nearer the top.
+    let best = { k: k0, tx: w / 2 - f.cx * k0, ty: -f.y0 * k0, cost: Infinity };
+    for (const dk of [0, -0.03, 0.03, -0.06, 0.06, -0.09, -0.12]) {
+      const k = Math.min(1.1, Math.max(READABLE_K, k0 + dk));
+      const c = clearDock(k, w / 2 - f.cx * k, -f.y0 * k, f.pts, { w, h });
+      const cost = c.cost + Math.abs(k - k0) * 20000;
+      if (cost < best.cost) best = { k, tx: c.tx, ty: c.ty, cost };
+      if (!best.cost) break;
+    }
+    return { x: (w / 2 - best.tx) / best.k, y: (h / 2 - best.ty) / best.k, k: best.k };
   };
 
   const nBands = layout.bands.length;
@@ -172,9 +255,6 @@ export function Scene(props: Props) {
     // plaque sizes change with the breakpoint and once the display face arrives;
     // the dock changes size with a highlight's key and hides under the sheet
     const dock = document.querySelector<HTMLElement>('.stage-dock');
-    const measureDock = () => {
-      dockBox.current = dock?.offsetParent && dock.offsetWidth ? [dock.offsetLeft, dock.offsetTop, dock.offsetLeft + dock.offsetWidth, dock.offsetTop + dock.offsetHeight] : null;
-    };
     const remeasure = () => {
       labelSize.current.clear();
       measureDock();
@@ -437,6 +517,10 @@ export function Scene(props: Props) {
         if (p.y.get() !== n.y) anims.push(animate(p.y, n.y, spring));
       }
     }
+    // after "+N more": make room for the branch as it grows out
+    const unfolded = unfoldRef.current;
+    unfoldRef.current = null;
+    if (unfolded) frameUnfold(unfolded);
     // the era names (and far-zoom surnames) keep clear of plates on the move, and
     // settle again where the springs come to rest: a name placed against the old
     // positions would sit on a plate that has since arrived
@@ -466,6 +550,44 @@ export function Scene(props: Props) {
       anims.forEach((a) => a.stop());
     };
   }, [layout, reducedMotion, pos]);
+
+  /**
+   * After "+N more" the person's parents grow out beneath them, often below the edge
+   * of the view or under the corner dock. Slide the view by the least that shows the
+   * person and that first generation whole in the open stone, clear of the dock (the
+   * person kept at the top when both won't fit), and leaves no plate under the dock.
+   */
+  const frameUnfold = (id: string) => {
+    const cam = cameraRef.current;
+    const L = layoutRef.current;
+    const n = L.byId.get(id);
+    if (!cam || !n || n.hiddenAncestors) return;
+    const t = cam.current();
+    if (t.k <= 0.42) return; // far zoom: the whole branch is in sight already
+    const area = openStone();
+    const group = [n, ...L.links.filter((l) => l.child === id && !l.extra).map((l) => L.byId.get(l.parent)!).filter(Boolean)];
+    const boxes = group.map((g) => plateBox(g, t.k, t.x, t.y));
+    const bb: Box = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+    const m = 16;
+    const top = TOP + m;
+    let bottom = area.h - m;
+    measureDock();
+    const d = dockBox.current;
+    if (d && bb[0] < d[2] + m) bottom = Math.min(bottom, d[1] - m);
+    let dy = 0;
+    if (bb[3] - bb[1] <= bottom - top) dy = bb[3] > bottom ? bottom - bb[3] : bb[1] < top ? top - bb[1] : 0;
+    else dy = top - boxes[0][1];
+    let dx = 0;
+    if (bb[2] - bb[0] <= area.w - 2 * m) dx = bb[2] > area.w - m ? area.w - m - bb[2] : bb[0] < m ? m - bb[0] : 0;
+    // too wide (a phone): from the left edge (the father's side, names read from the
+    // left) as far as the person stays whole, else the person centred
+    else if (boxes[0][2] + (m - bb[0]) <= area.w - m) dx = m - bb[0];
+    else dx = area.w / 2 - (boxes[0][0] + boxes[0][2]) / 2;
+    const c = clearDock(t.k, t.x + dx, t.y + dy, group, area);
+    dx = c.tx - t.x;
+    dy = c.ty - t.y;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) void cam.panBy(dx, dy, 700);
+  };
 
   const worldPos = (id: string) => {
     const n = layoutRef.current.byId.get(id);
@@ -516,6 +638,16 @@ export function Scene(props: Props) {
     if (dx || dy) void cam.panBy(dx, dy, 320);
   };
   const onReveal = useMemo(() => (el: Element) => revealRef.current(el), []);
+  const onToggleRef = useRef(props.onToggle);
+  onToggleRef.current = props.onToggle;
+  /** "+N more": note who, so the view can make room for the branch once it is laid out */
+  const onToggle = useMemo(
+    () => (id: string, open: boolean) => {
+      if (open) unfoldRef.current = id;
+      onToggleRef.current(id, open);
+    },
+    [],
+  );
 
   /** how far below a person (world units) their lowest drawn preferred parent sits */
   const parentsDrop = (id: string) => {
@@ -784,7 +916,7 @@ export function Scene(props: Props) {
                 badges={data.b.meta.badges}
                 onSelect={props.onSelect}
                 onHover={props.onHover}
-                onToggle={props.onToggle}
+                onToggle={onToggle}
                 onReveal={onReveal}
               />
             ))}
@@ -809,6 +941,25 @@ export function Scene(props: Props) {
       </div>
     </div>
   );
+}
+
+/**
+ * A plate's lettering: the name fitted between words, the dates beneath, the block
+ * centred on the plate. Shared by the plate and by framings that keep its ink clear.
+ */
+function plateText(p: BundlePerson, w: number, h: number) {
+  // a lone surname standing in for an unknown first name reads as "[?] Lockwood"
+  const name = p.placeholder && !p.surname && !/^(unknown|mrs)/i.test(p.name) ? `[?] ${p.name}` : p.name;
+  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
+  const fitted = fitName(name, w - 28, w - 28 - (p.conflicts ? 20 : 0), h >= 96 ? 3 : 2);
+  const dates = shortSpan(p);
+  // the block of name lines (LINE apart) and dates (DATES below) sits centred on the plate
+  const LINE = 23;
+  const DATES = 25;
+  const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
+  // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
+  const nameY = Math.round(h / 2 - block / 2 + 5);
+  return { fitted, dates, LINE, DATES, nameY, inkTop: nameY - 15, inkBottom: nameY + block + 5 };
 }
 
 /** a generational suffix is not a family name: "Jr." or "III" never labels a branch */
@@ -914,17 +1065,7 @@ const PersonNode = memo(function PersonNode(props: {
     p.conflicts ? 'has-conflict' : '',
     node.clamped ? 'clamped' : '',
   ].join(' ');
-  // a lone surname standing in for an unknown first name reads as "[?] Lockwood"
-  const name = p.placeholder && !p.surname && !/^(unknown|mrs)/i.test(p.name) ? `[?] ${p.name}` : p.name;
-  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
-  const fitted = fitName(name, w - 28, w - 28 - (p.conflicts ? 20 : 0), h >= 96 ? 3 : 2);
-  const dates = shortSpan(p);
-  // the block of name lines (LINE apart) and dates (DATES below) sits centred on the plate
-  const LINE = 23;
-  const DATES = 25;
-  const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
-  // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
-  const nameY = Math.round(h / 2 - block / 2 + 5);
+  const { fitted, dates, LINE, DATES, nameY } = plateText(p, w, h);
   return (
     <motion.g
       style={{ x: pos.x, y: pos.y }}
