@@ -95,6 +95,8 @@ export function Scene(props: Props) {
   /** plates showing a Fold control below them (a branch opened here with "+N more") */
   const foldRef = useRef(new Set<string>());
   const altNotesRef = useRef<Array<{ id: string; x: number; y: number }>>([]);
+  const badgesRef = useRef(data.b.meta.badges);
+  badgesRef.current = data.b.meta.badges;
   const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -121,7 +123,7 @@ export function Scene(props: Props) {
   /** where a plate's names and dates are inked, in screen pixels, in a given view */
   const inkBox = (n: LayoutNode, k: number, tx: number, ty: number): Box => {
     const { w: cw, h: ch } = cardRef.current;
-    const ink = plateText(n.person, cw, ch);
+    const ink = plateText(n.person, cw, ch, n.person.tags.some((t) => badgesRef.current[t]));
     const x0 = (n.x - cw / 2) * k + tx;
     const y0 = (n.y - ch / 2) * k + ty;
     return [x0 + 14 * k, y0 + ink.inkTop * k, x0 + (cw - 14) * k, y0 + ink.inkBottom * k];
@@ -1091,19 +1093,45 @@ export function Scene(props: Props) {
  * A plate's lettering: the name fitted between words, the dates beneath, the block
  * centred on the plate. Shared by the plate and by framings that keep its ink clear.
  */
-function plateText(p: BundlePerson, w: number, h: number) {
+function plateText(p: BundlePerson, w: number, h: number, badged = false) {
   // a lone surname standing in for an unknown first name reads as "[?] Lockwood"
   const name = p.placeholder && !p.surname && !/^(unknown|mrs)/i.test(p.name) ? `[?] ${p.name}` : p.name;
-  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
-  const fitted = fitName(name, w - 28, w - 28 - (p.conflicts ? 20 : 0), h >= 96 ? 3 : 2);
   const dates = shortSpan(p);
+  // a person known only from family tradition or legend says so on the plate: at the
+  // end of the dates line where it fits (and no society dots sit there), else in the
+  // top-right corner, with the first name line kept clear of it
+  const told = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'tradition' : '';
+  const toldW = told ? measureText(told, 'italic 400 14px') : 0;
+  const toldOnDates = !!told && !badged && !!dates && measureText(dates, '400 16.5px') + 12 + toldW <= w - 28;
+  const corner = (p.conflicts ? 20 : 0) + (told && !toldOnDates ? toldW + 10 : 0);
+  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
+  const fitted = fitName(name, w - 28, w - 28 - corner, h >= 96 ? 3 : 2);
   // the block of name lines (LINE apart) and dates (DATES below) sits centred on the plate
   const LINE = 23;
   const DATES = 25;
   const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
   // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
   const nameY = Math.round(h / 2 - block / 2 + 5);
-  return { fitted, dates, LINE, DATES, nameY, inkTop: nameY - 15, inkBottom: nameY + block + 5 };
+  const toldAt = !told ? null : toldOnDates ? { x: w - 14, y: nameY + block } : { x: w - 12 - (p.conflicts ? 24 : 0), y: 21 };
+  return { fitted, dates, LINE, DATES, nameY, told, toldAt, inkTop: Math.min(nameY - 15, toldAt ? toldAt.y - 12 : Infinity), inkBottom: nameY + block + 5 };
+}
+
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+const measured = new Map<string, number>();
+/** a run of plate lettering's width in the text face (canvas, cached) */
+function measureText(text: string, font: string): number {
+  const key = `${font}|${text}`;
+  const hit = measured.get(key);
+  if (hit !== undefined) return hit;
+  if (measureCtx === undefined) measureCtx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+  const face = (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--font-text').trim()) || 'sans-serif';
+  let wd = text.length * 8.5;
+  if (measureCtx) {
+    measureCtx.font = `${font} ${face}`;
+    wd = measureCtx.measureText(text).width;
+  }
+  measured.set(key, wd);
+  return wd;
 }
 
 /**
@@ -1240,7 +1268,7 @@ const PersonNode = memo(function PersonNode(props: {
     p.conflicts ? 'has-conflict' : '',
     node.clamped ? 'clamped' : '',
   ].join(' ');
-  const { fitted, dates, LINE, DATES, nameY } = plateText(p, w, h);
+  const { fitted, dates, LINE, DATES, nameY, told, toldAt } = plateText(p, w, h, badgeTags.length > 0);
   // the plate and its "+N more" are sibling buttons in one positioned group: a
   // button inside a button reads as one control, and its keys reach both
   return (
@@ -1292,6 +1320,11 @@ const PersonNode = memo(function PersonNode(props: {
             {dates && (
               <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
                 {dates}
+              </text>
+            )}
+            {toldAt && (
+              <text className="card-told" x={toldAt.x} y={toldAt.y} textAnchor="end">
+                {told}
               </text>
             )}
             {props.thumb && (

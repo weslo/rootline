@@ -2,6 +2,22 @@
    Loaded after base.css and trace.css, so where specificity ties these rules win.
    Gold Leaf appears here only on the traced line's plates and the opened person. */
 
+/* ---------------------------------------------------------------- how a plate is known */
+/* People known only from family tradition, and from legend, fade toward the mist as
+   their lines do: a greyer, cooler face, a lighter seat, softer ink, and the word on
+   the plate. Every letter keeps 4.5:1 or better on its face: on tradition's #dcdad3
+   ink is 13:1 and Soft Ink 5.4:1; on legend's #cfd0cb Soft Ink is 4.9:1. */
+.person.tier-tradition:not(.ghost) .card-bg { fill: #dcdad3; stroke: color-mix(in srgb, var(--stone-edge) 70%, var(--mist)); }
+.person.tier-tradition:not(.ghost) .card-shadow { fill-opacity: .7; }
+.person.tier-legend:not(.ghost) .card-bg { fill: #cfd0cb; stroke: var(--mist); }
+.person.tier-legend:not(.ghost) .card-shadow { fill-opacity: .4; }
+.person.tier-legend:not(.ghost) .card-hi { display: none; }
+.person.tier-legend:not(.ghost) .card-name { fill: var(--ink-soft); font-weight: 600; }
+.card-told { font-family: var(--font-text); font-size: 14px; font-style: italic; letter-spacing: .02em; fill: var(--ink-soft); }
+.person.ghost .card-told { fill: var(--cut-dim); }
+/* the "how sure" highlight paints its own faces; the word follows its ink */
+.lens-confidence .person:not(.ghost) .card-told { fill: var(--ink); }
+
 /* ---------------------------------------------------------------- gold: the line and the opened person */
 /* Written as `.scene.scene …` so the gold also holds under a highlight, whose rules
    in base.css reach (0,5,0); a lens may dim or dash a plate, never un-gild it. */
