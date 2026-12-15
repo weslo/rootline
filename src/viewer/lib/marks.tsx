@@ -73,11 +73,13 @@ export function SocietyMarkShape({ index, color, size = 12, outline = OUTLINE, t
   const sw = Math.max(1, size * 0.09);
   // ringed: the shape drawn smaller, inside a ring in the society's colour
   const inner = ring ? size * 0.56 : size;
+  // the society's colour goes in a style, which page CSS (say, a rule for every
+  // circle in a plate) can't override; the outline stays an attribute that it can
   const body =
     shape === 'circle' ? (
-      <circle className="sm-shape" r={inner / 2} fill={fill} stroke={outline} strokeWidth={sw} />
+      <circle className="sm-shape" r={inner / 2} style={{ fill }} stroke={outline} strokeWidth={sw} />
     ) : (
-      <path className="sm-shape" d={shapePath(shape, inner)} fill={fill} stroke={outline} strokeWidth={sw} strokeLinejoin="round" />
+      <path className="sm-shape" d={shapePath(shape, inner)} style={{ fill }} stroke={outline} strokeWidth={sw} strokeLinejoin="round" />
     );
   return (
     <g className={`society-mark sm-${shape}${ring ? ' sm-ring' : ''}`}>
@@ -86,7 +88,7 @@ export function SocietyMarkShape({ index, color, size = 12, outline = OUTLINE, t
         <>
           {/* the ring: the society's colour between two light edges */}
           <circle className="sm-ring-edge" r={size / 2 - sw / 2} fill="none" stroke={outline} strokeWidth={size * 0.2 + sw} />
-          <circle className="sm-ring-band" r={size / 2 - sw / 2} fill="none" stroke={fill} strokeWidth={size * 0.2 - sw} />
+          <circle className="sm-ring-band" r={size / 2 - sw / 2} fill="none" style={{ stroke: fill }} strokeWidth={size * 0.2 - sw} />
         </>
       )}
       {body}

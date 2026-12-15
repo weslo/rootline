@@ -68,6 +68,14 @@
 /* the face dims with its plate under a highlight, by its own classes */
 .lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
 
+/* ---------------------------------------------------------------- society marks */
+/* each society a shape in its colour (lib/marks.tsx), set off from the plate's face by
+   a hairline of Stone Edge (base.css rings every circle in a badge; this holds for all
+   the shapes, and for a ring's two edges) */
+.badge-tag .society-mark :is(.sm-shape, .sm-ring-edge) { stroke: var(--stone-edge); }
+.badge-tag .society-mark .sm-ring-edge { stroke-width: 4; }
+.badge-tag .society-mark .sm-ring-band { stroke-width: 2; }
+
 /* ---------------------------------------------------------------- "×2": reached by several lines */
 .badge-multi text { font-size: 16px; }
 

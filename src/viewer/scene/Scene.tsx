@@ -4,6 +4,7 @@ import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
 import { shortSpan, sidePanel } from '../lib/data';
+import { SocietyMarkShape, societyIndex } from '../lib/marks';
 import { fitName } from '../lib/textfit';
 import { type Layout, type LayoutLink, type LayoutNode, linkPath } from '../layout/layout';
 import { type Camera, createCamera } from './camera';
@@ -1422,10 +1423,12 @@ const PersonNode = memo(function PersonNode(props: {
                 <path className="mark" d="M0,-4 V1 M0,4 V4.2" />
               </g>
             )}
+            {/* a mark per society, its shape by the society's place in the bundle's
+                list, so members read apart without telling colours apart */}
             {badgeTags.slice(0, 3).map((t, i) => (
-              <g key={t} className="badge-tag" transform={`translate(${w - 16 - i * 17},${h - 15})`}>
+              <g key={t} className="badge-tag" transform={`translate(${w - 17 - i * 19},${h - 16})`}>
                 <title>{props.badges[t].label}</title>
-                <circle r={6} style={{ fill: props.badges[t].color }} />
+                <SocietyMarkShape index={societyIndex(props.badges, t)} color={props.badges[t].color} size={14} />
               </g>
             ))}
           </g>
