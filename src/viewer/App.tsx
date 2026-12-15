@@ -319,7 +319,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // names from the start of a word, places, and years as years (see lib/search.ts)
   const search = useMemo(() => peopleSearch(bundle.people), [bundle]);
   const found = query.trim() ? search(query) : [];
-  const results = found.slice(0, 8);
+  // the nearest eight, then all of them on asking (the list scrolls within the drop)
+  const [allFor, setAllFor] = useState<string | null>(null);
+  const results = allFor === query ? found : found.slice(0, 8);
   const moreFound = found.length - results.length;
 
   useEffect(() => {
@@ -569,7 +571,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 </li>
               ))}
               {results.length === 0 && <li className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</li>}
-              {moreFound > 0 && <li className="r-none r-more">and {moreFound} more: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</li>}
+              {moreFound > 0 && (
+                <li className="r-more">
+                  <button onClick={() => setAllFor(query)}>
+                    <span className="r-name">Show all {found.length}</span>
+                    <span className="r-meta">or narrow it down: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</span>
+                  </button>
+                </li>
+              )}
             </ul>
           )}
           {resultsOpen && notFound && !query.trim() && (
