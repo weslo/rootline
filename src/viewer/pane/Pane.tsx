@@ -70,7 +70,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
             </div>
           )}
-          {p.living && <div className="living-note">Living. Only years are shown, and only to family.</div>}
+          {p.living && <div className="living-note">Living, so dates show only the year and the birthplace is left out. Only family can see this.</div>}
           {badges.length > 0 && (
             <div className="badges">
               {badges.map((t) => (
