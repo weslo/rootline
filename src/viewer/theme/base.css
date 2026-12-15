@@ -385,7 +385,7 @@ button { cursor: pointer; }
   .guide-btn { grid-area: guide; }
   .search { grid-area: search; }
   .top-btn { grid-area: top; }
-  .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; }
+  .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; text-wrap: balance; }
   .brand .oak-mark { width: 26px; height: 26px; }
   .hbtn { padding: 0 10px; }
   .guide-btn .icon { display: none; }

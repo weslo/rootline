@@ -12,7 +12,8 @@ export interface SceneHandle {
   /** fly to a person; `instant` jumps there (a link opened straight to someone) */
   focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
   /** animate the camera so all the given people fit on screen */
-  fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number }) => Promise<void>;
+  /** if the people don't fit at reading size, keep `anchor` in view at reading size instead */
+  fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number; anchor?: string }) => Promise<void>;
   /** a person's centre in client (viewport) coordinates, with the current zoom */
   screenPos: (id: string) => { x: number; y: number; k: number } | null;
   worldPos: (id: string) => { x: number; y: number } | null;
@@ -292,6 +293,13 @@ export function Scene(props: Props) {
       const vh = svg.clientHeight - sheetH;
       const k = Math.min(opts.maxK ?? 1.1, vw / (x1 - x0), vh / (y1 - y0));
       const fx = (vw / 2) / svg.clientWidth;
+      const a = opts.anchor ? layoutRef.current.byId.get(opts.anchor) : undefined;
+      if (a && k < READABLE_K) {
+        // too long to read whole: stay at reading size with the person low in
+        // the view, so the gold line climbs from them toward the first person
+        await cam.flyTo(a.x, a.y, READABLE_K, { fx, fy: (vh * 0.74) / svg.clientHeight, duration: opts.duration });
+        return;
+      }
       const fy = (vh / 2) / svg.clientHeight;
       await cam.flyTo((x0 + x1) / 2, (y0 + y1) / 2, k, { fx, fy, duration: opts.duration });
     },
@@ -546,7 +554,8 @@ const PersonNode = memo(function PersonNode(props: {
   const LINE = 23;
   const DATES = 25;
   const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
-  const nameY = Math.round(h / 2 - block / 2 + 7);
+  // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
+  const nameY = Math.round(h / 2 - block / 2 + 5);
   return (
     <motion.g
       style={{ x: pos.x, y: pos.y }}

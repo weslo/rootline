@@ -14,7 +14,7 @@ import { Guide } from './pane/Guide';
 
 /** Name plates: wide and short on big screens; narrower and taller below 900px,
  *  so the first person and two generations fit an iPad at full reading size. */
-const PLATE = { wide: { w: 236, h: 82 }, narrow: { w: 188, h: 98 } };
+const PLATE = { wide: { w: 236, h: 92 }, narrow: { w: 192, h: 118 } };
 
 function useMediaQuery(query: string) {
   const q = typeof window !== 'undefined' ? window.matchMedia(query) : undefined;
@@ -135,7 +135,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     const p = pathToRoot(bundle, id);
     setPathIds(new Set(p));
     // let the glow start drawing, then frame the whole line
-    window.setTimeout(() => void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800 }), 80);
+    window.setTimeout(() => void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id }), 80);
   };
   const root = data.people.get(bundle.meta.rootId);
   const nBands = layout.bands.length;
