@@ -17,6 +17,23 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  // A line marked from the transcription (or the cited line on open) is brought into the middle of
+  // the page's view when it isn't all in sight: zoomed in, or a tall page on a small screen. A line
+  // wider than the view shows from its start.
+  useEffect(() => {
+    const box = imageRef.current;
+    const el = held ? box?.querySelector<HTMLElement>(`.region[data-label="${CSS.escape(held)}"]`) : null;
+    if (!box || !el) return;
+    const b = box.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const x = r.left - b.left;
+    const y = r.top - b.top;
+    if (x >= 0 && y >= 0 && x + r.width <= box.clientWidth && y + r.height <= box.clientHeight) return;
+    const to = (at: number, size: number, view: number) => (size > view - 24 ? at - 12 : at - (view - size) / 2);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!box.closest('.reduce-motion');
+    box.scrollTo({ left: to(box.scrollLeft + x, r.width, box.clientWidth), top: to(box.scrollTop + y, r.height, box.clientHeight), behavior: calm ? 'auto' : 'smooth' });
+  }, [held, zoom]);
   // While the viewer is open the rest of the page is inert (no focus, taps or screen reader), and
   // focus moves into it; on close the page comes back and focus returns to what opened it (the
   // source or thumbnail)
@@ -76,12 +93,13 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
               <ZoomIcon size={18} /> {zoom ? 'Fit to window' : 'Zoom in'}
             </button>
           </div>
-          <div className={`lb-image${zoom ? ' zoomed' : ''}`}>
+          <div ref={imageRef} className={`lb-image${zoom ? ' zoomed' : ''}`}>
             <div className={`lb-frame${showRegions ? ' outlined' : ''}`} style={{ aspectRatio: `${media.width} / ${media.height}` }} onDoubleClick={() => setZoom(!zoom)}>
               <img src={media.full ?? media.src} alt={media.title} />
               {media.regions.map((r) => (
                 <div
                   key={r.label}
+                  data-label={r.label}
                   className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
                   style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
                   onPointerEnter={point(r.label)}
