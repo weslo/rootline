@@ -196,11 +196,14 @@ button { cursor: pointer; }
 .lod-far .surnames { display: block; }
 .lod-far .link { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
-/* highlights */
-.lens-confidence .person.tier-documented .card-bg { fill: #f6f3ea; stroke: var(--ink); stroke-width: 2.5; }
-.lens-confidence .person.tier-published .card-bg { fill: #e4e1d8; }
-.lens-confidence .person.tier-compiled .card-bg { fill: #c9c5ba; }
-.lens-confidence .person.tier-tradition .card-bg, .lens-confidence .person.tier-legend .card-bg { fill: #aeaaa1; }
+/* highlights. "How sure" shades the stone plates only: a ghost (a repeat appearance) keeps its
+   see-through face and pale letters, which a pale fill would wash out */
+.lens-confidence .person:not(.ghost).tier-documented .card-bg { fill: #f6f3ea; stroke: var(--ink); stroke-width: 2.5; }
+.lens-confidence .person:not(.ghost).tier-published .card-bg { fill: #e4e1d8; }
+.lens-confidence .person:not(.ghost).tier-compiled .card-bg { fill: #c9c5ba; }
+.lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .card-bg { fill: #aeaaa1; }
+/* on the darker fills, dates and placeholder names move to full ink to stay at 4.5:1 or better */
+.lens-confidence .person:not(.ghost):is(.tier-compiled, .tier-tradition, .tier-legend) :is(.card-dates, .card-name) { fill: var(--ink); }
 .lens-confidence .link:not(.tier-documented):not(.tier-published) { opacity: .4; }
 .lens-documents .person.no-docs { opacity: .3; }
 .lens-documents .person.has-docs .card-bg { stroke: var(--ink); stroke-width: 3.5; }
