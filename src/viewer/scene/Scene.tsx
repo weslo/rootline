@@ -3,7 +3,7 @@ import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef,
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
-import { shortSpan } from '../lib/data';
+import { shortSpan, sidePanel } from '../lib/data';
 import { fitName } from '../lib/textfit';
 import { type Layout, type LayoutLink, type LayoutNode, linkPath } from '../layout/layout';
 import { type Camera, createCamera } from './camera';
@@ -615,7 +615,8 @@ export function Scene(props: Props) {
     const h = svg.clientHeight || window.innerHeight;
     const pane = document.querySelector<HTMLElement>('.pane:not(.guide)') ?? document.querySelector<HTMLElement>('.pane');
     if (!pane) return { w, h, paneW: 0, sheetH: 0 };
-    if (window.innerWidth > 900) {
+    // wide screens, and short ones at any width (a phone on its side), open the panel at the side
+    if (sidePanel()) {
       const paneW = pane.offsetWidth || 440;
       return { w: w - paneW, h, paneW, sheetH: 0 };
     }
@@ -770,8 +771,12 @@ export function Scene(props: Props) {
       let kk = Math.max(READABLE_K, k);
       let fx = 0.5;
       let fy = 0.24;
-      if (window.innerWidth > 900) {
-        fx = 0.4;
+      if (sidePanel()) {
+        // a little left of centre; where the panel leaves less room (a short screen,
+        // a panel of 55% of the width), centred in the open stone left of it
+        const W = svgRef.current?.clientWidth || window.innerWidth;
+        const open = openStone().w;
+        fx = W * 0.4 + (props.cardW / 2) * kk + 16 > open ? open / 2 / W : 0.4;
         fy = 0.45;
       } else {
         const area = openStone();
@@ -835,7 +840,7 @@ export function Scene(props: Props) {
         // with the line going on beneath them.
         k = READABLE_K;
         const i = Math.max(0, ids.indexOf(a.id));
-        const wide = window.innerWidth > 900;
+        const wide = sidePanel();
         const side = wide ? 48 : 8;
         // on a phone the run may overhang by a little: the rightmost plate loses some
         // of its right edge, never the start of a name (names are set from the left)
