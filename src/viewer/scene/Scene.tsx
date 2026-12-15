@@ -569,6 +569,47 @@ export function Scene(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
 
+  /**
+   * A highlight turned on after someone was framed: its key appears along the bottom
+   * of the stone and may cover the opened person or a plate of the traced line. The
+   * view slides up by just enough to clear them (no zoom change; instant under calm
+   * motion), never so far that the highest of them leaves the top.
+   */
+  const prevLens = useRef(props.lens);
+  const keyClearRef = useRef<() => void>(() => {});
+  keyClearRef.current = () => {
+    const cam = cameraRef.current;
+    if (!cam) return;
+    measureDock();
+    const d = dockBox.current;
+    if (!d) return;
+    const t = cam.current();
+    const area = openStone();
+    const L = layoutRef.current;
+    const m = 8;
+    let need = 0;
+    let top = Infinity;
+    for (const id of new Set([props.selectedId, ...props.pathIds])) {
+      const n = id ? L.byId.get(id) : undefined;
+      if (!n) continue;
+      const b = plateBox(n, t.k, t.x, t.y);
+      // only plates in sight, on the open stone
+      if (b[3] <= TOP || b[1] >= area.h || b[2] <= 0 || b[0] >= area.w) continue;
+      top = Math.min(top, b[1]);
+      if (b[0] < d[2] + m && b[2] > d[0] - m && b[3] > d[1] - m && b[1] < d[3]) need = Math.max(need, b[3] - (d[1] - m));
+    }
+    need = Math.min(need, top - TOP);
+    if (need > 1) void cam.panBy(0, -need, 420);
+  };
+  useEffect(() => {
+    const was = prevLens.current;
+    prevLens.current = props.lens;
+    if (was !== 'none' || props.lens === 'none') return;
+    // once the key is laid out
+    const raf = requestAnimationFrame(() => keyClearRef.current());
+    return () => cancelAnimationFrame(raf);
+  }, [props.lens]);
+
   /* ---- animated positions: new nodes grow out of their child ---- */
   const pos = posRef.current;
   const childOf = new Map<string, string>();
