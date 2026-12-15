@@ -251,9 +251,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     [bundle, showAlternates, expanded, collapsed, CARD_W, CARD_H],
   );
 
-  // whoever is opened stays unfolded, with the line down to the first person
+  // whoever is opened stays unfolded, with the line down to the first person (even
+  // through a branch the reader folded away)
   useEffect(() => {
-    if (selectedId) setExpanded((s) => withAll(s, lineDown(data, selectedId)));
+    if (!selectedId) return;
+    const down = lineDown(data, selectedId);
+    setExpanded((s) => withAll(s, down));
+    setCollapsed((s) => (down.some((x) => s.has(x)) ? new Set([...s].filter((x) => !down.includes(x))) : s));
   }, [selectedId, data]);
 
   // the gold line stays while the reader moves along it; opening someone off the
@@ -596,7 +600,15 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               setExpanded((s) => withAll(s, branch));
               setCollapsed((s) => (branch.some((x) => s.has(x)) ? new Set([...s].filter((x) => !branch.includes(x))) : s));
             } else {
+              // folding a branch back: it closes to its "+N more" whatever its depth;
+              // the person open in it, or a line running through it, is put away too
+              const above = branchUp(data, id).filter((x) => x !== id);
+              if (selectedId && above.includes(selectedId)) {
+                setPath([]);
+                setHash('');
+              } else if (path.some((x) => above.includes(x))) setPath([]);
               setExpanded((s) => { const n = new Set(s); n.delete(id); return n; });
+              setCollapsed((s) => (s.has(id) ? s : new Set([...s, id])));
             }
           }}
           onBackground={() => {
