@@ -1,7 +1,7 @@
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
-import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
+import { citedRegion, type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
@@ -459,16 +459,17 @@ function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
 }) {
   const [open, setOpen] = useState(false);
   const s = data.sources.get(cit.sourceId);
-  // documents that reproduce this source, opened at the line that names this person
+  // the cited page opens held on the cited line; other pages of the source are offered when
+  // a line on them names this person, and open there
   const person = personId ? data.people.get(personId) : undefined;
-  const pages = (s?.media ?? []).map((id) => data.media.get(id)!).filter(Boolean);
-  const match = (title: string) => {
-    const t = title.toLowerCase();
-    return !!person && (t.includes(person.name.toLowerCase()) || [person.given, person.surname].every((w) => w && t.includes(w.toLowerCase())));
-  };
-  const pageHits = pages
-    .map((m) => ({ m, region: m.regions.find((r) => match(r.label) && !/married/i.test(r.label)) ?? m.regions.find((r) => match(r.label)) }))
-    .filter((h) => h.region);
+  const cited = cit.mediaId ? data.media.get(cit.mediaId) : undefined;
+  const pageHits = cited
+    ? [{ m: cited, region: citedRegion(cited, cit, person) }]
+    : (s?.media ?? [])
+        .map((id) => data.media.get(id)!)
+        .filter(Boolean)
+        .map((m) => ({ m, region: citedRegion(m, cit, person) }))
+        .filter((h) => h.region);
   const t = claimTier ? tier : (s?.tier ?? tier);
   const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
@@ -488,17 +489,11 @@ function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
           {cit.quote && <q>{cit.quote}</q>}
           {cit.note && <span className="muted">{cit.note}</span>}
           {s?.notes && <span className="muted">{s.notes}</span>}
-          {cit.mediaId && data.media.get(cit.mediaId) && (
-            <button className="linkbtn" onClick={() => onOpenMedia(cit.mediaId!)}>
-              <PageIcon size={18} /> See the document: {data.media.get(cit.mediaId)!.title}
+          {pageHits.map((h) => (
+            <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region)}>
+              <PageIcon size={18} /> See the document: {h.m.title}
             </button>
-          )}
-          {!cit.mediaId &&
-            pageHits.map((h) => (
-              <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
-                <PageIcon size={18} /> See the document: {h.m.title}
-              </button>
-            ))}
+          ))}
         </div>
       )}
     </li>

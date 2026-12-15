@@ -52,6 +52,27 @@ const STATUS_RANK: Record<BundleRelationship['status'], number> = { preferred: 0
 /** Surest first. */
 export const TIER_RANK: Record<Tier, number> = { documented: 0, published: 1, compiled: 2, tradition: 3, legend: 4 };
 
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** The line on a page that a citation points at: the one holding its quote, else the one that
+ *  names the person being read about (their own line rather than a "married" one). */
+export function citedRegion(m: BundleMedia, cit: { quote?: string }, person?: BundlePerson): string | undefined {
+  const q = cit.quote ? plain(cit.quote) : '';
+  if (q) {
+    const hit = m.regions.find((r) => r.text && plain(r.text) && (plain(r.text).includes(q) || q.includes(plain(r.text))));
+    if (hit) return hit.label;
+  }
+  if (!person) return undefined;
+  const full = plain(person.name);
+  const parts = [person.given, person.surname].filter((w): w is string => !!w).map(plain);
+  const names = (r: BundleMedia['regions'][number]) => {
+    const t = ` ${plain(`${r.label} ${r.text ?? ''}`)} `;
+    return t.includes(` ${full} `) || (parts.length === 2 && parts.every((w) => t.includes(` ${w} `)));
+  };
+  const hits = m.regions.filter(names);
+  return (hits.find((r) => !/married/i.test(r.label)) ?? hits[0])?.label;
+}
+
 export const TIER_LABEL: Record<Tier, string> = {
   documented: 'Documented',
   published: 'Published',
