@@ -47,6 +47,33 @@
 .lens-confidence .person:not(.ghost).tier-tradition .card-bg { stroke-width: 2.8; stroke-dasharray: 1.5 7; }
 .lens-confidence .person:not(.ghost).tier-legend .card-bg { stroke-width: 2.8; stroke-dasharray: 1 10; }
 
+/* ---------------------------------------------------------------- a highlight's unmarked plates */
+/* Under "documents" and "societies" the people not marked step back, but stay whole,
+   tappable and readable: no more fading the whole plate to 30% (its name fell to
+   ~2.5:1). The face turns to unlit stone (Limestone half into Edge Slate), its seat
+   and edge soften, and every letter on it goes to full ink, 5.3:1 on that face. A
+   repeat plate (already see-through) keeps its face and sets its letters in Dim Cut,
+   4.5:1 or better on every stratum. */
+.scene:is(.lens-documents, .lens-badges) .person { opacity: 1; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-bg {
+  fill: color-mix(in srgb, var(--card) 50%, var(--slate-700)); stroke: color-mix(in srgb, var(--stone-edge) 45%, var(--slate-700));
+}
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-shadow { fill-opacity: .45; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-hi { display: none; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) :is(.card-name, .card-dates, .card-told) { fill: var(--ink); }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .badge-conflict :is(.bg, .mark) { stroke: var(--ink); }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-thumb { opacity: .5; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges).ghost:not(.selected):not(.in-path) .card-bg { stroke-opacity: .55; }
+/* far out, where plates are dots, the unmarked dots fade */
+.lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .dot { opacity: .35; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges).ghost:not(.selected):not(.in-path) :is(.card-name, .card-dates, .card-told) { fill: var(--cut-dim); }
+/* the highlight's key shows "No document yet" as such a plate */
+.lens-key .sw-faded { opacity: 1; background: color-mix(in srgb, var(--card) 50%, var(--slate-700)); border-color: color-mix(in srgb, var(--stone-edge) 45%, var(--slate-700)); }
+/* the opened person and the traced line never step back under a highlight, nor does
+   the gold line itself (base.css dims every line under "documents", and all but the
+   surest under "how sure") */
+.scene.scene .links .link.in-path, .scene.scene .path-glow .link.glow { opacity: 1; }
+
 /* ---------------------------------------------------------------- gold: the line and the opened person */
 /* Written as `.scene.scene …` so the gold also holds under a highlight, whose rules
    in base.css reach (0,5,0); a lens may dim or dash a plate, never un-gild it. */
@@ -81,8 +108,8 @@
 /* the pill's word at 16 tree units (14.4px at the reading-size floor), the pill grown to suit (Scene.tsx) */
 .stub text { font-size: 16px; }
 .stub-layer .stub.kbd rect.stub-pill { stroke: var(--cut); stroke-width: 3; }
-/* the face dims with its plate under a highlight, by its own classes */
-.lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
+/* under a highlight the face steps back a little with its plate, its word still 4.5:1 or better */
+.lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .72; }
 
 /* ---------------------------------------------------------------- society marks */
 /* each society a shape in its colour (lib/marks.tsx), set off from the plate's face by
