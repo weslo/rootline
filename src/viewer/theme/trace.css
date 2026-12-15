@@ -227,13 +227,6 @@
   .controls .alt-toggle { display: none; }
 }
 
-/* "Back to Juniper": on a phone, the arrow and "Top" */
-.top-btn .top-short { display: none; }
-@media (max-width: 760px) {
-  .top-btn .top-long { display: none; }
-  .top-btn .top-short { display: inline; }
-}
-
 /* ---------------------------------------------------------------- load error */
 .boot-error { display: grid; justify-items: center; gap: 18px; max-width: 34rem; line-height: 1.5; }
 .boot-error p { margin: 0; text-wrap: balance; }

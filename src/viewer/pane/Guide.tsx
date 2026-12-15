@@ -138,7 +138,6 @@ export function Guide(props: {
           <ul>
             <li><strong>Up the line</strong> and <strong>Further back</strong> walk along it, one person at a time.</li>
             <li><strong>Hide the line</strong> puts it away.</li>
-            <li><strong>Back to {rootName}</strong> takes you back to where you started.</li>
             <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
         </section>

@@ -16,9 +16,6 @@ export const CloseIcon = (p: { size?: number }) => (
 export const SearchIcon = (p: { size?: number }) => (
   <Icon {...p}><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></Icon>
 );
-export const TopIcon = (p: { size?: number }) => (
-  <Icon {...p}><path d="M5 4h14M12 20V8M7 13l5-5 5 5" /></Icon>
-);
 export const BookIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z" /><path d="M12 5.5V19" /></Icon>
 );

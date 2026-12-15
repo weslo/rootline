@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, nearestLine, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
-import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
+import { BookIcon, OakMark, SearchIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { SocietyMark, societyIndex } from './lib/marks';
 import { setHash, useHash } from './lib/router';
@@ -652,28 +652,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               <option value="badges">Highlight: societies</option>
             </select>
           </span>
-          <button
-            className="hbtn top-btn"
-            onClick={() => {
-              // one press, one meaning: the view flies back to the first person. With a
-              // line traced they are opened on it, so the view (the line's top end), the
-              // panel and the strip ("Back at …") all agree and the gold stays; otherwise
-              // the panel stays as it is.
-              if (root && pathShown && path.includes(root.id)) {
-                if (selectedId !== root.id) return select(root.id);
-                void (path.length > 1 ? sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id }) : sceneRef.current?.focus(root.id, 1.05));
-                return;
-              }
-              void sceneRef.current?.home();
-            }}
-          >
-            {/* on a phone "Top", which can't be taken for a person's name; said in full */}
-            <TopIcon />
-            <span className="label">
-              <span className="top-long">Back to {root?.given ?? root?.name ?? 'the top'}</span>
-              <span className="top-short">Top<span className="visually-hidden">: back to {root?.given ?? root?.name ?? 'the top'}</span></span>
-            </span>
-          </button>
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => { setGuideAtKey(false); setGuideOpen(!guideOpen); }}>
             <BookIcon /><span className="label">How to read</span>
           </button>

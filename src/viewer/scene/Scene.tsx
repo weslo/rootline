@@ -11,8 +11,6 @@ import { type Camera, createCamera } from './camera';
 
 export interface SceneHandle {
   camera: () => Camera | null;
-  /** fly back to the first view: the first person near the top, as many generations as stay readable */
-  home: () => Promise<void>;
   /** fly to a person; `instant` jumps there (a link opened straight to someone) */
   focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
   /** slide a person into the open stone by the least it takes, at the zoom the reader chose */
@@ -808,12 +806,6 @@ export function Scene(props: Props) {
     reveal: (id: string) => {
       const el = svgRef.current?.querySelector(`g.person[data-id="${CSS.escape(id)}"]`);
       if (el) revealRef.current(el);
-    },
-    home: async () => {
-      const f = homeView();
-      if (!f || !cameraRef.current) return;
-      placed.current = true;
-      await cameraRef.current.flyTo(f.x, f.y, f.k, { fx: 0.5, fy: 0.5 });
     },
     focus: async (id: string, k = 1.1, instant = false) => {
       const n = layoutRef.current.byId.get(id);
