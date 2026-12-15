@@ -1,7 +1,7 @@
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
-import type { BundleCitation, BundleClaim, BundlePerson } from '../../schema/bundle';
+import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
-import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
+import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
@@ -82,7 +82,6 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const parentRels = data.parentsOf.get(p.id) ?? [];
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
-  const altParents = parentRels.filter((r) => r.status !== 'preferred');
   // each disagreeing version sits directly under the preferred fact it contests (same kind and
   // subject, nearest in date); a version with nothing to contest goes under Other versions
   const versionsOf = new Map<string, BundleClaim[]>();
@@ -102,6 +101,10 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const badges = p.tags.filter((t) => data.b.meta.badges[t]);
   const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
   const spouseRole = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Wife' : data.people.get(id)?.sex === 'M' ? 'Husband' : 'Spouse');
+  const parents = parentRows(parentRels, role);
+  const name = (id: string) => (
+    <button className="namebtn" onClick={() => onSelect(id)}>{data.people.get(id)?.name ?? id}</button>
+  );
 
   return (
     <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
@@ -173,7 +176,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
           </ol>
         </section>
 
-        {(unmatched.length > 0 || altParents.length > 0) && (
+        {unmatched.length > 0 && (
           <section>
             <h3>Other versions</h3>
             <p className="lede">The sources disagree here. Every version is kept.</p>
@@ -182,27 +185,35 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
                 <Fact key={c.id} c={c} cites={c.citations} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
               ))}
             </ol>
-            {altParents.map((r) => (
-              <div key={r.id} className="alt-parent">
-                Possibly the {role(r.a).toLowerCase()}:{' '}
-                <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
-                <TierTag tier={r.tier} />
-              </div>
-            ))}
           </section>
         )}
 
         <section>
           <h3>Family</h3>
           <ul className="family">
-            {/* only the preferred parents here; other possible parents are listed once, under Other versions */}
-            {parentRels.filter((r) => r.status === 'preferred').map((r) => (
-              <li key={r.id}>
-                <span className="role">{role(r.a)}</span>
-                <span className="who">
-                  <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
-                  {r.qualifier !== 'biological' && <small>{r.qualifier}</small>}
-                </span>
+            {/* each parent with the evidence for the link; another possible parent sits directly
+                under the one it would replace */}
+            {parents.map(({ role: r, rels: [main, ...others] }) => (
+              <li key={main.id} className={`kin${main.status !== 'preferred' ? ' alt' : ''}`}>
+                <div className="fact-line">
+                  <span className="role">{main.status === 'preferred' ? r : `${r} (possibly)`}</span>
+                  <span className="who">
+                    {name(main.a)}
+                    {main.status === 'disputed' && ' (disputed)'}
+                    {main.qualifier !== 'biological' && <small>{main.qualifier}</small>}
+                  </span>
+                </div>
+                <RelEvidence rel={main} data={data} personId={p.id} onOpenMedia={onOpenMedia} />
+                {others.map((o) => (
+                  <div key={o.id} className="kin-alt">
+                    <p className="kin-alt-what">
+                      or possibly: {name(o.a)}
+                      {o.status === 'disputed' && ' (disputed)'}
+                      {o.qualifier !== 'biological' && <small>{o.qualifier}</small>}
+                    </p>
+                    <RelEvidence rel={o} data={data} personId={p.id} onOpenMedia={onOpenMedia} />
+                  </div>
+                ))}
               </li>
             ))}
             {partners.map((r) => {
@@ -210,19 +221,19 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               const other = r.a === p.id ? r.b : r.a;
               return (
                 <li key={r.id}>
-                  <span className="role">{spouseRole(other)}</span>
-                  <span className="who">
-                    <button className="namebtn" onClick={() => onSelect(other)}>{data.people.get(other)?.name}</button>
-                  </span>
+                  <div className="fact-line">
+                    <span className="role">{spouseRole(other)}</span>
+                    <span className="who">{name(other)}</span>
+                  </div>
                 </li>
               );
             })}
             {childRels.map((r) => (
               <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
-                <span className="role">Child</span>
-                <span className="who">
-                  <button className="namebtn" onClick={() => onSelect(r.b)}>{data.people.get(r.b)?.name}</button>
-                </span>
+                <div className="fact-line">
+                  <span className="role">{r.status !== 'preferred' ? 'Child (possibly)' : 'Child'}</span>
+                  <span className="who">{name(r.b)}</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -276,6 +287,43 @@ function EraBand({ era }: { era?: PaneEra }) {
 
 function byDate(a: BundleClaim, b: BundleClaim) {
   return (a.sortKey ?? 99999) - (b.sortKey ?? 99999);
+}
+
+/** One row per parent: the preferred parent first, then any other possible parent for the same
+ *  place (same role, and the same kind of parent where there is one). A possible parent with no
+ *  preferred one to stand beside gets a row of its own. */
+function parentRows(rels: BundleRelationship[], role: (id: string) => string) {
+  const rows: Array<{ role: string; rels: BundleRelationship[] }> = [];
+  for (const r of rels.filter((x) => x.status === 'preferred')) rows.push({ role: role(r.a), rels: [r] });
+  for (const r of rels.filter((x) => x.status !== 'preferred')) {
+    const same = rows.filter((row) => row.role === role(r.a));
+    const row = same.find((x) => x.rels[0].qualifier === r.qualifier) ?? same[0];
+    if (row) row.rels.push(r);
+    else rows.push({ role: role(r.a), rels: [r] });
+  }
+  return rows;
+}
+
+/** Why a parent is a parent: each source for the link, surest first, with how sure the claim is
+ *  (the same tier the line on the stone is drawn in). */
+function RelEvidence({ rel, data, personId, onOpenMedia }: { rel: BundleRelationship; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void }) {
+  const claims = rel.claimIds
+    .map((id) => data.claims.get(id))
+    .filter((c): c is BundleClaim => !!c)
+    .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier]);
+  const cites = claims.flatMap((c) => c.citations.map((x) => ({ c, x })));
+  const notes = claims.flatMap((c) => [c.qualifierNote, c.note]).filter(Boolean);
+  return (
+    <>
+      {notes.length > 0 && <div className="fact-note">{notes.join(' ')}</div>}
+      <ul className="sources">
+        {cites.map(({ c, x }, i) => (
+          <Source key={i} cit={x} tier={c.tier} claimTier data={data} onOpenMedia={onOpenMedia} personId={personId} />
+        ))}
+        {!cites.length && <NoSource tier={rel.tier} />}
+      </ul>
+    </>
+  );
 }
 
 function TierLine() {
@@ -392,7 +440,16 @@ function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, ver
 }
 
 /** One source under a fact, in plain words; tap it for the reference, quote and page. */
-function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitation; tier: Tier; data: Indexed; onOpenMedia: (id: string, region?: string) => void; personId?: string }) {
+function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
+  cit: BundleCitation;
+  tier: Tier;
+  /** say how sure the claim is rather than how sure the source usually is (a parent link
+   *  drawn as legend stays "Legend" though the family file that tells it is "Compiled") */
+  claimTier?: boolean;
+  data: Indexed;
+  onOpenMedia: (id: string, region?: string) => void;
+  personId?: string;
+}) {
   const [open, setOpen] = useState(false);
   const s = data.sources.get(cit.sourceId);
   // documents that reproduce this source, opened at the line that names this person
@@ -405,7 +462,7 @@ function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitatio
   const pageHits = pages
     .map((m) => ({ m, region: m.regions.find((r) => match(r.label) && !/married/i.test(r.label)) ?? m.regions.find((r) => match(r.label)) }))
     .filter((h) => h.region);
-  const t = s?.tier ?? tier;
+  const t = claimTier ? tier : (s?.tier ?? tier);
   const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
     <li className="source">

@@ -49,6 +49,9 @@ export function indexBundle(b: Bundle): Indexed {
 
 const STATUS_RANK: Record<BundleRelationship['status'], number> = { preferred: 0, alternate: 1, disputed: 2 };
 
+/** Surest first. */
+export const TIER_RANK: Record<Tier, number> = { documented: 0, published: 1, compiled: 2, tradition: 3, legend: 4 };
+
 export const TIER_LABEL: Record<Tier, string> = {
   documented: 'Documented',
   published: 'Published',
