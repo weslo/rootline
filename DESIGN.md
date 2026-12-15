@@ -293,7 +293,7 @@ components:
 
 The family is cut into layered slate, and each person is a clear, pale stone plate set into it. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.
 
-There are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks only the line being followed and the person opened. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.
+There are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks the person opened, the line being followed, and how anyone else is related to that person. No one person is privileged: every tie is told from whoever is open. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.
 
 Rootline is an open-source engine: every colour token below is the default palette (`DEFAULT_PALETTE` in `src/schema/config.ts`), emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). A family override replaces values, never roles; the rules in this file hold for any palette.
 
@@ -302,7 +302,7 @@ Rootline is an open-source engine: every colour token below is the default palet
 - Pale limestone plates carrying names in a 650-weight sans at reading size.
 - Marcellus capitals, letterspaced and set straight on the stone, for the title and era names.
 - Lines drawn as grooves whose weight and dash say how sure the evidence is.
-- Gold for the followed line and the opened person only.
+- Gold for the opened person, the line being followed, and ties to the person opened, only.
 - Large touch targets (44px minimum) and calm, reducible motion.
 
 ## Colors
@@ -310,8 +310,8 @@ Rootline is an open-source engine: every colour token below is the default palet
 A dark, cool, mineral ground with pale warm stone on top and a single metallic accent held in reserve.
 
 ### Primary
-- **Gold Leaf** (#d4ae55): the traced line (`.link.in-path`, the 1.6s gilding sweep), the opened person's plate edge (4px; 4.5px with a 1.75px gold ring when they stand on the traced line), path plates (2.5px edge), and the Trace button's on state. Nothing else.
-- **Gilt Ink** (#7f5d14): the darker gold for text on stone paper, where Gold Leaf would fail contrast: the relation line in the panel head, text links (`.linkbtn`), the opened name's 3px underline in the line strip, hovered underlines, the document viewer's marked line. **Gilt Wash** (#efe3c2) is its highlight: selection, the marked search option, the active transcription line.
+- **Gold Leaf** (#d4ae55): the traced line (`.link.in-path`, the 1.6s gilding sweep), the opened person's plate edge (4px; 4.5px with a 1.75px gold ring when they stand on the traced line), path plates (2.5px edge), the nearest line from the opened person to the one under the pointer, and the short stroke that leads each relation phrase. Nothing else.
+- **Gilt Ink** (#7f5d14): the darker gold for text on stone paper, where Gold Leaf would fail contrast: relation phrases (in the tooltip, search results and plate names, how someone is related to the person open), text links (`.linkbtn`), the opened name's 3px underline in the line strip, hovered underlines, the document viewer's marked line. **Gilt Wash** (#efe3c2) is its highlight: selection, the marked search option, the active transcription line.
 
 ### Neutral: the slate
 - **Header Slate** (#1a1e22): the topbar, the "×2" pill, the corner dock (key and highlight key), the skip link.
@@ -338,7 +338,7 @@ A dark, cool, mineral ground with pale warm stone on top and a single metallic a
 The slate's own light and dark, as alpha tints rather than new hues: **Cleavage** (black at 50%) for stratum edges and the header's lower edge; **Stratum Lip** (white at 7%) for the 1px light lip; white at 8%, 10%, 14%, 16% and 28% for the hairline edges of the dock seam, search field, dock and key, and header select; **Plate Light** (white at 80%) for the 1.2px top highlight on a plate; **Scrim** (rgba(16, 19, 22, .88)) behind the document viewer. White and black also appear as the grain stroke, the 4% lift of an era name's patch, and mask channels. Translucent slate (`color-mix` of Header Slate at 55 to 60%) is the ground of controls that sit on the panel band or over the stone. **Dev Stale** (#7a2e20) is the development server's stale-build banner only and never ships in a published tree.
 
 ### Named Rules
-**The Gold Leaf Rule.** Gold Leaf (#d4ae55) marks only the line being followed and the person opened; if gold appears anywhere a relative is not tracing or reading someone, it is wrong.
+**The Gold Leaf Rule.** Gold Leaf (#d4ae55) marks only the person opened and the lines and ties to them: the line being followed, the nearest line to the person under the pointer, and the stroke before a relation phrase. With no one open, gold appears nowhere; if gold appears anywhere a relative is not following or reading someone, it is wrong.
 
 **The Three Inks Rule.** Every surface is slate, pale stone, or gold; a new colour enters only as a family's configured badge colour or a palette override of an existing role.
 
@@ -373,13 +373,13 @@ The slate's own light and dark, as alpha tints rather than new hues: **Cleavage*
 
 ## Layout
 
-A full-bleed pannable scene under a slim header (64px minimum). The root plate sits near the top centre; ancestors grow downward, positioned by when they lived. The scene opens at or above a reading-size zoom floor (k of 0.9): when the viewport is small it shows fewer generations rather than smaller names. The first-view frame keeps 40px side margins, 14px below 900px, so the root and two generations fit an 820px-wide iPad at the floor. Opening someone from the tree keeps the reader's zoom: the view only slides, by the least it takes, where the panel or sheet would cover them. Search, the panel's links and tracing fly to the person, and tracing obeys the same floor: when the whole line will not fit at reading size, the view frames the opened person plus up to three of the next people along the path toward the root, as many as fit at 0.9 (48px margin), centred in the open stone left of the panel (or above the sheet). At far zoom, plates collapse to dots with no names: each dot holds a 7px radius on screen whatever the zoom, shrinking (to 4px at least) only where neighbours a row apart would touch. A hovered dot grows by half, turns Stone Paper and wears a 2.5px ring 5px out, and the tooltip names it; an opened dot is gold with a gold ring, a dot on a traced line gold.
+A full-bleed pannable scene under a slim header (64px minimum). The tree starts from the config's root person near the top centre, a starting point and nothing more; ancestors grow downward, positioned by when they lived. The scene opens at or above a reading-size zoom floor (k of 0.9): when the viewport is small it shows fewer generations rather than smaller names. The first-view frame keeps 40px side margins, 14px below 900px, so the root and two generations fit an 820px-wide iPad at the floor. Opening someone from the tree keeps the reader's zoom: the view only slides, by the least it takes, where the panel or sheet would cover them. Search, the panel's links and steps along a line fly to the person; Follow a line back frames the person with their parents beneath, where the line will go. A line brought back by Back or Forward obeys the same floor: when it will not fit at reading size, the view frames the opened person plus up to three of the next people along it, as many as fit at 0.9 (48px margin), centred in the open stone left of the panel (or above the sheet). At far zoom, plates collapse to dots with no names: each dot holds a 7px radius on screen whatever the zoom, shrinking (to 4px at least) only where neighbours a row apart would touch. A hovered dot grows by half, turns Stone Paper and wears a 2.5px ring 5px out, and the tooltip names it; an opened dot is gold with a gold ring, a dot on a traced line gold.
 
 - **Plates:** 236 by 92 on wide screens (two name lines), 192 by 118 below 900px (three name lines); the inked block of names and dates is centred on the plate, 14px left inset.
 - **Era names:** placed where they cover nothing: the left edge (20px, 12px below 760px), else the right edge set ragged-left, else the name without its years, else the name set narrower.
 - **Reading panel:** 440px from the right on wide screens. Below 900px wide and at least 501px tall it is a bottom sheet at 64% height, 36% while a line is traced (the camera's trace framing assumes it), 94% expanded; the handle is a draggable grip between heights or down to close. Below 501px tall the panel stays at the side at `min(440px, 55vw)`. A sticky slate band tops it: 64px, 44px on a sheet, 56px on a short screen.
 - **Corner dock:** "What the lines mean" sits flush in the stage's bottom-left corner as part of the frame, with the active highlight's key as one row beside it (wrapping beside, not over, it from 600px). While someone is open the key moves onto the panel band left of the close; on a sheet it rides the sheet's top edge through its heights, with a highlight chip beside it.
-- **Header:** title left, search (320 to 420px) then labelled controls right: Other possible parents (above 1320px), the Highlight select (above 1100px), Back to the root ("Back to Juniper"; "Top" with its arrow on a phone), How to read. Below 1100px the view settings move into How to read. Below 900px search drops to its own row; below 760px the header is a two-row grid (title and How to read; search and Top). Below 501px tall it is one row again (title, search, Top, How to read).
+- **Header:** title left, search (320 to 420px) then labelled controls right: Other possible parents (above 1320px), the Highlight select (above 1100px), How to read. No control flies to a fixed person. Below 1100px the view settings move into How to read. Below 900px search drops to its own row; below 760px the header is a two-row grid (title and How to read; search across the second row). Below 501px tall it is one row again (title, search, How to read).
 - **Rhythm:** 44px minimum targets everywhere, grown by padding a matching negative margin takes back where a name sits inside a line of text; panel padding 22/24px (18px below 760px, 16px top on short screens); 34px between panel sections; 12px fact rows with a 7rem label column (fact kinds, family roles, each source's tier word) that stacks below 760px.
 - **Breakpoints:** 1320px, 1100px, 900px, 760px, 744px and 600px wide; 500px tall.
 
@@ -417,16 +417,16 @@ Chosen from the header select or How to read. "How sure" paints each plate's fac
 Marcellus capitals in Cut Stone, letterspaced, years beneath in Dim Cut, on a soft patch of the band's own stratum colour lifted 4% toward white (toward the mist on legendary layers), feathered 12px at the sides and 6px top and bottom, with a three-step slate text halo.
 
 ### Header controls
-Transparent 44px buttons in Cut Stone with icon plus word; hover (pointer devices only) and pressed fill Raised Slate, pressed adds a faint stone border, unpressed toggles drop to Dim Cut. Selects match with a drawn chevron. Search is a Raised Slate field that brightens its border to Cut Stone on focus. It drives a list as a combobox: 52px options on Stone Paper, each with dates, relation and why it matched, the marked option in Gilt Wash with a 2px Ink inset ring, and "Show all N" held at the foot. "Skip the tree" is the first Tab stop after the header: hidden until focused, then a Header Slate button with a Cut Stone edge over the title.
+Transparent 44px buttons in Cut Stone with icon plus word; hover (pointer devices only) and pressed fill Raised Slate, pressed adds a faint stone border, unpressed toggles drop to Dim Cut. Selects match with a drawn chevron. Search is a Raised Slate field that brightens its border to Cut Stone on focus. It drives a list as a combobox: 52px options on Stone Paper, each with dates and why it matched, and with someone open, how they are related to that person in Gilt Ink led by a Gold Leaf stroke, the marked option in Gilt Wash with a 2px Ink inset ring, and "Show all N" held at the foot. "Skip the tree" is the first Tab stop after the header: hidden until focused, then a Header Slate button with a Cut Stone edge over the title.
 
 ### Reading panel
-Stone Paper slid in from the right (0.35s, 24px travel) or up as a sheet. The sticky slate band holds the handle and the 44px round close (a 36px translucent slate disc); once the heading scrolls under it, the person's name fades into it in Band Title type. Then the Display name, aka, life line, Gilt Ink relation line, badge chips with each society's mark, and slate action buttons (46px). Facts list kind, value and, underneath, each source as a 44px row: its tier line and word in the label column, then the underlined title. Disagreeing values sit in Soft Ink with each version under the fact it contests. Family rows give each parent with the sources for the link, and another possible parent beneath as "or possibly".
+Stone Paper slid in from the right (0.35s, 24px travel) or up as a sheet. The sticky slate band holds the handle and the 44px round close (a 36px translucent slate disc); once the heading scrolls under it, the person's name fades into it in Band Title type. Then the Display name, aka, life line, badge chips with each society's mark, and slate action buttons (46px). Facts list kind, value and, underneath, each source as a 44px row: its tier line and word in the label column, then the underlined title. Disagreeing values sit in Soft Ink with each version under the fact it contests. Family rows give each parent with the sources for the link, and another possible parent beneath as "or possibly".
 
 ### The line strip
-While a line is traced, the panel carries it: "N generations back from" the root, Hide the line, slate step buttons (Up the line, Further back, or the next parent by role and name at the far end), and the row of names joined by short grooves, the opened one in 650 Ink with a 3px Gilt Ink underline. When the row overflows, the hidden names fade under "‹ N more" and "N more ›" buttons that bring a page of them into sight. Each step is announced in a polite live region.
+Anyone with parents recorded can start a line with Follow a line back. While a line is followed, the panel carries it: "N generations back from" the person it starts from, Hide the line, slate step buttons (Up the line, Further back, or the next parent by role and name at the far end), and the row of names joined by short grooves, the opened one in 650 Ink with a 3px Gilt Ink underline. When the row overflows, the hidden names fade under "‹ N more" and "N more ›" buttons that bring a page of them into sight. Each step is announced in a polite live region.
 
 ### Panel button
-Field Slate fill, Edge Slate border, Cut Stone text, 46px (44px in the line strip). Hover darkens to Header Slate. On (tracing) switches border and text to Gold Leaf; a step that cannot go further stays in place at 42%.
+Field Slate fill, Edge Slate border, Cut Stone text, 46px (44px in the line strip). Hover darkens to Header Slate. A step that cannot go further stays in place at 42%.
 
 ### Document viewer
 A Stone Paper dialog on the slate scrim: a toolbar row above the page (Zoom in or Fit to window, the outline toggle), never over it; the image column (tap to zoom to 220%) beside the transcription, which below 900px pins the page and tools at the top while the words scroll. The marked line on the page takes a 3px Gilt Ink outline on a pale ring with the rest of the page dimmed by 40% slate; transcription lines are 44px buttons washed in Gilt Wash when active. A draft transcription carries a small slate Draft tag and the reason beside it.
@@ -437,13 +437,13 @@ The guide in the panel position: counts, the key in three groups (lines drawn wi
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.
+- **Do** keep Gold Leaf (#d4ae55) to the opened person and the lines and ties to them; use Gilt Ink (#7f5d14) for gold-family text on paper.
 - **Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.
 - **Do** set Marcellus capitals straight on the slate on their stratum patch with the slate halo; Marcellus is for the title, era names, the band name and panel headings only.
 - **Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on plate edges under "how sure", and keep the key in How to read in step with it.
 - **Do** tell societies apart by shape as well as colour, through `lib/marks.tsx`.
 - **Do** step a highlight's unmarked plates back by their face and seat, keeping their letters at 4.5:1 or better; never dim the opened person or the traced line.
-- **Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Back to the root and How to read labelled.
+- **Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep How to read labelled.
 - **Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.
 - **Do** put hover styles under `@media (hover: hover)`, so a tap never leaves one stuck.
 - **Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.
@@ -457,6 +457,7 @@ The guide in the panel position: counts, the key in three groups (lines drawn wi
 - **Don't** put letters or labels inside society marks; a society's name belongs in the reading panel and the key.
 - **Don't** fade a plate, or another possible parent's line, by opacity alone; step a face back or open a dash.
 - **Don't** put gold on hover, focus, badges or decoration. The one gold a hover brings is a line: with someone open, the nearest line from them to the person under the pointer.
+- **Don't** single out one person: no control, label or relation is worded from a fixed person. Ties are told from whoever is open, and with no one open, none are claimed.
 - **Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.
 - **Don't** set reading text below 14px.
 - **Don't** show portraits or invented imagery for people; none exist.

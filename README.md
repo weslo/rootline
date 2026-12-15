@@ -2,8 +2,8 @@
 
 An evidence-first family tree engine. Every fact and every relationship is a
 **claim with citations**, and the viewer shows how each one is substantiated.
-The tree is drawn as roots: the root person at the top, with ancestors growing
-down through bands of history.
+The tree is drawn as roots: one person at the top, with ancestors growing down
+through bands of history.
 
 - **Claims, not facts.** Births, deaths, marriages, offices and even parentage are
   claims. Each has citations and a confidence tier: documented, published, compiled,
@@ -60,9 +60,9 @@ export default defineConfig({
 
 - **Look:** the family is cut into layered slate, one layer per era, with each
   person on a pale stone plate. Headings are set in Marcellus (bundled, OFL); names
-  and reading text use the device's own sans for clarity. Gold marks only the line
-  you are tracing and the person you opened. Palette and era names come from the
-  config.
+  and reading text use the device's own sans for clarity. Gold marks the person
+  you opened, the line you are following, and how anyone else is related to them.
+  Palette and era names come from the config.
 - **Layout:** ancestors grow down from the first person on a time axis. Line
   styles show how sure each link is. Other possible parents are drawn as faint,
   dashed branches. Someone reached along two lines appears once, with a ×2 badge.
@@ -71,7 +71,8 @@ export default defineConfig({
   in, name plates; closest, document thumbnails.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
-  "Trace the line", search, and highlights (how sure, documents, societies).
+  "Follow a line back" from anyone, the nearest line and tie to whoever is open,
+  search, and highlights (how sure, documents, societies).
 - **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
   "Calm motion" switch.
 

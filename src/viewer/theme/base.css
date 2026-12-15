@@ -320,7 +320,6 @@ button { cursor: pointer; }
   border: 1px solid var(--slate-700); background: var(--slate-900); color: var(--cut); font-size: 16px;
 }
 @media (hover: hover) { .pbtn:hover { background: var(--slate-950); } }
-.pbtn.on { border-color: var(--gold); color: var(--gold); }
 .pane section { margin-top: 34px; }
 .pane h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: .01em; }
 .pane .lede { margin: -4px 0 8px; color: var(--ink-soft); font-size: 15px; }

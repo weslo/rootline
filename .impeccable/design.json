@@ -827,7 +827,7 @@
       {
         "name": "trace-fit",
         "value": "flyTo at k >= READABLE_K 0.9, framing the opened person plus up to three next people along the path (48px margin), centred in the open stone",
-        "purpose": "Trace the line when the whole line cannot fit at reading size."
+        "purpose": "Bring back a followed line (Back or Forward) when it cannot fit at reading size."
       },
       {
         "name": "gild",
@@ -896,8 +896,8 @@
       "name": "Header Button",
       "kind": "button",
       "refersTo": "header-button",
-      "description": "Labelled header control on slate (Top, How to read).",
-      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14M12 20V8M7 13l5-5 5 5\"/></svg><span>Back to Juniper</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
+      "description": "Labelled header control on slate (Other possible parents, How to read).",
+      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\" aria-pressed=\"false\"><span>Other possible parents</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
       "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn[aria-pressed=\"true\"]{border-color:rgba(230,226,216,.5);background:var(--slate-800)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-900)}"
     },
     {
@@ -929,7 +929,7 @@
       "kind": "button",
       "refersTo": "panel-button",
       "description": "Slate action on the reading panel; Trace on turns gold.",
-      "html": "<div class=\"ds-paper\"><button class=\"ds-pbtn\">Documents</button><button class=\"ds-pbtn ds-on\" aria-pressed=\"true\">Tracing to the root</button></div>",
+      "html": "<div class=\"ds-paper\"><button class=\"ds-pbtn\">Documents</button><button class=\"ds-pbtn\">Follow a line back</button></div>",
       "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{display:flex;gap:8px;padding:22px 24px;background:var(--surface)} .ds-pbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--slate-700);background:var(--slate-900);color:var(--cut);font:16px var(--font-text);cursor:pointer} .ds-pbtn:hover{background:var(--slate-950)} .ds-pbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-pbtn:active{background:var(--slate-800)} .ds-on{border-color:var(--gold);color:var(--gold)}"
     },
     {
@@ -975,7 +975,7 @@
   ],
   "narrative": {
     "northStar": "Slate, Made Clear",
-    "overview": "**Creative North Star: \"Slate, Made Clear\"**\n\nThe family is cut into layered slate, and each person is a clear, pale stone plate set into it. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.\n\nThere are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks only the line being followed and the person opened. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.\n\nRootline is an open-source engine: every colour token below is the default palette (`DEFAULT_PALETTE` in `src/schema/config.ts`), emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). A family override replaces values, never roles; the rules in this file hold for any palette.",
+    "overview": "**Creative North Star: \"Slate, Made Clear\"**\n\nThe family is cut into layered slate, and each person is a clear, pale stone plate set into it. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.\n\nThere are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks the person opened, the line being followed, and how anyone else is related to that person. No one person is privileged: every tie is told from whoever is open. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.\n\nRootline is an open-source engine: every colour token below is the default palette (`DEFAULT_PALETTE` in `src/schema/config.ts`), emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). A family override replaces values, never roles; the rules in this file hold for any palette.",
     "keyCharacteristics": [
       "Slate strata that darken with time, with fine cleavage lines in the stone.",
       "Pale limestone plates carrying names in a 650-weight sans at reading size.",
@@ -987,7 +987,7 @@
     "rules": [
       {
         "name": "The Gold Leaf Rule",
-        "body": "Gold Leaf (#d4ae55) marks only the line being followed and the person opened; if gold appears anywhere a relative is not tracing or reading someone, it is wrong.",
+        "body": "Gold Leaf (#d4ae55) marks only the person opened and the lines and ties to them: the line being followed, the nearest line to the person under the pointer, and the stroke before a relation phrase. With no one open, gold appears nowhere; if gold appears anywhere a relative is not following or reading someone, it is wrong.",
         "section": "colors"
       },
       {
@@ -1017,13 +1017,13 @@
       }
     ],
     "dos": [
-      "**Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.",
+      "**Do** keep Gold Leaf (#d4ae55) to the opened person and the lines and ties to them; use Gilt Ink (#7f5d14) for gold-family text on paper.",
       "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.",
       "**Do** set Marcellus capitals straight on the slate on their stratum patch with the slate halo; Marcellus is for the title, era names, the band name and panel headings only.",
       "**Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on plate edges under \"how sure\", and keep the key in How to read in step with it.",
       "**Do** tell societies apart by shape as well as colour, through `lib/marks.tsx`.",
       "**Do** step a highlight's unmarked plates back by their face and seat, keeping their letters at 4.5:1 or better; never dim the opened person or the traced line.",
-      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Back to the root and How to read labelled.",
+      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep How to read labelled.",
       "**Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.",
       "**Do** put hover styles under `@media (hover: hover)`, so a tap never leaves one stuck.",
       "**Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.",
@@ -1037,6 +1037,7 @@
       "**Don't** put letters or labels inside society marks; a society's name belongs in the reading panel and the key.",
       "**Don't** fade a plate, or another possible parent's line, by opacity alone; step a face back or open a dash.",
       "**Don't** put gold on hover, focus, badges or decoration. The one gold a hover brings is a line: with someone open, the nearest line from them to the person under the pointer.",
+      "**Don't** single out one person: no control, label or relation is worded from a fixed person. Ties are told from whoever is open, and with no one open, none are claimed.",
       "**Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.",
       "**Don't** set reading text below 14px.",
       "**Don't** show portraits or invented imagery for people; none exist.",
