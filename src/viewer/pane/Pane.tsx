@@ -102,6 +102,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
   const spouseRole = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Wife' : data.people.get(id)?.sex === 'M' ? 'Husband' : 'Spouse');
   const parents = parentRows(parentRels, role);
+  const isRoot = p.id === data.b.meta.rootId;
   const name = (id: string) => (
     <button className="namebtn" onClick={() => onSelect(id)}>{data.people.get(id)?.name ?? id}</button>
   );
@@ -146,11 +147,11 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
         <button className="pane-close close-btn" onClick={onClose} aria-label="Close">
           <CloseIcon />
         </button>
-        {p.relation && p.relation !== 'root' && (
+        {(isRoot || p.relation) && (
           <div className="pane-actions">
             <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
               <TraceIcon />
-              {pathShown ? 'Hide the line' : `Trace the line to ${rootName}`}
+              {pathShown ? 'Hide the line' : isRoot ? 'Follow a line back' : `Trace the line to ${rootName}`}
             </button>
           </div>
         )}
