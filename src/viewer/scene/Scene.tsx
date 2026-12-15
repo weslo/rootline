@@ -9,6 +9,8 @@ import { type Camera, createCamera } from './camera';
 
 export interface SceneHandle {
   camera: () => Camera | null;
+  /** fly back to the first view: the first person near the top, as many generations as stay readable */
+  home: () => Promise<void>;
   /** fly to a person; `instant` jumps there (a link opened straight to someone) */
   focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
   /** animate the camera so all the given people fit on screen */
@@ -74,6 +76,41 @@ export function Scene(props: Props) {
   const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  const cardRef = useRef({ w: props.cardW, h: props.cardH });
+  cardRef.current = { w: props.cardW, h: props.cardH };
+
+  /**
+   * The first view: the first person near the top, with as many generations as stay
+   * readable. Returns the world point for the centre of the scene and the zoom.
+   */
+  const homeView = () => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const w = svg.clientWidth || window.innerWidth;
+    const h = svg.clientHeight || window.innerHeight;
+    const L = layoutRef.current;
+    const { w: cw, h: ch } = cardRef.current;
+    const frame = (depth: number) => {
+      const pts = L.nodes.filter((n) => !n.ghost && n.depth <= depth);
+      if (!pts.length) return null;
+      const side = w > 900 ? 40 : 14;
+      const x0 = Math.min(...pts.map((p) => p.x)) - cw / 2 - side;
+      const x1 = Math.max(...pts.map((p) => p.x)) + cw / 2 + side;
+      // room above the first person for the era name
+      const y0 = Math.min(...pts.map((p) => p.y)) - ch / 2 - 64;
+      const y1 = Math.max(...pts.map((p) => p.y)) + ch / 2 + 70;
+      const k = Math.min(1.05, w / (x1 - x0), h / (y1 - y0));
+      return { k, cx: (x0 + x1) / 2, y0 };
+    };
+    // names stay at reading size (20px plates at k ≥ 0.9): show fewer generations
+    // rather than shrink them
+    let f = frame(2);
+    if (f && f.k < READABLE_K) f = frame(1);
+    if (!f) return null;
+    const k = Math.min(1.1, Math.max(READABLE_K, f.k));
+    // world y0 lands at the top edge of the scene
+    return { x: f.cx, y: f.y0 + h / 2 / k, k };
+  };
 
   const nBands = layout.bands.length;
   const stratumOf = (i: number) => (nBands <= 1 ? 0 : Math.round((i * 9) / (nBands - 1)));
@@ -101,31 +138,11 @@ export function Scene(props: Props) {
       cullTimer.current = window.setTimeout(() => cullSurnames(t), 90);
     };
     cameraRef.current = createCamera(svg, onTransform, () => reducedRef.current);
-    // first view: the root near the top, with as many generations as stay readable
     const first = () => {
       // a link that opens on a person has already placed the camera
       if (placed.current) return;
-      const w = svg.clientWidth || window.innerWidth;
-      const h = svg.clientHeight || window.innerHeight;
-      const L = layoutRef.current;
-      const frame = (depth: number) => {
-        const pts = L.nodes.filter((n) => !n.ghost && n.depth <= depth);
-        const side = w > 900 ? 40 : 14;
-        const x0 = Math.min(...pts.map((p) => p.x)) - props.cardW / 2 - side;
-        const x1 = Math.max(...pts.map((p) => p.x)) + props.cardW / 2 + side;
-        // room above the first person for the era name
-        const y0 = Math.min(...pts.map((p) => p.y)) - props.cardH / 2 - 64;
-        const y1 = Math.max(...pts.map((p) => p.y)) + props.cardH / 2 + 70;
-        const k = Math.min(1.05, w / (x1 - x0), h / (y1 - y0));
-        return { k, cx: (x0 + x1) / 2, y0 };
-      };
-      // names stay at reading size (20px plates at k ≥ 0.9): show fewer generations
-      // rather than shrink them
-      let f = frame(2);
-      if (f.k < READABLE_K) f = frame(1);
-      const k = Math.min(1.1, Math.max(READABLE_K, f.k));
-      // world y0 lands at the top edge of the scene
-      cameraRef.current?.jumpTo(f.cx, f.y0 + h / 2 / k, k, 0.5, 0.5);
+      const f = homeView();
+      if (f) cameraRef.current?.jumpTo(f.x, f.y, f.k, 0.5, 0.5);
     };
     first();
     requestAnimationFrame(first);
@@ -308,6 +325,12 @@ export function Scene(props: Props) {
   useImperativeHandle(props.handleRef, () => ({
     camera: () => cameraRef.current,
     worldPos,
+    home: async () => {
+      const f = homeView();
+      if (!f || !cameraRef.current) return;
+      placed.current = true;
+      await cameraRef.current.flyTo(f.x, f.y, f.k, { fx: 0.5, fy: 0.5 });
+    },
     focus: async (id: string, k = 1.1, instant = false) => {
       const n = layoutRef.current.byId.get(id);
       if (!n || !cameraRef.current) return;

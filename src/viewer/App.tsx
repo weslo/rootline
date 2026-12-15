@@ -232,9 +232,18 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <button
             className="hbtn top-btn"
             onClick={() => {
+              if (root && pathShown) {
+                // while a line is traced, Top flies to the first person's end of it
+                // and keeps the gold and the open panel
+                void sceneRef.current?.fit(path, { maxK: 0.95, anchor: root.id });
+                return;
+              }
+              // otherwise back to the first view, with unfolded branches folded away again
               setPath([]);
               if (selectedId) setHash('');
-              if (root) sceneRef.current?.focus(root.id, 1);
+              setExpanded(new Set());
+              setCollapsed(new Set());
+              window.setTimeout(() => void sceneRef.current?.home(), 60);
             }}
             title={`Back to ${root?.given ?? 'the top'}`}
           >
