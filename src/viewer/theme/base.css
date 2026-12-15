@@ -137,8 +137,9 @@ button { cursor: pointer; }
 .link.tier-published { stroke: var(--published); stroke-width: 2.6; }
 .link.tier-compiled { stroke: var(--compiled); stroke-dasharray: 8 6; }
 .link.tier-tradition { stroke: var(--tradition); stroke-dasharray: 1.5 7; stroke-width: 2.8; }
-.link.tier-legend { stroke: var(--legend); stroke-dasharray: 1 10; stroke-width: 2.8; opacity: .6; }
-.link.ghost { opacity: .34; }
+.link.tier-legend { stroke: var(--legend); stroke-dasharray: 1 10; stroke-width: 2.8; }
+/* other possible parents fade by an open dash, not by opacity, so they still hold 3:1 on the stone */
+.link.ghost { opacity: .8; stroke-width: 2; stroke-dasharray: 3 8; }
 .link.extra { opacity: .45; }
 .link.in-path { stroke: var(--gold); opacity: 1; stroke-width: 3.6; stroke-dasharray: none; }
 .link.glow { stroke: var(--gold); stroke-width: 6; opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; pointer-events: none; animation: gild 1.6s var(--ease-out) forwards; }
@@ -295,7 +296,7 @@ button { cursor: pointer; }
 .how.tier-documented svg line { stroke-width: 2.6; }
 .how.tier-compiled svg line, .key-list .tier-compiled line { stroke-dasharray: 4 3; }
 .how.tier-tradition svg line, .key-list .tier-tradition line { stroke-dasharray: 1 4; }
-.how.tier-legend svg line, .key-list .tier-legend line { stroke-dasharray: 1 5; opacity: .6; }
+.how.tier-legend svg line, .key-list .tier-legend line { stroke-dasharray: 1 6; }
 .source-detail { margin: 6px 0 8px; padding: 10px 12px; background: var(--card); border-radius: 4px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
 .source-detail q { font-style: italic; }
 .uncited { font-size: 14px; color: var(--ink-faint); font-style: italic; }
@@ -366,7 +367,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide .key-list { list-style: none; padding: 0; }
 .guide .key-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
-.guide .key-list .other line { opacity: .45; }
+.guide .key-list .other line { stroke-dasharray: 2 6; stroke-width: 1.6; }
 .guide .key-list .tier-gold line { stroke: var(--accent); stroke-width: 3.5; }
 /* the marks found on and beside the plates, drawn as they appear */
 .guide .key-list.marks { margin-top: 16px; }
