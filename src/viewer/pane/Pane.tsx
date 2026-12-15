@@ -67,20 +67,23 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
     .filter((c) => c.kind !== 'parentage');
   const preferred = claims.filter((c) => c.status === 'preferred').sort(byDate);
   const contested = claims.filter((c) => c.status !== 'preferred' && (c.conflicting || c.status === 'disputed')).sort(byDate);
-  // alternates that agree with the preferred claim just add their sources to it
+  // alternates that agree with the preferred claim just add their sources to it, each with how
+  // sure its own claim is
   const agreeing = claims.filter((c) => c.status !== 'preferred' && !c.conflicting && c.status !== 'disputed');
-  const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind && a.subject === c.subject).flatMap((a) => a.citations);
-  const citesOf = (c: BundleClaim) => [...c.citations, ...corroboration(c)];
+  const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind && a.subject === c.subject).flatMap(citesOfClaim);
+  const citesOf = (c: BundleClaim): Cite[] => [...citesOfClaim(c), ...corroboration(c)];
   // a source every fact cites (with no page, quote or note of its own) is said once, above the
   // list, instead of under every fact
-  const bare = (x: BundleCitation) => !x.locator && !x.quote && !x.note && !x.mediaId;
+  const bare = ({ x }: Cite) => !x.locator && !x.quote && !x.note && !x.mediaId;
   const shared =
     preferred.length > 1
-      ? [...new Set(citesOf(preferred[0]).filter(bare).map((x) => x.sourceId))].filter((id) =>
-          preferred.every((c) => citesOf(c).some((x) => x.sourceId === id && bare(x))),
+      ? [...new Set(citesOf(preferred[0]).filter(bare).map(({ x }) => x.sourceId))].filter((id) =>
+          preferred.every((c) => citesOf(c).some((k) => k.x.sourceId === id && bare(k))),
         )
       : [];
-  const ownCites = (c: BundleClaim) => citesOf(c).filter((x) => !(bare(x) && shared.includes(x.sourceId)));
+  const ownCites = (c: BundleClaim) => citesOf(c).filter((k) => !(bare(k) && shared.includes(k.x.sourceId)));
+  // how sure the shared sources are on their own: a fact told only by them says so when it is less sure
+  const sharedTiers = shared.map((id) => data.sources.get(id)?.tier);
   const parentRels = data.parentsOf.get(p.id) ?? [];
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
@@ -176,14 +179,14 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               <p className="lede">Every fact below is in {shared.length === 1 ? 'this source' : 'these sources'}:</p>
               <ul className="sources">
                 {shared.map((id) => (
-                  <Source key={id} cit={{ sourceId: id }} tier={preferred[0].tier} data={data} onOpenMedia={onOpenMedia} personId={p.id} />
+                  <Source key={id} cit={{ sourceId: id }} tier={data.sources.get(id)?.tier ?? preferred[0].tier} data={data} onOpenMedia={onOpenMedia} personId={p.id} />
                 ))}
               </ul>
             </div>
           )}
           <ol className="facts">
             {preferred.map((c) => (
-              <Fact key={c.id} c={c} cites={ownCites(c)} sharedOnly={shared.length > 0} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} versions={versionsOf.get(c.id)} />
+              <Fact key={c.id} c={c} cites={ownCites(c)} sharedOnly={shared.length > 0} sharedTiers={sharedTiers} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} versions={versionsOf.get(c.id)} />
             ))}
           </ol>
         </section>
@@ -194,7 +197,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
             <p className="lede">The sources disagree here. Every version is kept.</p>
             <ol className="facts">
               {unmatched.map((c) => (
-                <Fact key={c.id} c={c} cites={c.citations} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
+                <Fact key={c.id} c={c} cites={citesOfClaim(c)} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
               ))}
             </ol>
           </section>
@@ -373,6 +376,13 @@ function EraBand({ era }: { era?: PaneEra }) {
   );
 }
 
+/** A source as one claim cites it, with how sure that claim is. */
+interface Cite {
+  x: BundleCitation;
+  tier: Tier;
+}
+const citesOfClaim = (c: BundleClaim): Cite[] => c.citations.map((x) => ({ x, tier: c.tier }));
+
 function byDate(a: BundleClaim, b: BundleClaim) {
   return (a.sortKey ?? 99999) - (b.sortKey ?? 99999);
 }
@@ -406,7 +416,7 @@ function RelEvidence({ rel, data, personId, onOpenMedia }: { rel: BundleRelation
       {notes.length > 0 && <div className="fact-note">{notes.join(' ')}</div>}
       <ul className="sources">
         {cites.map(({ c, x }, i) => (
-          <Source key={i} cit={x} tier={c.tier} claimTier data={data} onOpenMedia={onOpenMedia} personId={personId} />
+          <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
         ))}
         {!cites.length && <NoSource tier={rel.tier} />}
       </ul>
@@ -459,12 +469,14 @@ function factText(c: BundleClaim, label: string): string {
   return [c.dateText, c.place, value].filter(Boolean).join(', ');
 }
 
-function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, versions = [], disagree }: {
+function Fact({ c, cites, sharedOnly, sharedTiers = [], data, onOpenMedia, onSelect, personId, versions = [], disagree }: {
   c: BundleClaim;
-  /** the sources to list under this fact */
-  cites: BundleCitation[];
+  /** the sources to list under this fact, each with how sure its claim is */
+  cites: Cite[];
   /** a source shared by every fact is already named above the list */
   sharedOnly?: boolean;
+  /** how sure those shared sources are on their own */
+  sharedTiers?: Array<Tier | undefined>;
   data: Indexed;
   personId: string;
   onOpenMedia: (id: string, region?: string) => void;
@@ -495,10 +507,19 @@ function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, ver
       {(c.note || c.qualifierNote) && <div className="fact-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
       {(cites.length > 0 || !sharedOnly) && (
         <ul className="sources">
-          {cites.map((x, i) => (
-            <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
+          {cites.map(({ x, tier }, i) => (
+            <Source key={i} cit={x} tier={tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
           ))}
           {!cites.length && <NoSource tier={c.tier} />}
+        </ul>
+      )}
+      {/* told only by the source above, but held less sure (or surer) than that source on its own */}
+      {!cites.length && sharedOnly && !sharedTiers.includes(c.tier) && (
+        <ul className="sources">
+          <li className="source no-source">
+            <TierTag tier={c.tier} />
+            <span className="uncited">From the source above</span>
+          </li>
         </ul>
       )}
       {versions.length > 0 && (
@@ -530,12 +551,12 @@ function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, ver
 
 /** One source under a fact, in plain words; tap it (the whole row, how sure and all) for the
  *  reference, quote and page. */
-function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
+function Source({ cit, tier, data, onOpenMedia, personId }: {
   cit: BundleCitation;
+  /** how sure the claim is, which the stone draws (a parent link drawn as legend stays
+   *  "Legend" though the family file that tells it is "Compiled"); the source's own tier is
+   *  said in its details when it differs */
   tier: Tier;
-  /** say how sure the claim is rather than how sure the source usually is (a parent link
-   *  drawn as legend stays "Legend" though the family file that tells it is "Compiled") */
-  claimTier?: boolean;
   data: Indexed;
   onOpenMedia: (id: string, region?: string) => void;
   personId?: string;
@@ -553,7 +574,8 @@ function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
         .filter(Boolean)
         .map((m) => ({ m, region: citedRegion(m, cit, person) }))
         .filter((h) => h.region);
-  const t = claimTier ? tier : (s?.tier ?? tier);
+  const t = tier;
+  const own = s?.tier;
   const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
     <li className="source">
@@ -568,6 +590,11 @@ function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
         <div className="source-detail">
           <strong>{TIER_LABEL[t]}.</strong>
           <span className="muted">{TIER_HELP[t]}.</span>
+          {own && own !== t && (
+            <span className="muted">
+              The source on its own: {TIER_LABEL[own]}, {TIER_HELP[own].charAt(0).toLowerCase() + TIER_HELP[own].slice(1)}.
+            </span>
+          )}
           {detail && <span>{detail}</span>}
           {cit.quote && <q>{cit.quote}</q>}
           {cit.note && <span className="muted">{cit.note}</span>}
