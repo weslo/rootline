@@ -30,3 +30,9 @@
 /* ---------------------------------------------------------------- "+N more" */
 /* a sibling of its plate now, not inside it, so it dims with its plate by its own classes */
 .lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
+
+/* ---------------------------------------------------------------- keyboard focus */
+/* arrow keys walk the plates (Scene.tsx): the focused plate wears a Cut Stone ring
+   outside its edge, so it shows on the slate and beside any gold */
+.card-focus { display: none; fill: none; stroke: var(--cut); stroke-width: 3; pointer-events: none; }
+.person:focus-visible .card-focus { display: block; }

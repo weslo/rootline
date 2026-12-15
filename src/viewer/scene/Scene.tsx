@@ -640,6 +640,46 @@ export function Scene(props: Props) {
     if (dx || dy) void cam.panBy(dx, dy, 320);
   };
   const onReveal = useMemo(() => (el: Element) => revealRef.current(el), []);
+  /**
+   * Arrow keys walk the tree from a focused plate, as Tab does across it:
+   *  - Down: their first parent drawn (further back; preferred before possible, father
+   *    first), or their "+N more" when the branch is folded
+   *  - Up: their child (toward the first person); from "+N more" or Fold, back to its plate
+   *  - Left / Right: the nearest plate in the same generation on that side
+   * The plate reached slides into the open stone, as one reached by Tab does.
+   */
+  const arrowRef = useRef<(id: string, key: string, from: 'plate' | 'more') => void>(() => {});
+  arrowRef.current = (id, key, from) => {
+    const L = layoutRef.current;
+    const n = L.byId.get(id);
+    const svg = svgRef.current;
+    if (!n || !svg) return;
+    const plate = (x: string) => svg.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(x)}"]`);
+    let el: SVGGElement | null = null;
+    if (from === 'more') {
+      if (key === 'ArrowUp') el = plate(id);
+    } else if (key === 'ArrowDown') {
+      const ls = L.links.filter((l) => l.child === id);
+      const first = ls.find((l) => !l.ghost && !l.extra) ?? ls.find((l) => !l.extra) ?? ls[0];
+      el = first ? plate(first.parent) : svg.querySelector<SVGGElement>(`[data-for="${CSS.escape(id)}"]`);
+    } else if (key === 'ArrowUp') {
+      const down = L.links.find((l) => l.parent === id && !l.extra) ?? L.links.find((l) => l.parent === id);
+      if (down) el = plate(down.child);
+    } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const dir = key === 'ArrowLeft' ? -1 : 1;
+      let best: { id: string; d: number } | undefined;
+      for (const m of L.nodes) {
+        if (m.depth !== n.depth || m.id === id || (m.x - n.x) * dir <= 0) continue;
+        const d = Math.abs(m.x - n.x) + Math.abs(m.y - n.y) / 2;
+        if (!best || d < best.d) best = { id: m.id, d };
+      }
+      if (best) el = plate(best.id);
+    }
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    revealRef.current(el);
+  };
+  const onArrow = useMemo(() => (id: string, key: string, from: 'plate' | 'more') => arrowRef.current(id, key, from), []);
   const onToggleRef = useRef(props.onToggle);
   onToggleRef.current = props.onToggle;
   /** "+N more": note who, so the view can make room for the branch once it is laid out */
@@ -990,6 +1030,7 @@ export function Scene(props: Props) {
                       onHover={props.onHover}
                       onToggle={onToggle}
                       onReveal={onReveal}
+                      onArrow={onArrow}
                     />
                   ))}
                 </g>
@@ -1132,6 +1173,8 @@ const SurnameLabel = memo(function SurnameLabel({ node, pos }: { node: LayoutNod
   );
 });
 
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
 const PersonNode = memo(function PersonNode(props: {
   node: LayoutNode;
   pos: Pos;
@@ -1149,6 +1192,8 @@ const PersonNode = memo(function PersonNode(props: {
   onHover: (id: string | undefined) => void;
   onToggle: (id: string, open: boolean) => void;
   onReveal: (el: Element) => void;
+  /** an arrow key on this plate (or its "+N more"): see arrowRef in Scene */
+  onArrow: (id: string, key: string, from: 'plate' | 'more') => void;
 }) {
   const { node, pos, cardW: w, cardH: h } = props;
   const p = node.person;
@@ -1189,6 +1234,9 @@ const PersonNode = memo(function PersonNode(props: {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             props.onSelect(node.id);
+          } else if (ARROWS.has(e.key)) {
+            e.preventDefault();
+            props.onArrow(node.id, e.key, 'plate');
           }
         }}
         onFocus={(e) => {
@@ -1202,6 +1250,8 @@ const PersonNode = memo(function PersonNode(props: {
           <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
             {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
             <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
+            {/* keyboard focus: a Cut Stone ring outside the plate, clear of the gold edges */}
+            <rect className="card-focus" x={-6} y={-6} width={w + 12} height={h + 12} rx={10} />
             {/* a soft, offset shadow from two stacked shapes: no per-card filters */}
             <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={8} opacity={0.22} />
             <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={6} opacity={0.32} />
@@ -1256,6 +1306,10 @@ const PersonNode = memo(function PersonNode(props: {
             props.onToggle(node.id, true);
           }}
           onKeyDown={(e) => {
+            if (ARROWS.has(e.key)) {
+              e.preventDefault();
+              props.onArrow(node.id, e.key, 'more');
+            }
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
             props.onToggle(node.id, true);
