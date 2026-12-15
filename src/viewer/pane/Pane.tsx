@@ -1,18 +1,31 @@
 import { type ReactElement, useState } from 'react';
-import type { BundleClaim, BundleCitation, BundlePerson } from '../../schema/bundle';
+import type { BundleCitation, BundleClaim, BundlePerson } from '../../schema/bundle';
+import type { Tier } from '../../schema/records';
 import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
+import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
+import { eraYears } from '../scene/Scene';
+
+export interface PaneEra {
+  label: string;
+  from?: number;
+  to?: number;
+  stratum: number;
+}
 
 interface Props {
   data: Indexed;
   person: BundlePerson;
+  era?: PaneEra;
   rootName: string;
+  pathShown: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
   onShowPath: (id: string) => void;
   onOpenMedia: (id: string, regionLabel?: string) => void;
 }
 
-export function Pane({ data, person: p, rootName, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
+/** The reading panel: who this person was, each fact with its source underneath. */
+export function Pane({ data, person: p, era, rootName, pathShown, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
   const [expanded, setExpanded] = useState(false);
   const claims = p.claimIds
     .map((id) => data.claims.get(id)!)
@@ -20,133 +33,174 @@ export function Pane({ data, person: p, rootName, onClose, onSelect, onShowPath,
     .filter((c) => c.kind !== 'parentage');
   const preferred = claims.filter((c) => c.status === 'preferred').sort(byDate);
   const contested = claims.filter((c) => c.status !== 'preferred' && (c.conflicting || c.status === 'disputed')).sort(byDate);
-  // alternates that agree with the preferred claim just add their citations to it
+  // alternates that agree with the preferred claim just add their sources to it
   const agreeing = claims.filter((c) => c.status !== 'preferred' && !c.conflicting && c.status !== 'disputed');
   const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind).flatMap((a) => a.citations);
   const parentRels = data.parentsOf.get(p.id) ?? [];
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
+  const altParents = parentRels.filter((r) => r.status !== 'preferred');
   const stories = p.storyIds.map((id) => data.stories.get(id)!).filter(Boolean);
   const media = p.mediaIds.map((id) => data.media.get(id)!).filter(Boolean);
   const badges = p.tags.filter((t) => data.b.meta.badges[t]);
+  const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
 
   return (
-    <aside className={`pane${expanded ? ' expanded' : ''}`} aria-label={`Details for ${p.name}`}>
-      <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Shrink panel' : 'Expand panel'} />
-      <button className="pane-close" onClick={onClose} aria-label="Close">×</button>
-      <header className="pane-head">
-        <div className={`tier-chip tier-${p.tier}`} title={TIER_HELP[p.tier]}>{TIER_LABEL[p.tier]}</div>
-        <h2 className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
-        {p.otherNames.length > 0 && <div className="aka">also recorded as {p.otherNames.join(' · ')}</div>}
-        <div className="life">{lifeSpan(p)}</div>
-        {p.living && <div className="living-note">Living · shown to family only, with years but no full dates</div>}
-        {p.relation && p.relation !== 'root' && (
-          <div className="relation">
-            {rootName}'s {p.relation}
-            {p.paths > 1 && <span className="multi"> · reached by {p.paths} lines</span>}
-            {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
-          </div>
-        )}
-        {badges.length > 0 && (
-          <div className="badges">
-            {badges.map((t) => (
-              <span key={t} className="badge" style={{ background: data.b.meta.badges[t].color }}>{data.b.meta.badges[t].label}</span>
-            ))}
-          </div>
-        )}
-        <div className="pane-actions">
-          {p.relation !== 'root' && <button onClick={() => onShowPath(p.id)}>Show path to {rootName}</button>}
-        </div>
-      </header>
+    <aside className={`pane${expanded ? ' expanded' : ''}`} aria-label={p.name}>
+      <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Make the panel smaller' : 'Make the panel taller'} />
+      <button className="pane-close" onClick={onClose} aria-label="Close">
+        <CloseIcon />
+      </button>
+      <EraBand era={era} />
+      <div className="pane-body">
+        <header className="pane-head">
+          <h2 className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
+          {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
+          {lifeSpan(p) && <div className="life">{lifeSpan(p)}</div>}
+          {p.relation && p.relation !== 'root' && (
+            <div className="relation">
+              {rootName}'s {p.relation}
+              {p.paths > 1 && <span className="relation-note"> · along {p.paths} different lines</span>}
+              {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
+            </div>
+          )}
+          {p.living && <div className="living-note">Living. Only years are shown, and only to family.</div>}
+          {badges.length > 0 && (
+            <div className="badges">
+              {badges.map((t) => (
+                <span key={t} className="badge">
+                  <i style={{ background: data.b.meta.badges[t].color }} />
+                  {data.b.meta.badges[t].label}
+                </span>
+              ))}
+            </div>
+          )}
+          {p.relation && p.relation !== 'root' && (
+            <div className="pane-actions">
+              <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
+                <TraceIcon />
+                Trace the line to {rootName}
+              </button>
+            </div>
+          )}
+        </header>
 
-      <section>
-        <h3>Life, with evidence</h3>
-        {preferred.length === 0 && <p className="muted">No dated facts recorded yet.</p>}
-        <ol className="timeline">
-          {preferred.map((c) => (
-            <ClaimRow key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} also={corroboration(c)} />
-          ))}
-        </ol>
-      </section>
-
-      {(contested.length > 0 || parentRels.some((r) => r.status !== 'preferred')) && (
-        <section className="conflicts">
-          <h3>Other versions</h3>
-          <p className="muted">Kept on purpose: sources disagree.</p>
-          <ol className="timeline">
-            {contested.map((c) => (
-              <ClaimRow key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} />
+        <section>
+          <h3>Life</h3>
+          {preferred.length === 0 && <p className="muted">No dates or places are recorded for this person yet.</p>}
+          <ol className="facts">
+            {preferred.map((c) => (
+              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} also={corroboration(c)} />
             ))}
           </ol>
-          {parentRels
-            .filter((r) => r.status !== 'preferred')
-            .map((r) => (
+        </section>
+
+        {(contested.length > 0 || altParents.length > 0) && (
+          <section>
+            <h3>Other versions</h3>
+            <p className="lede">The sources disagree here. Every version is kept.</p>
+            <ol className="facts">
+              {contested.map((c) => (
+                <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} personId={p.id} disagree />
+              ))}
+            </ol>
+            {altParents.map((r) => (
               <div key={r.id} className="alt-parent">
-                Alternate {data.people.get(r.a)?.sex === 'F' ? 'mother' : 'father'}:{' '}
-                <a onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</a>{' '}
-                <span className={`tier-chip small tier-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
+                Possibly the {role(r.a).toLowerCase()}:{' '}
+                <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
+                <span className={`how tier-${r.tier}`}><TierLine /> {TIER_LABEL[r.tier].toLowerCase()}</span>
               </div>
             ))}
-        </section>
-      )}
+          </section>
+        )}
 
-      <section>
-        <h3>Family</h3>
-        <ul className="family">
-          {parentRels.map((r) => (
-            <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
-              <span className="role">{data.people.get(r.a)?.sex === 'F' ? 'Mother' : data.people.get(r.a)?.sex === 'M' ? 'Father' : 'Parent'}{r.status !== 'preferred' ? ` · ${r.status}` : ''}{r.qualifier !== 'biological' ? ` · ${r.qualifier}` : ''}</span>
-              <a onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</a>
-              <ParentageCites rel={r.id} data={data} />
-            </li>
-          ))}
-          {partners.map((r) => {
-            const other = r.a === p.id ? r.b : r.a;
-            const m = r.claimIds.map((id) => data.claims.get(id)).find((c) => c?.kind === 'marriage' && c.status === 'preferred');
-            return (
-              <li key={r.id}>
-                <span className="role">Spouse</span>
-                <a onClick={() => onSelect(other)}>{data.people.get(other)?.name}</a>
-                {m && <span className="muted"> · m. {[m.dateText, m.place].filter(Boolean).join(', ')}</span>}
+        <section>
+          <h3>Family</h3>
+          <ul className="family">
+            {parentRels.map((r) => (
+              <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
+                <span className="role">{role(r.a)}</span>
+                <span className="who">
+                  <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
+                  {(r.status !== 'preferred' || r.qualifier !== 'biological') && (
+                    <small>{[r.status !== 'preferred' ? 'another version' : '', r.qualifier !== 'biological' ? r.qualifier : ''].filter(Boolean).join(', ')}</small>
+                  )}
+                </span>
               </li>
-            );
-          })}
-          {childRels.map((r) => (
-            <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
-              <span className="role">Child</span>
-              <a onClick={() => onSelect(r.b)}>{data.people.get(r.b)?.name}</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {stories.length > 0 && (
-        <section>
-          <h3>Stories</h3>
-          {stories.map((s) => (
-            <article key={s.id} className="story">
-              <h4>{s.title}</h4>
-              <Markdown text={s.markdown} />
-              {s.author && <div className="muted">— {s.author}</div>}
-            </article>
-          ))}
-        </section>
-      )}
-
-      {media.length > 0 && (
-        <section>
-          <h3>Documents</h3>
-          <div className="gallery">
-            {media.map((m) => (
-              <button key={m.id} className="thumb" onClick={() => onOpenMedia(m.id)}>
-                <img src={m.thumb} alt={m.title} loading="lazy" />
-                <span>{m.title}</span>
-              </button>
             ))}
-          </div>
+            {partners.map((r) => {
+              const other = r.a === p.id ? r.b : r.a;
+              const m = r.claimIds.map((id) => data.claims.get(id)).find((c) => c?.kind === 'marriage' && c.status === 'preferred');
+              return (
+                <li key={r.id}>
+                  <span className="role">Married</span>
+                  <span className="who">
+                    <button className="namebtn" onClick={() => onSelect(other)}>{data.people.get(other)?.name}</button>
+                    {m && (m.dateText || m.place) && <small>{[m.dateText, m.place].filter(Boolean).join(', ')}</small>}
+                  </span>
+                </li>
+              );
+            })}
+            {childRels.map((r) => (
+              <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
+                <span className="role">Child</span>
+                <span className="who">
+                  <button className="namebtn" onClick={() => onSelect(r.b)}>{data.people.get(r.b)?.name}</button>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
-      )}
+
+        {stories.length > 0 && (
+          <section>
+            <h3>Stories</h3>
+            {stories.map((s) => (
+              <article key={s.id} className="story">
+                <h4>{s.title}</h4>
+                <Markdown text={s.markdown} />
+                {s.author && <div className="by">Told by {s.author}</div>}
+              </article>
+            ))}
+          </section>
+        )}
+
+        {media.length > 0 && (
+          <section>
+            <h3>Documents</h3>
+            <div className="gallery">
+              {media.map((m) => (
+                <button key={m.id} className="thumb" onClick={() => onOpenMedia(m.id)}>
+                  <img src={m.thumb} alt="" loading="lazy" />
+                  <span>{m.title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </aside>
+  );
+}
+
+/** The head of the panel: a band of the person's layer of stone, with its era cut in. */
+function EraBand({ era }: { era?: PaneEra }) {
+  return (
+    <div className="pane-band" style={{ background: era ? `var(--stratum-${era.stratum})` : undefined }}>
+      <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 440 84">
+        <path d="M0,18 C120,14 260,24 440,17" stroke="#fff" strokeOpacity=".06" fill="none" />
+        <path d="M0,47 C160,52 300,41 440,48" stroke="#fff" strokeOpacity=".045" fill="none" />
+        <path d="M60,70 C200,67 330,74 440,69" stroke="#fff" strokeOpacity=".05" fill="none" />
+        <rect width="440" height="84" fill="url(#face-grad)" />
+        <line x1="0" x2="440" y1="83.5" y2="83.5" stroke="#000" strokeOpacity=".35" />
+      </svg>
+      {era && (
+        <div className="cut">
+          {era.label}
+          <span>{eraYears(era.from, era.to)}</span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -154,42 +208,43 @@ function byDate(a: BundleClaim, b: BundleClaim) {
   return (a.sortKey ?? 99999) - (b.sortKey ?? 99999);
 }
 
-function ParentageCites({ rel, data }: { rel: string; data: Indexed }) {
-  const r = data.rels.get(rel);
-  if (!r) return null;
-  const cites = r.claimIds.flatMap((id) => data.claims.get(id)?.citations ?? []);
-  if (!cites.length) return null;
-  return <span className="muted"> · {cites.length} citation{cites.length > 1 ? 's' : ''}</span>;
+function TierLine() {
+  return (
+    <svg width="22" height="8" aria-hidden="true">
+      <line x1="1" x2="21" y1="4" y2="4" />
+    </svg>
+  );
 }
 
-function ClaimRow({ c, data, onOpenMedia, personId, also = [] }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; also?: BundleCitation[] }) {
-  const what = [c.dateText, c.place, c.value].filter(Boolean).join(' · ');
+function Fact({ c, data, onOpenMedia, personId, also = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; also?: BundleCitation[]; disagree?: boolean }) {
+  const what = [c.dateText, c.place, c.value].filter(Boolean).join(', ');
   let label = KIND_LABEL[c.kind] ?? c.kind;
-  const rel = data.rels.get(c.subject);
-  if (rel?.type === 'partner') label = 'Married';
+  if (data.rels.get(c.subject)?.type === 'partner') label = 'Married';
+  const cites = [...c.citations, ...also];
   return (
-    <li className={`claim tier-${c.tier} status-${c.status}`}>
-      <div className="claim-line">
-        <span className="claim-kind">{label}</span>
-        <span className="claim-what">{what || '—'}</span>
-        <span className={`tier-chip small tier-${c.tier}`} title={TIER_HELP[c.tier]}>{TIER_LABEL[c.tier]}</span>
+    <li className={`fact${disagree ? ' disagree' : ''}`}>
+      <div className="fact-line">
+        <span className="fact-kind">{label}</span>
+        <span className="fact-what">{what || 'Recorded, with no date or place'}</span>
       </div>
-      {(c.note || c.qualifierNote) && <div className="claim-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
-      <div className="cites">
-        {c.citations.map((x, i) => (
-          <CitationChip key={i} cit={x} data={data} onOpenMedia={onOpenMedia} personId={personId} />
+      {(c.note || c.qualifierNote) && <div className="fact-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
+      <ul className="sources">
+        {cites.map((x, i) => (
+          <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
         ))}
-        {!c.citations.length && <span className="uncited">no citation</span>}
-        {also.length > 0 && <span className="also">also agrees:</span>}
-        {also.map((x, i) => (
-          <CitationChip key={`a${i}`} cit={x} data={data} onOpenMedia={onOpenMedia} personId={personId} />
-        ))}
-      </div>
+        {!cites.length && (
+          <li className="source">
+            <span className={`how tier-${c.tier}`} title={`${TIER_LABEL[c.tier]}: ${TIER_HELP[c.tier]}`}><TierLine /></span>
+            <span className="uncited">No source recorded</span>
+          </li>
+        )}
+      </ul>
     </li>
   );
 }
 
-function CitationChip({ cit, data, onOpenMedia, personId }: { cit: BundleCitation; data: Indexed; onOpenMedia: (id: string, region?: string) => void; personId?: string }) {
+/** One source under a fact, in plain words; tap it for the reference, quote and page. */
+function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitation; tier: Tier; data: Indexed; onOpenMedia: (id: string, region?: string) => void; personId?: string }) {
   const [open, setOpen] = useState(false);
   const s = data.sources.get(cit.sourceId);
   // pages that reproduce this source, opened at the row that names this person
@@ -202,35 +257,39 @@ function CitationChip({ cit, data, onOpenMedia, personId }: { cit: BundleCitatio
   const pageHits = pages
     .map((m) => ({ m, region: m.regions.find((r) => match(r.label) && !/married/i.test(r.label)) ?? m.regions.find((r) => match(r.label)) }))
     .filter((h) => h.region);
-  const short = s?.abbreviation ?? s?.title ?? cit.sourceId;
+  const t = s?.tier ?? tier;
+  const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
-    <span className={`cite${open ? ' open' : ''}`}>
-      <button className={`cite-chip tier-${s?.tier ?? 'compiled'}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        {short.length > 34 ? `${short.slice(0, 33)}…` : short}
-        {cit.locator ? <span className="loc"> {cit.locator}</span> : null}
-      </button>
-      {open && (
-        <span className="cite-detail">
-          <strong>{s?.title}</strong>
-          {s?.author && <> · {s.author}</>}
-          {s?.year && <> · {s.year}</>}
-          {s?.repository && <span className="muted"> · {s.repository}</span>}
-          {cit.locator && <span className="loc-line">Locator: {cit.locator}</span>}
-          {cit.quote && <q>{cit.quote}</q>}
-          {cit.note && <span className="muted">{cit.note}</span>}
-          {s?.notes && <span className="muted">{s.notes}</span>}
-          {cit.mediaId && data.media.get(cit.mediaId) && (
-            <button className="linkish" onClick={() => onOpenMedia(cit.mediaId!)}>View document: {data.media.get(cit.mediaId)!.title}</button>
-          )}
-          {!cit.mediaId &&
-            pageHits.map((h) => (
-              <button key={h.m.id} className="linkish" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
-                View the page: {h.m.title}
+    <li className="source">
+      <span className={`how tier-${t}`} title={`${TIER_LABEL[t]}: ${TIER_HELP[t]}`}><TierLine /></span>
+      <div>
+        <button className="source-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span className="s-title">{s?.title ?? cit.sourceId}</span>
+          {cit.locator ? <span className="s-loc">, {cit.locator}</span> : null}
+        </button>
+        {open && (
+          <div className="source-detail">
+            <strong>{TIER_LABEL[t]}.</strong>
+            <span className="muted">{TIER_HELP[t]}.</span>
+            {detail && <span>{detail}</span>}
+            {cit.quote && <q>{cit.quote}</q>}
+            {cit.note && <span className="muted">{cit.note}</span>}
+            {s?.notes && <span className="muted">{s.notes}</span>}
+            {cit.mediaId && data.media.get(cit.mediaId) && (
+              <button className="linkbtn" onClick={() => onOpenMedia(cit.mediaId!)}>
+                <PageIcon size={18} /> See the document: {data.media.get(cit.mediaId)!.title}
               </button>
-            ))}
-        </span>
-      )}
-    </span>
+            )}
+            {!cit.mediaId &&
+              pageHits.map((h) => (
+                <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
+                  <PageIcon size={18} /> See the page: {h.m.title}
+                </button>
+              ))}
+          </div>
+        )}
+      </div>
+    </li>
   );
 }
 

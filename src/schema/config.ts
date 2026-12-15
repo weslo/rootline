@@ -94,19 +94,25 @@ export const DEFAULT_ERAS: Era[] = [
 ];
 
 export const DEFAULT_PALETTE: Palette = {
-  surface: '#f3e9d6',
-  ink: '#2b2118',
-  inkSoft: '#6b5a48',
-  accent: '#b0412e',
-  accentSoft: '#e7b9a5',
-  gold: '#c8963e',
-  card: '#fbf5e9',
-  cardInk: '#2b2118',
-  strata: ['#efe2c8', '#e3cfa9', '#d2b689', '#b8946a', '#8f6c4c', '#6a4e39', '#4a3a33', '#33293a', '#241f33', '#1a1828'],
-  mist: '#c9c4d8',
-  documented: '#2f5d50',
-  published: '#3d5a80',
-  compiled: '#8a6a3b',
-  tradition: '#8c5a7a',
-  legend: '#7d7a99',
+  // reading surfaces: pale stone paper
+  surface: '#f4f2ec',
+  ink: '#1d2226',
+  inkSoft: '#4d555a',
+  // gold leaf: the followed line and the opened person; darker gold for text on paper
+  accent: '#7f5d14',
+  accentSoft: '#efe3c2',
+  gold: '#d4ae55',
+  // name plates: pale limestone
+  card: '#ece8de',
+  cardInk: '#1d2226',
+  // the strata, top (recent) to bottom (deep): blue-grey slate, deep slate,
+  // brownstone, granite, weathered stone into the legend mist
+  strata: ['#424b53', '#3d454d', '#373f46', '#323940', '#2d3439', '#36322e', '#312e2b', '#2b2a29', '#252628', '#1f2124'],
+  mist: '#8d97a0',
+  // line colours on slate, strongest to weakest evidence
+  documented: '#ece8de',
+  published: '#cfd4d6',
+  compiled: '#aab2b7',
+  tradition: '#9aa3a8',
+  legend: '#86909a',
 };

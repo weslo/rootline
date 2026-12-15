@@ -3,16 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, TIER_LABEL } from './lib/data';
+import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { Scene, type SceneHandle } from './scene/Scene';
-import { About } from './pane/About';
+import { Guide } from './pane/Guide';
 
-const CARD_W = 172;
-const CARD_H = 58;
+const CARD_W = 224;
+const CARD_H = 74;
 
 function usePrefersReducedMotion() {
   const q = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : undefined;
@@ -46,8 +47,8 @@ export function App() {
     }
   }, [load]);
 
-  if (error) return <div className="boot error">Could not load the tree: {error}</div>;
-  if (!bundle) return <div className="boot">Loading the roots… {bytes ? `${Math.round(bytes / 1024)} KB` : ''}</div>;
+  if (error) return <div className="boot error">The tree could not be loaded ({error}). Reload the page to try again.</div>;
+  if (!bundle) return <div className="boot">Loading the family{bytes ? ` · ${Math.round(bytes / 1024)} KB` : ''}</div>;
   return (
     <>
       <Viewer bundle={bundle} />
@@ -60,7 +61,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const data: Indexed = useMemo(() => indexBundle(bundle), [bundle]);
   const prefersReduced = usePrefersReducedMotion();
   const [calm, setCalm] = useState(() => safeStorage.get('calm') === 'on');
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
@@ -126,149 +127,173 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     window.setTimeout(() => void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800 }), 80);
   };
   const root = data.people.get(bundle.meta.rootId);
+  const nBands = layout.bands.length;
+  const eraOf = (id: string) => {
+    const n = layout.byId.get(id);
+    const band = n ? layout.bands[n.eraIndex] : undefined;
+    if (!band) return undefined;
+    return { label: band.era.label, from: band.era.from, to: band.era.to, stratum: nBands <= 1 ? 0 : Math.round((band.index * 9) / (nBands - 1)) };
+  };
   const hovered = hover.id ? data.people.get(hover.id) : undefined;
   const hp = hover.id ? sceneRef.current?.screenPos(hover.id) : null;
 
+  const root_ = root;
+  const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
-      className={`app${selectedId ? ' has-pane' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
+      className={`app${selectedId || guideOpen ? ' has-pane' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
       onPointerMove={(e) => {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
     >
-      <Scene
-        data={data}
-        layout={layout}
-        selectedId={selectedId}
-        hoverId={hover.id}
-        pathIds={pathIds}
-        lens={lens}
-        reducedMotion={reducedMotion}
-        cardW={CARD_W}
-        cardH={CARD_H}
-        onSelect={select}
-        onHover={(id, link) => setHover({ id, link })}
-        onToggle={(id, open) => {
-          setExpanded((s) => {
-            const n = new Set(s);
-            if (open) n.add(id);
-            else n.delete(id);
-            return n;
-          });
-          if (open) setCollapsed((s) => { const n = new Set(s); n.delete(id); return n; });
-        }}
-        onBackground={() => {
-          setPathIds(new Set());
-          if (selectedId) setHash('');
-        }}
-        handleRef={sceneRef}
-      />
-
       <header className="topbar">
         <div className="brand">
-          <h1>{bundle.meta.title}</h1>
-          {bundle.meta.subtitle && <p>{bundle.meta.subtitle}</p>}
+          <OakMark />
+          <h1 className="brand-title">{bundle.meta.title}</h1>
         </div>
-        <div className="search">
-          <input
-            type="search"
-            placeholder="Find a name, place or year"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search the tree"
-          />
-          {results.length > 0 && (
+        <div className="search" role="search">
+          <label className="search-field">
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Find a person, place or year"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQuery('');
+                if (e.key === 'Enter' && results[0]) { select(results[0].item.id); setQuery(''); }
+              }}
+              aria-label="Find a person, place or year"
+            />
+          </label>
+          {query.trim() && (
             <ul className="results">
               {results.map((r) => {
                 const p = data.people.get(r.item.id)!;
                 return (
                   <li key={p.id}>
                     <button onClick={() => { select(p.id); setQuery(''); }}>
-                      <strong>{p.name}</strong> <span className="muted">{shortSpan(p)}{p.relation && p.relation !== 'root' ? ` · ${p.relation}` : ''}</span>
+                      <span className="r-name">{p.name}</span>
+                      <span className="r-meta">{[shortSpan(p), p.relation && p.relation !== 'root' ? `${root_?.given ?? root_?.name}'s ${p.relation}` : ''].filter(Boolean).join(' · ')}</span>
                     </button>
                   </li>
                 );
               })}
+              {results.length === 0 && <li className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</li>}
             </ul>
           )}
         </div>
         <div className="controls">
-          <label className="toggle">
-            <input type="checkbox" checked={showAlternates} onChange={(e) => setShowAlternates(e.target.checked)} />
-            Alternate lines
-          </label>
-          <select value={lens} onChange={(e) => setLens(e.target.value)} aria-label="Lens">
-            <option value="none">No lens</option>
-            <option value="confidence">Confidence</option>
-            <option value="documents">Has documents</option>
-            <option value="badges">Society badges</option>
-          </select>
+          <button className="hbtn wide-only" aria-pressed={showAlternates} onClick={() => setShowAlternates(!showAlternates)} title="Show or hide other possible parents">
+            <span>Other versions</span>
+          </button>
+          <span className="hselect wide-only">
+            <select value={lens} onChange={(e) => setLens(e.target.value)} aria-label="Highlight">
+              <option value="none">Highlight: none</option>
+              <option value="confidence">Highlight: how sure</option>
+              <option value="documents">Highlight: documents</option>
+              <option value="badges">Highlight: societies</option>
+            </select>
+          </span>
           <button
+            className="hbtn"
             onClick={() => {
               setPathIds(new Set());
-              if (root) sceneRef.current?.focus(root.id, 0.85);
+              if (selectedId) setHash('');
+              if (root) sceneRef.current?.focus(root.id, 0.9);
             }}
+            aria-label={`Back to ${root?.given ?? 'the top'}`}
           >
-            Home
+            <TopIcon /><span className="label">Top</span>
           </button>
-          <button onClick={() => setAboutOpen(true)} aria-label="About this tree and settings">
-            About
+          <button className="hbtn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)} aria-label="How to read this tree">
+            <BookIcon /><span className="label">How to read</span>
           </button>
         </div>
       </header>
 
-      <Legend />
+      <div className="stage">
+        <Scene
+          data={data}
+          layout={layout}
+          selectedId={selectedId}
+          hoverId={hover.id}
+          pathIds={pathIds}
+          lens={lens}
+          reducedMotion={reducedMotion}
+          cardW={CARD_W}
+          cardH={CARD_H}
+          onSelect={select}
+          onHover={(id, link) => setHover({ id, link })}
+          onToggle={(id, open) => {
+            setExpanded((s) => {
+              const n = new Set(s);
+              if (open) n.add(id);
+              else n.delete(id);
+              return n;
+            });
+            if (open) setCollapsed((s) => { const n = new Set(s); n.delete(id); return n; });
+          }}
+          onBackground={() => {
+            setPathIds(new Set());
+            if (selectedId) setHash('');
+          }}
+          handleRef={sceneRef}
+        />
+
+        <Key />
+
+        {selectedId && data.people.get(selectedId) && (
+          <Pane
+            data={data}
+            person={data.people.get(selectedId)!}
+            era={eraOf(selectedId)}
+            rootName={root?.given ?? root?.name ?? ''}
+            pathShown={pathIds.has(selectedId) && pathIds.size > 1}
+            onClose={() => setHash('')}
+            onSelect={select}
+            onShowPath={showPath}
+            onOpenMedia={(id, region) => setMediaOpen({ id, region })}
+          />
+        )}
+        {guideOpen && (
+          <Guide
+            data={data}
+            showAlternates={showAlternates}
+            onAlternates={setShowAlternates}
+            lens={lens}
+            onLens={setLens}
+            calm={calm}
+            onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
+            onClose={() => setGuideOpen(false)}
+          />
+        )}
+      </div>
 
       {hovered && hp && (
-        <div className="tooltip" style={{ left: hp.x, top: hp.y - CARD_H }}>
-          <strong>{hovered.name}</strong>
-          <div>{lifeSpan(hovered)}</div>
-          {(hovered.birth?.place || hovered.death?.place) && <div className="muted">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
-          {hovered.relation && hovered.relation !== 'root' && <div>{root?.given ?? root?.name}'s {hovered.relation}</div>}
-          <div className="tt-meta">
-            <span className={`tier-chip small tier-${hovered.tier}`}>{TIER_LABEL[hovered.tier]}</span> {hovered.citationCount} citation{hovered.citationCount === 1 ? '' : 's'}
-            {hovered.conflicts ? <span className="warn"> · {hovered.conflicts} conflict{hovered.conflicts > 1 ? 's' : ''}</span> : null}
+        <div className="tooltip" style={{ left: hp.x, top: hp.y - (CARD_H / 2) * hp.k }}>
+          <div className="t-name">{hovered.name}</div>
+          {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
+          {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
+          {hovered.relation && hovered.relation !== 'root' && <div className="t-meta">{root?.given ?? root?.name}'s {hovered.relation}</div>}
+          <div className="t-how">
+            {TIER_LABEL[hovered.tier]} · {tierCount(hovered.citationCount)}
+            {hovered.conflicts ? ' · sources disagree' : ''}
           </div>
         </div>
       )}
       {hover.link && !hover.id && (
         <div className="tooltip" style={{ left: pointer.current.x, top: pointer.current.y - 10 }}>
-          <strong>{data.people.get(hover.link.parent)?.name}</strong> → {data.people.get(hover.link.child)?.name}
-          <div>
-            {hover.link.rel.status !== 'preferred' ? `${hover.link.rel.status} parentage` : 'parentage'}
-            {hover.link.rel.qualifier !== 'biological' ? ` (${hover.link.rel.qualifier})` : ''}
+          <div className="t-name">{data.people.get(hover.link.parent)?.name}</div>
+          <div className="t-meta">
+            {hover.link.rel.status !== 'preferred' ? 'possibly the' : 'the'}{' '}
+            {data.people.get(hover.link.parent)?.sex === 'F' ? 'mother' : data.people.get(hover.link.parent)?.sex === 'M' ? 'father' : 'parent'}
+            {hover.link.rel.qualifier !== 'biological' ? ` (${hover.link.rel.qualifier})` : ''} of {data.people.get(hover.link.child)?.name}
           </div>
-          <div className="tt-meta">
-            <span className={`tier-chip small tier-${hover.link.tier}`}>{TIER_LABEL[hover.link.tier]}</span> {hover.link.rel.citationCount} citation{hover.link.rel.citationCount === 1 ? '' : 's'}
-          </div>
-          {hover.link.rel.claimIds.slice(0, 3).map((cid) => {
-            const c = data.claims.get(cid);
-            return c?.citations.slice(0, 2).map((x, i) => (
-              <div key={`${cid}-${i}`} className="muted">{data.sources.get(x.sourceId)?.abbreviation ?? data.sources.get(x.sourceId)?.title}{x.locator ? ` ${x.locator}` : ''}</div>
-            ));
-          })}
+          <div className="t-how">{TIER_LABEL[hover.link.tier]} · {tierCount(hover.link.rel.citationCount)}</div>
         </div>
       )}
 
-      {selectedId && data.people.get(selectedId) && (
-        <Pane
-          data={data}
-          person={data.people.get(selectedId)!}
-          rootName={root?.given ?? root?.name ?? ''}
-          onClose={() => setHash('')}
-          onSelect={select}
-          onShowPath={showPath}
-          onOpenMedia={(id, region) => setMediaOpen({ id, region })}
-        />
-      )}
-      {aboutOpen && (
-        <About
-          data={data}
-          calm={calm}
-          onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
-          onClose={() => setAboutOpen(false)}
-        />
-      )}
       {mediaOpen && data.media.get(mediaOpen.id) && (
         <Lightbox media={data.media.get(mediaOpen.id)!} initialRegion={mediaOpen.region} onClose={() => setMediaOpen(null)} />
       )}
@@ -276,19 +301,20 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   );
 }
 
-function Legend() {
+/** How the lines are drawn, in a recessed panel at the bottom-left of the stone. */
+function Key() {
   const tiers = ['documented', 'published', 'compiled', 'tradition', 'legend'] as const;
   return (
-    <div className="legend" aria-label="Line styles">
+    <div className="key" aria-label="What the lines mean">
       {tiers.map((t) => (
-        <span key={t} className="legend-item">
-          <svg width="34" height="10"><line x1="2" x2="32" y1="5" y2="5" className={`link tier-${t}`} /></svg>
+        <span key={t} className="key-item">
+          <svg width="30" height="10" aria-hidden="true"><line x1="2" x2="28" y1="5" y2="5" className={`link tier-${t}`} /></svg>
           {TIER_LABEL[t]}
         </span>
       ))}
-      <span className="legend-item">
-        <svg width="34" height="10"><line x1="2" x2="32" y1="5" y2="5" className="link tier-compiled ghost" /></svg>
-        Alternate
+      <span className="key-item">
+        <svg width="30" height="10" aria-hidden="true"><line x1="2" x2="28" y1="5" y2="5" className="link tier-compiled ghost" /></svg>
+        Other version
       </span>
     </div>
   );
