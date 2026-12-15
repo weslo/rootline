@@ -41,6 +41,20 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
   const altParents = parentRels.filter((r) => r.status !== 'preferred');
+  // each disagreeing version sits directly under the preferred fact it contests (same kind and
+  // subject, nearest in date); a version with nothing to contest goes under Other versions
+  const versionsOf = new Map<string, BundleClaim[]>();
+  const unmatched: BundleClaim[] = [];
+  for (const v of contested) {
+    const same = preferred.filter((c) => c.kind === v.kind && c.subject === v.subject);
+    if (!same.length) {
+      unmatched.push(v);
+      continue;
+    }
+    const gap = (c: BundleClaim) => Math.abs((c.sortKey ?? 0) - (v.sortKey ?? 0));
+    const near = same.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+    versionsOf.set(near.id, [...(versionsOf.get(near.id) ?? []), v]);
+  }
   const stories = p.storyIds.map((id) => data.stories.get(id)!).filter(Boolean);
   const media = p.mediaIds.map((id) => data.media.get(id)!).filter(Boolean);
   const badges = p.tags.filter((t) => data.b.meta.badges[t]);
@@ -98,17 +112,17 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
           {preferred.length === 0 && <p className="muted">No dates or places are recorded for this person yet.</p>}
           <ol className="facts">
             {preferred.map((c) => (
-              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} also={corroboration(c)} />
+              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} also={corroboration(c)} versions={versionsOf.get(c.id)} />
             ))}
           </ol>
         </section>
 
-        {(contested.length > 0 || altParents.length > 0) && (
+        {(unmatched.length > 0 || altParents.length > 0) && (
           <section>
             <h3>Other versions</h3>
             <p className="lede">The sources disagree here. Every version is kept.</p>
             <ol className="facts">
-              {contested.map((c) => (
+              {unmatched.map((c) => (
                 <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
               ))}
             </ol>
@@ -216,7 +230,16 @@ function TierLine() {
   );
 }
 
-function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; onSelect: (id: string) => void; also?: BundleCitation[]; disagree?: boolean }) {
+/** How a disagreeing version is introduced, by how sure its evidence is. */
+const SAYS: Record<Tier, string> = {
+  documented: 'Another record says',
+  published: 'A published account says',
+  compiled: 'A family tree says',
+  tradition: 'Family tradition says',
+  legend: 'A family story says',
+};
+
+function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; onSelect: (id: string) => void; also?: BundleCitation[]; versions?: BundleClaim[]; disagree?: boolean }) {
   const what = [c.dateText, c.place, c.value].filter(Boolean).join(', ');
   let label = KIND_LABEL[c.kind] ?? c.kind;
   // a marriage names the spouse, so it is told in one place
@@ -250,6 +273,34 @@ function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], disagree }:
           </li>
         )}
       </ul>
+      {versions.length > 0 && (
+        <div className="versions">
+          <p className="versions-lede">
+            <DisagreeIcon size={18} />
+            The sources disagree here. Every version is kept.
+          </p>
+          {versions.map((v) => (
+            <div key={v.id} className="version">
+              <p className="version-what">
+                {SAYS[v.tier]} {[v.dateText, v.place, v.value].filter(Boolean).join(', ') || 'something different'}
+                {v.status === 'disputed' ? ' (disputed)' : ''}
+              </p>
+              {(v.note || v.qualifierNote) && <div className="fact-note">{[v.qualifierNote, v.note].filter(Boolean).join(' ')}</div>}
+              <ul className="sources">
+                {v.citations.map((x, i) => (
+                  <Source key={i} cit={x} tier={v.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
+                ))}
+                {!v.citations.length && (
+                  <li className="source">
+                    <span className={`how tier-${v.tier}`} title={`${TIER_LABEL[v.tier]}: ${TIER_HELP[v.tier]}`}><TierLine /></span>
+                    <span className="uncited">No source recorded</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </li>
   );
 }

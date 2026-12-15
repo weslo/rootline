@@ -291,6 +291,13 @@ button { cursor: pointer; }
 .uncited { font-size: 14px; color: var(--ink-faint); font-style: italic; }
 .linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .disagree .fact-what { color: var(--ink-soft); }
+/* a disagreeing version, directly under the fact it contests */
+.versions { margin: 10px 0 0 calc(6.6em + 12px); padding-top: 8px; border-top: 1px dashed var(--rule); }
+.versions-lede { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 15px; color: var(--ink-soft); }
+.versions-lede .icon { color: var(--ink-soft); }
+.version { margin-top: 6px; }
+.version-what { margin: 0; font-size: 17px; color: var(--ink-soft); }
+.version .sources, .version .fact-note { margin-left: 0; }
 .alt-parent { margin-top: 10px; font-size: 17px; }
 .family { list-style: none; padding: 0; margin: 0; }
 .family li { display: grid; grid-template-columns: 6.6em 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule); }
@@ -394,7 +401,7 @@ button { cursor: pointer; }
   .pane-head h2 { font-size: 31px; }
   .pane-body { padding: 18px 18px 48px; }
   .fact-line, .family li { grid-template-columns: 1fr; gap: 0; }
-  .fact-note, .sources { margin-left: 0; }
+  .fact-note, .sources, .versions { margin-left: 0; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 13px; }
