@@ -3,6 +3,7 @@ import type { Tier } from '../../schema/records';
 import type { Indexed } from '../lib/data';
 import { TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon } from '../lib/icons';
+import { SocietyMark, societyOrder } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
 
@@ -80,7 +81,8 @@ export function Guide(props: {
   const rootName = root?.given ?? root?.name ?? 'The first person';
   // a count never parts from its noun at a line break
   const n = (v: number, one: string, many: string) => `${v.toLocaleString()}\u00a0${v === 1 ? one : many}`;
-  const badgeColors = [...new Set(Object.values(b.meta.badges).flatMap((x) => (x.color ? [x.color] : [])))].slice(0, 3);
+  // each society by its mark, the same shape and colour as on the plates
+  const societies = societyOrder(b.meta.badges).map((tag, i) => ({ tag, i, ...b.meta.badges[tag] }));
   return (
     <aside className={`pane guide${expanded ? ' expanded' : ''}`} aria-label="How to read this tree">
       {/* the band, handle and close stay at the top however far the guide is scrolled */}
@@ -180,14 +182,28 @@ export function Guide(props: {
               <span className="key-mark"><DisagreeIcon size={20} /></span>
               <span>The sources disagree about this person. Every version is kept.</span>
             </li>
-            {badgeColors.length > 0 && (
+            {societies.length > 0 && (
               <li>
-                <span className="key-mark dots">
-                  {badgeColors.map((c) => (
-                    <i key={c} style={{ background: c }} />
+                <span className="key-mark society">
+                  {societies.slice(0, 3).map((x) => (
+                    <SocietyMark key={x.tag} index={x.i} color={x.color} size={13} />
                   ))}
                 </span>
-                <span>Society memberships. Open the person to see their names.</span>
+                <span>
+                  Societies, marked along the plate's lower edge:{' '}
+                  {societies.map((x, k) => (
+                    <span key={x.tag} className="society-name">
+                      {/* the mark never parts from the first word of its name at a line break */}
+                      <span className="nowrap">
+                        <SocietyMark index={x.i} color={x.color} size={13} />
+                        {'\u00a0'}
+                        {x.label.split(' ')[0]}
+                      </span>
+                      {x.label.slice(x.label.split(' ')[0].length)}
+                      {k < societies.length - 1 ? ', ' : '.'}
+                    </span>
+                  ))}
+                </span>
               </li>
             )}
           </ul>

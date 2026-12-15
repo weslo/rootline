@@ -3,6 +3,7 @@ import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } fr
 import type { Tier } from '../../schema/records';
 import { citedRegion, type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
+import { SocietyMark, societyIndex } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
 
@@ -144,7 +145,8 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
             <div className="badges">
               {badges.map((t) => (
                 <span key={t} className="badge">
-                  <i style={{ background: data.b.meta.badges[t].color }} />
+                  {/* the society's mark, the same shape and colour as on the plate */}
+                  <SocietyMark index={societyIndex(data.b.meta.badges, t)} color={data.b.meta.badges[t].color} size={13} />
                   {data.b.meta.badges[t].label}
                 </span>
               ))}

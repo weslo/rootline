@@ -298,7 +298,6 @@ button { cursor: pointer; }
 .pane-head .living-note { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; padding: 4px 11px 4px 7px; border-radius: 99px; background: var(--card); border: 1px solid var(--rule); }
-.badge i { width: 12px; height: 12px; border-radius: 50%; }
 .pane-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
 .pbtn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: var(--radius);
@@ -441,7 +440,9 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 /* the marks found on and beside the plates, drawn as they appear */
 .key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }
 .key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
-.key-mark.dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
+.key-mark.society { gap: 5px; padding: 0 3px; }
+.society-name .society-mark-icon { display: inline-block; vertical-align: -1px; }
+.society-name .nowrap { white-space: nowrap; }
 .guide .sources-list li { font-size: 16px; }
 /* a setting is a row of its own, the whole of it a target: box (or menu), its name, what it does */
 .settings { border-top: 1px solid var(--rule); }
