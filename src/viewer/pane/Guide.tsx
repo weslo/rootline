@@ -60,7 +60,7 @@ export function Guide(props: {
         <section>
           <ul>
             <li>{rootName} is at the top. Each name further down is a generation further back, and each layer of stone is a period of history.</li>
-            <li>Tap a name to read about that person. Under each fact is the source it comes from; tap the source for the page reference, a quote, or the page itself.</li>
+            <li>Tap a name to read about that person. Under each fact is the source it comes from; tap the source for where to find it, a quote, and the document itself when there is one.</li>
             <li><strong>+12 more</strong> under a name means more ancestors are folded away. Tap it to open them.</li>
             <li><strong>×2</strong> means the same person is {rootName}'s ancestor along two different lines.</li>
             <li><span className="glyph"><DisagreeIcon size={17} /></span> on a name means the sources disagree about that person. Every version is kept.</li>

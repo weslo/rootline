@@ -360,7 +360,7 @@ function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, ver
 function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitation; tier: Tier; data: Indexed; onOpenMedia: (id: string, region?: string) => void; personId?: string }) {
   const [open, setOpen] = useState(false);
   const s = data.sources.get(cit.sourceId);
-  // pages that reproduce this source, opened at the row that names this person
+  // documents that reproduce this source, opened at the line that names this person
   const person = personId ? data.people.get(personId) : undefined;
   const pages = (s?.media ?? []).map((id) => data.media.get(id)!).filter(Boolean);
   const match = (title: string) => {
@@ -395,7 +395,7 @@ function Source({ cit, tier, data, onOpenMedia, personId }: { cit: BundleCitatio
           {!cit.mediaId &&
             pageHits.map((h) => (
               <button key={h.m.id} className="linkbtn" onClick={() => onOpenMedia(h.m.id, h.region!.label)}>
-                <PageIcon size={18} /> See the page: {h.m.title}
+                <PageIcon size={18} /> See the document: {h.m.title}
               </button>
             ))}
         </div>
