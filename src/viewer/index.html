@@ -6,8 +6,10 @@
     <title>Rootline</title>
     <meta name="rootline-head" content="" />
   </head>
-  <body>
-    <div id="root"><div class="boot">Loading the roots…</div></div>
+  <body style="margin: 0; background: #22272b">
+    <!-- the boot state matches the app's own ("Loading the family"), styled inline so nothing flashes
+         white or unstyled before the stylesheet arrives -->
+    <div id="root"><div class="boot" style="display: grid; place-items: center; box-sizing: border-box; height: 100vh; height: 100dvh; padding: 24px; text-align: center; font: 400 24px/1.3 Marcellus, Optima, Candara, Palatino, serif; color: #c2c8cb; background: #22272b">Loading the family</div></div>
     <script type="module" src="./main.tsx"></script>
   </body>
 </html>
