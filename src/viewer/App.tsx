@@ -365,8 +365,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
         </div>
         <div className="controls">
-          <button className="hbtn wide-only" aria-pressed={showAlternates} onClick={() => setShowAlternates(!showAlternates)} title="Show or hide other possible parents">
-            <span>Other versions</span>
+          <button className="hbtn wide-only alt-toggle" aria-pressed={showAlternates} onClick={() => setShowAlternates(!showAlternates)} title="Show or hide other possible parents">
+            <span>Other possible parents</span>
           </button>
           <span className="hselect wide-only">
             <select value={lens} onChange={(e) => setLens(e.target.value)} aria-label="Highlight">
