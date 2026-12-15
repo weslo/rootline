@@ -33,6 +33,8 @@ export function indexBundle(b: Bundle): Indexed {
       add(partnersOf, r.b, r);
     }
   }
+  // the preferred version first, everywhere relatives are listed: a reader takes the first Father as the answer
+  for (const m of [parentsOf, childrenOf, partnersOf]) for (const rs of m.values()) rs.sort((x, y) => STATUS_RANK[x.status] - STATUS_RANK[y.status]);
   return {
     b,
     people: new Map(b.people.map((p) => [p.id, p])),
@@ -44,6 +46,8 @@ export function indexBundle(b: Bundle): Indexed {
     parentsOf, childrenOf, partnersOf,
   };
 }
+
+const STATUS_RANK: Record<BundleRelationship['status'], number> = { preferred: 0, alternate: 1, disputed: 2 };
 
 export const TIER_LABEL: Record<Tier, string> = {
   documented: 'Documented',

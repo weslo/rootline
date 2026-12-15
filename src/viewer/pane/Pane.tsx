@@ -124,14 +124,13 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
         <section>
           <h3>Family</h3>
           <ul className="family">
-            {parentRels.map((r) => (
-              <li key={r.id} className={r.status !== 'preferred' ? 'alt' : ''}>
+            {/* only the preferred parents here; other possible parents are listed once, under Other versions */}
+            {parentRels.filter((r) => r.status === 'preferred').map((r) => (
+              <li key={r.id}>
                 <span className="role">{role(r.a)}</span>
                 <span className="who">
                   <button className="namebtn" onClick={() => onSelect(r.a)}>{data.people.get(r.a)?.name}</button>
-                  {(r.status !== 'preferred' || r.qualifier !== 'biological') && (
-                    <small>{[r.status !== 'preferred' ? 'another version' : '', r.qualifier !== 'biological' ? r.qualifier : ''].filter(Boolean).join(', ')}</small>
-                  )}
+                  {r.qualifier !== 'biological' && <small>{r.qualifier}</small>}
                 </span>
               </li>
             ))}
