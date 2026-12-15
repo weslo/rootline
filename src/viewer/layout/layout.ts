@@ -27,6 +27,8 @@ export interface LayoutOptions {
   /** vertical pixels per generation inside an era */
   genPx: number;
   minEraPx: number;
+  /** 'tidy': centre parents over their subtrees; 'child': keep ancestors beside their child */
+  anchor: 'tidy' | 'child';
 }
 
 export const DEFAULT_LAYOUT: LayoutOptions = {
@@ -40,6 +42,7 @@ export const DEFAULT_LAYOUT: LayoutOptions = {
   gapX: 22,
   genPx: 150,
   minEraPx: 260,
+  anchor: 'child',
 };
 
 export interface LayoutNode {
@@ -230,6 +233,7 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
 
   const nodes: LayoutNode[] = [];
   const byId = new Map<string, LayoutNode>();
+  const tidyX = new Map<string, number>();
   h.each((d) => {
     const info = nodeInfo.get(d.data.id)!;
     const p = people.get(d.data.id)!;
@@ -241,6 +245,7 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
     };
     nodes.push(n);
     byId.set(n.id, n);
+    tidyX.set(n.id, n.x);
   });
 
   /* ---- enforce parents below children (clamp impossible chronology) ---- */
@@ -255,9 +260,27 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
     }
   });
 
-  /* ---- 2D compaction: stay as close as possible to the tidy-tree x, keep the
+  /* ---- child-anchored targets: the tidy tree fixes left-to-right ORDER (so
+     lines never cross), but each ancestor aims to sit just beside its child.
+     Compaction then spreads only where cards actually collide, so the top of
+     the tree stays compact and readable and the deep generations fan out. ---- */
+  if (opts.anchor === 'child') {
+    const half = (opts.cardW + opts.gapX) / 2;
+    h.eachBefore((d) => {
+      if (!d.parent) return;
+      const child = byId.get(d.parent.data.id)!;
+      const self = byId.get(d.data.id)!;
+      const sibs = d.parent.children ?? [];
+      const i = sibs.indexOf(d);
+      const side = sibs.length === 1 ? 0 : i === 0 ? -1 : i === sibs.length - 1 ? 1 : 0;
+      // keep the tidy order as a tie-breaker by nudging toward the tidy x
+      self.x = child.x + side * half + (self.x - child.x) * 0.02;
+    });
+  }
+
+  /* ---- 2D compaction: stay as close as possible to the target x, keep the
      left-to-right order, never let cards overlap (iterative projection) ---- */
-  compact(nodes, opts);
+  compact(nodes, opts, tidyX);
 
   const minX = Math.min(...nodes.map((n) => n.x)) - opts.cardW;
   const maxX = Math.max(...nodes.map((n) => n.x)) + opts.cardW;
@@ -282,8 +305,9 @@ const ROW_GAP = 18;
  * cards that overlap vertically, keeping the tidy-tree order. Pairwise
  * projection (both nodes move half the deficit), then one guaranteeing sweep.
  */
-export function compact(nodes: LayoutNode[], opts: LayoutOptions) {
-  const sorted = [...nodes].sort((a, c) => a.x - c.x || a.depth - c.depth);
+export function compact(nodes: LayoutNode[], opts: LayoutOptions, order?: Map<string, number>) {
+  const ox = (n: LayoutNode) => order?.get(n.id) ?? n.x;
+  const sorted = [...nodes].sort((a, c) => ox(a) - ox(c) || a.depth - c.depth);
   const target = sorted.map((n) => n.x);
   const minDx = opts.cardW + opts.gapX;
   const vSpan = opts.cardH + ROW_GAP;
