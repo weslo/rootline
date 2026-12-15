@@ -294,6 +294,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
 function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject<HTMLElement | null>, personId: string) {
   const [titled, setTitled] = useState(false);
   const measure = useRef(() => {});
+  const reobserve = useRef(() => {});
   useEffect(() => {
     const pane = paneRef.current;
     const head = headRef.current;
@@ -312,6 +313,11 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
         { root: pane, rootMargin: `-${h}px 0px 0px 0px` },
       );
       io.observe(head);
+    };
+    // observing again makes the observer report the name's current state afresh
+    reobserve.current = () => {
+      io?.unobserve(head);
+      io?.observe(head);
     };
     const room = () => {
       const band = top.getBoundingClientRect();
@@ -352,8 +358,13 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
       window.removeEventListener('resize', onResize);
     };
   }, [paneRef, headRef]);
-  // a new person starts at the top, name in view
-  useEffect(() => setTitled(false), [personId]);
+  // a new person starts at the top, name in view; the panel may reset its scroll and come back
+  // down within one frame (a step along a traced line), which the observer would never see as a
+  // change, so it is asked to report afresh
+  useEffect(() => {
+    setTitled(false);
+    reobserve.current();
+  }, [personId]);
   // measure again as the name appears: the furniture may have moved since
   useEffect(() => {
     if (titled) measure.current();
