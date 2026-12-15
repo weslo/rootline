@@ -253,6 +253,18 @@ button { cursor: pointer; }
 .pane-top { position: sticky; top: 0; z-index: 3; height: var(--pane-sticky-h); }
 .pane-band { position: relative; height: 100%; overflow: hidden; background: var(--slate-800); }
 .pane-band svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the person's name, small, in the band once their heading has scrolled up under it (Pane.tsx
+   measures --title-l and --title-r to keep it between what sits on the band's left and the close).
+   One line, cut short with an ellipsis, never wrapped */
+.pane .pane-title {
+  position: absolute; top: 0; left: var(--title-l, var(--pane-pad-x)); right: var(--title-r, 66px); height: 100%; margin: 0;
+  font-family: var(--font-display); font-size: 18px; letter-spacing: .02em; line-height: var(--pane-sticky-h); color: var(--cut);
+  white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: opacity .2s var(--ease-out), transform .3s var(--ease-out), visibility 0s .2s;
+}
+.pane.titled .pane-title { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pane .pane-title.placeholder { font-style: italic; color: var(--cut-dim); }
 /* a column, so the × (after the name in the reading order) can be drawn first, up in the band */
 .pane-body { display: flex; flex-direction: column; padding: var(--pane-pad-top) var(--pane-pad-x) 56px; }
 /* the round close control: a 44px target around a 36px slate disc */
@@ -461,7 +473,11 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
     display: block; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; width: min(176px, 46%); height: var(--pane-sticky-h);
     border: 0; background: transparent; touch-action: none; cursor: grab;
   }
-  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 12px auto 0; border-radius: 99px; background: color-mix(in srgb, var(--cut) 75%, transparent); }
+  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 12px auto 0; border-radius: 99px; background: color-mix(in srgb, var(--cut) 75%, transparent); transition: transform .3s var(--ease-out); }
+  /* with the name in the band, the handle's grip (centred in the band, as a button centres what
+     it holds) moves up to the band's top edge and the name sits beneath it */
+  .pane.titled .sheet-grabber::before { transform: translateY(-19px); }
+  .pane .pane-title { top: 6px; height: auto; line-height: 36px; }
   .sheet-grabber:active { cursor: grabbing; }
   .pane.dragging { transition: none; }
   .lightbox-inner { grid-template-columns: 1fr; }

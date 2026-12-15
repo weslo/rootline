@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
 import { citedRegion, type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
@@ -32,6 +32,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const [expanded, setExpanded] = useState(false);
   const paneRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
+  const titled = useBandTitle(paneRef, headRef, p.id);
   const opener = useRef<HTMLElement | SVGElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -108,10 +109,12 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   );
 
   return (
-    <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
-      {/* the band, handle and close stay at the top however far the panel is scrolled */}
+    <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}${titled ? ' titled' : ''}`} aria-label={p.name}>
+      {/* the band, handle and close stay at the top however far the panel is scrolled; once the
+          name has scrolled up under the band, the band says it (the heading stays the one read out) */}
       <div className="pane-top">
         <EraBand era={era} />
+        <p className={`pane-title${p.placeholder ? ' placeholder' : ''}`} aria-hidden="true">{p.name}</p>
         <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
       </div>
       <div className="pane-body">
@@ -275,6 +278,73 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
       </div>
     </aside>
   );
+}
+
+/**
+ * Whether the person's name has scrolled up out of sight under the panel's sticky band, so the
+ * band should say it. The band's own furniture is left clear: what the stage sets on the band's
+ * left (the key to the lines, a highlight's chip) and the close on its right are measured into
+ * --title-l and --title-r on the panel, which place the name between them.
+ */
+function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject<HTMLElement | null>, personId: string) {
+  const [titled, setTitled] = useState(false);
+  const measure = useRef(() => {});
+  useEffect(() => {
+    const pane = paneRef.current;
+    const head = headRef.current;
+    const top = pane?.querySelector<HTMLElement>('.pane-top');
+    if (!pane || !head || !top || typeof IntersectionObserver === 'undefined') return;
+    let io: IntersectionObserver | undefined;
+    let bandH = -1;
+    const watch = () => {
+      const h = top.offsetHeight;
+      if (h === bandH) return;
+      bandH = h;
+      io?.disconnect();
+      // the panel less its band: the name counts as gone once all of it is under the band
+      io = new IntersectionObserver(
+        ([e]) => setTitled(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0)),
+        { root: pane, rootMargin: `-${h}px 0px 0px 0px` },
+      );
+      io.observe(head);
+    };
+    const room = () => {
+      const band = top.getBoundingClientRect();
+      if (!band.width) return;
+      let left = 0;
+      for (const el of pane.parentElement?.children ?? []) {
+        if (el === pane || el.matches('.pane, .scene')) continue;
+        const r = el.getBoundingClientRect();
+        // anything else on the stage that sits over the band's left half
+        if (r.width && r.left < band.left + band.width / 2 && r.right > band.left) left = Math.max(left, r.right - band.left);
+      }
+      const close = pane.querySelector('.pane-close')?.getBoundingClientRect();
+      pane.style.setProperty('--title-l', left ? `${Math.ceil(left + 14)}px` : '');
+      pane.style.setProperty('--title-r', close?.width ? `${Math.ceil(band.right - close.left + 10)}px` : '');
+    };
+    measure.current = room;
+    const onResize = () => {
+      watch();
+      room();
+    };
+    onResize();
+    // the stage's band furniture comes and goes (a highlight turned on, How to read closed)
+    const mo = new MutationObserver(room);
+    if (pane.parentElement) mo.observe(pane.parentElement, { childList: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      io?.disconnect();
+      mo.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [paneRef, headRef]);
+  // a new person starts at the top, name in view
+  useEffect(() => setTitled(false), [personId]);
+  // measure again as the name appears: the furniture may have moved since
+  useEffect(() => {
+    if (titled) measure.current();
+  }, [titled]);
+  return titled;
 }
 
 /** The head of the panel: a plain sample of the person's layer of stone. */
