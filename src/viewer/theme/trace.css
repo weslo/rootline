@@ -99,8 +99,14 @@
 .lens-key .sw-faded { opacity: .3; }
 .lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-stop { margin-left: auto; }
+/* on a wide screen the key stays to hand while someone is open, in the corner beside
+   the panel; How to read, once open, is the key itself */
+@media (min-width: 901px) {
+  .app.has-pane .stage-dock .key-btn { display: inline-flex; }
+  .app.guide-open .stage-dock .key-btn { display: none; }
+}
 @media (max-width: 900px) {
-  /* the sheet covers this corner */
+  /* the sheet covers this corner; How to read stays in the header */
   .app.has-pane .stage-dock { display: none; }
 }
 

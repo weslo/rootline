@@ -463,7 +463,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
-      className={`app${selectedId || guideOpen ? ' has-pane' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
+      className={`app${selectedId || guideOpen ? ' has-pane' : ''}${guideOpen ? ' guide-open' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
       onPointerMove={(e) => {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
