@@ -44,10 +44,11 @@ type Box = [number, number, number, number];
 /** the forms an era name takes, widest first: name and years; the name alone; the name alone, set narrower */
 const ERA_FIT = ['', ' era-compact', ' era-compact era-small'];
 
-/** where a far-zoom surname sits on screen, for its dot at (sx, sy) (see .surname-text) */
+/** where a far-zoom surname sits on screen for its dot at (sx, sy): centred just above
+ *  it (17px letters, baseline 0.62em up; see SurnameLabel), clear of the dot itself */
 function surnameBox(n: LayoutNode, sx: number, sy: number): Box {
   const w = (familyName(n.person)?.length ?? 4) * 9.6 + 10;
-  return [sx - w / 2, sy - 11, sx + w / 2, sy + 11];
+  return [sx - w / 2, sy - 24, sx + w / 2, sy - 5];
 }
 
 const LOD = [
@@ -871,7 +872,8 @@ const LinkPath = memo(function LinkPath(props: {
 const SurnameLabel = memo(function SurnameLabel({ node, pos }: { node: LayoutNode; pos: Pos }) {
   return (
     <motion.g style={{ x: pos.x, y: pos.y }} className={`surname${node.ghost ? ' ghost' : ''}`} data-id={node.id}>
-      <text className="surname-text" textAnchor="middle" dy="0.35em">
+      {/* above its dot, not on it: the baseline sits 0.62em up, so the letters clear the dot */}
+      <text className="surname-text" textAnchor="middle" dy="-0.62em">
         {familyName(node.person)}
       </text>
     </motion.g>
