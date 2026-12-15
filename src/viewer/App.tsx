@@ -464,6 +464,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
    *  other possible parents */
   const relationOf = (p: BundlePerson) =>
     p.relation && p.relation !== 'root' ? `${p.reach === 'alternate' ? 'possibly ' : ''}${root?.given ?? root?.name}'s ${p.relation}` : '';
+  const openKey = () => {
+    setGuideAtKey(true);
+    setGuideOpen(true);
+  };
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
@@ -621,11 +625,19 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         {/* docked in the corner, like the header: the scene keeps era names and focused plates clear of it */}
         <div className="stage-dock">
           {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
-          <button className="key-btn" onClick={() => { setGuideAtKey(true); setGuideOpen(true); }}>
+          <button className="key-btn" onClick={openKey}>
             <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
             What the lines mean
           </button>
         </div>
+        {/* on a wide screen, with someone open, the key moves up onto the panel's slate
+            band, clear of the plates the panel's framing sets in the corner */}
+        {selectedId && !guideOpen && (
+          <button className="key-btn key-btn-band" onClick={openKey}>
+            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
+            What the lines mean
+          </button>
+        )}
 
         {selectedId && data.people.get(selectedId) && (
           <Pane

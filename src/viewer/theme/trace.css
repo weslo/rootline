@@ -99,11 +99,17 @@
 .lens-key .sw-faded { opacity: .3; }
 .lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-stop { margin-left: auto; }
-/* on a wide screen the key stays to hand while someone is open, in the corner beside
-   the panel; How to read, once open, is the key itself */
+/* on a wide screen the key stays to hand while someone is open: on the panel's slate
+   band (64px, its sticky top), left of the close, rather than in the corner of the
+   stone where the panel's framing sets plates; How to read, once open, is the key */
+.key-btn-band { display: none; }
 @media (min-width: 901px) {
-  .app.has-pane .stage-dock .key-btn { display: inline-flex; }
-  .app.guide-open .stage-dock .key-btn { display: none; }
+  .app.has-pane .key-btn.key-btn-band {
+    display: inline-flex; top: 10px; bottom: auto; left: calc(100% - var(--pane-w) + 18px); z-index: 11;
+    background: color-mix(in srgb, var(--slate-950) 60%, transparent); box-shadow: none;
+    animation: pane-in .35s var(--ease-out);
+  }
+  .app.has-pane .key-btn.key-btn-band:hover { background: var(--slate-950); }
 }
 @media (max-width: 900px) {
   /* the sheet covers this corner; How to read stays in the header */
