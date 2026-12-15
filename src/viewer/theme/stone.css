@@ -96,6 +96,21 @@
    edge (set ragged-left), else the name without its years, then the name set
    narrower. The narrow form keeps the 14px floor and gives up tracking, not size. */
 .era-label.era-right { text-align: right; }
+/* Lines run behind the names, not through them: each name sits on a soft backing of
+   its own stratum (Scene.tsx sets --era-fill), at the lighter top of the layer's
+   face, feathered at every edge so it reads as stone, not as a box. The lines pass
+   under it and show again beyond it. */
+.era-label { isolation: isolate; }
+.era-label::before {
+  content: ''; position: absolute; inset: -5px -14px -6px -14px; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--era-fill, var(--slate-900)) 96%, #fff);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent), linear-gradient(to bottom, transparent, #000 6px, #000 calc(100% - 6px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent), linear-gradient(to bottom, transparent, #000 6px, #000 calc(100% - 6px), transparent);
+  mask-composite: intersect;
+}
+/* the legendary layers lie under the mist */
+.era-label.era-mist::before { background: color-mix(in srgb, var(--era-fill, var(--slate-900)) 84%, var(--mist)); }
 .era-label.era-compact .era-years { display: none; }
 .era-label.era-small .era-name { font-size: 14px; letter-spacing: .06em; }
 

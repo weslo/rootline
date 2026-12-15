@@ -1,5 +1,5 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { type CSSProperties, memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
@@ -1318,8 +1318,9 @@ export function Scene(props: Props) {
         </g>
       </svg>
       <div ref={eraRef} className="era-rail" aria-hidden="true">
+        {/* each name on a soft backing of its own stratum, so a line running behind it passes under it */}
         {layout.bands.map((b) => (
-          <div key={b.era.id} className={`era-label${b.era.mist ? ' era-mist' : ''}`}>
+          <div key={b.era.id} className={`era-label${b.era.mist ? ' era-mist' : ''}`} style={{ '--era-fill': `var(--stratum-${stratumOf(b.index)})` } as CSSProperties}>
             <span className="era-name">{b.era.label}</span>
             <span className="era-years">{eraYears(b.era.from, b.era.to)}</span>
           </div>
