@@ -57,6 +57,9 @@ const CLEAR_BELOW = 12;
 const TUCK = 0.24;
 /** on narrow screens a traced run may overhang the sides by this share of a plate's width */
 const SLACK = 0.18;
+/** when the reader last pressed Tab: only focus moved by Tab brings a plate into view,
+ *  never focus a panel hands back to its opener when it closes */
+let tabbedAt = -Infinity;
 
 export function Scene(props: Props) {
   const { layout, data, reducedMotion } = props;
@@ -157,8 +160,13 @@ export function Scene(props: Props) {
     };
     window.addEventListener('resize', remeasure);
     void document.fonts?.ready.then(remeasure);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') tabbedAt = performance.now();
+    };
+    document.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('resize', remeasure);
+      document.removeEventListener('keydown', onKey, true);
       cameraRef.current?.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -312,6 +320,25 @@ export function Scene(props: Props) {
     const sheetH = h * (peek ? 0.36 : 0.64);
     return { w, h: h - sheetH, paneW: 0, sheetH };
   };
+
+  /** keyboard focus on a plate (or its "+N more") outside the open stone slides it into view */
+  const revealRef = useRef<(el: Element) => void>(() => {});
+  revealRef.current = (el: Element) => {
+    const cam = cameraRef.current;
+    const svg = svgRef.current;
+    if (!cam || !svg) return;
+    const face = el.matches('.person') ? el.querySelector('.card-bg') : el;
+    let r = (face ?? el).getBoundingClientRect();
+    if (!r.width) r = el.getBoundingClientRect();
+    const s = svg.getBoundingClientRect();
+    const a = openStone();
+    const m = 24;
+    const [left, right, top, bottom] = [s.left + m, s.left + a.w - m, s.top + m, s.top + a.h - m];
+    const dx = r.left < left ? left - r.left : r.right > right ? right - r.right : 0;
+    const dy = r.top < top ? top - r.top : r.bottom > bottom ? bottom - r.bottom : 0;
+    if (dx || dy) void cam.panBy(dx, dy, 320);
+  };
+  const onReveal = useMemo(() => (el: Element) => revealRef.current(el), []);
 
   /** how far below a person (world units) their lowest drawn preferred parent sits */
   const parentsDrop = (id: string) => {
@@ -571,6 +598,7 @@ export function Scene(props: Props) {
                 onSelect={props.onSelect}
                 onHover={props.onHover}
                 onToggle={props.onToggle}
+                onReveal={onReveal}
               />
             ))}
           </g>
@@ -662,6 +690,7 @@ const PersonNode = memo(function PersonNode(props: {
   onSelect: (id: string) => void;
   onHover: (id: string | undefined) => void;
   onToggle: (id: string, open: boolean) => void;
+  onReveal: (el: Element) => void;
 }) {
   const { node, pos, cardW: w, cardH: h } = props;
   const p = node.person;
@@ -708,6 +737,11 @@ const PersonNode = memo(function PersonNode(props: {
       aria-label={`${p.name}${p.relation && p.relation !== 'root' ? `, ${p.relation}` : ''}`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') props.onSelect(node.id);
+      }}
+      onFocus={(e) => {
+        // only for focus the reader moved with Tab: a tap focuses too, and a closing
+        // panel hands focus back to its plate, and neither should move the view
+        if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
       }}
     >
       <g className="lift">
