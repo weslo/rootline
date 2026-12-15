@@ -3,9 +3,15 @@ import type { BundleMedia } from '../../schema/bundle';
 import { CloseIcon, ZoomIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
 
-/** Document viewer: the page beside its transcription; pointing at a line outlines it on the page. */
+/** Document viewer: the page beside its transcription. Pointing at a line, or tapping it (on the
+ *  page or in the transcription), marks the same line in both; a tap holds it until tapped again. */
 export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia; onClose: () => void; initialRegion?: string }) {
-  const [active, setActive] = useState<string | undefined>(initialRegion);
+  const [held, setHeld] = useState<string | undefined>(initialRegion);
+  const [pointed, setPointed] = useState<string | undefined>();
+  const active = pointed ?? held;
+  const toggle = (label: string) => setHeld((h) => (h === label ? undefined : label));
+  // hover previews a line for a mouse; a tap leaves no hover behind, so touch only holds
+  const point = (label?: string) => (e: { pointerType: string }) => e.pointerType === 'mouse' && setPointed(label);
   const [showRegions, setShowRegions] = useState(true);
   const [zoom, setZoom] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -39,8 +45,9 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
                 key={r.label}
                 className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
                 style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
-                onPointerEnter={() => setActive(r.label)}
-                onPointerLeave={() => setActive(undefined)}
+                onPointerEnter={point(r.label)}
+                onPointerLeave={point(undefined)}
+                onClick={() => toggle(r.label)}
                 title={r.text ?? r.label}
               />
             ))}
@@ -63,9 +70,16 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
               </div>
               {lines.length > 0
                 ? lines.map((r) => (
-                    <p key={r.label} className={`tx-line${active === r.label ? ' active' : ''}`} onPointerEnter={() => setActive(r.label)} onPointerLeave={() => setActive(undefined)}>
+                    <button
+                      key={r.label}
+                      className={`tx-line${active === r.label ? ' active' : ''}`}
+                      aria-pressed={held === r.label}
+                      onPointerEnter={point(r.label)}
+                      onPointerLeave={point(undefined)}
+                      onClick={() => toggle(r.label)}
+                    >
                       {r.text}
-                    </p>
+                    </button>
                   ))
                 : media.transcription!.split('\n').map((l, i) => <p key={i} className="tx-line">{l}</p>)}
             </div>
@@ -73,9 +87,17 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
           {others.length > 0 && (
             <ul className="regions-list">
               {others.map((r) => (
-                <li key={r.label} className={active === r.label ? 'active' : ''} onPointerEnter={() => setActive(r.label)} onPointerLeave={() => setActive(undefined)}>
-                  <strong>{r.label}</strong>
-                  {r.text ? `: ${r.text}` : ''}
+                <li key={r.label}>
+                  <button
+                    className={`region-item${active === r.label ? ' active' : ''}`}
+                    aria-pressed={held === r.label}
+                    onPointerEnter={point(r.label)}
+                    onPointerLeave={point(undefined)}
+                    onClick={() => toggle(r.label)}
+                  >
+                    <strong>{r.label}</strong>
+                    {r.text ? `: ${r.text}` : ''}
+                  </button>
                 </li>
               ))}
             </ul>
