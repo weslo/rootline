@@ -256,6 +256,17 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     stepped.current = currentId;
     fn();
   };
+  // counted from the first person, as the relation is
+  const generationsBack = `${at} generation${at === 1 ? '' : 's'} back from ${rootName}`;
+  const cur = data.people.get(currentId);
+  /** what a screen reader hears at each step: who, how related, and how far back */
+  const heard = !cur || n < 2
+    ? ''
+    : at === 0
+      ? `${cur.name}, back at the top of the line`
+      : [cur.name, cur.relation && cur.relation !== 'root' ? `${cur.reach === 'alternate' ? 'possibly ' : ''}${rootName}'s ${cur.relation}` : '', `${at} generation${at === 1 ? '' : 's'} back`]
+          .filter(Boolean)
+          .join(', ');
 
   return (
     <nav
@@ -263,13 +274,15 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
       className="trace-strip"
       aria-label={n > 1 ? `The line from ${rootName} back to ${label(oldest)}` : `A line back from ${rootName}`}
     >
+      {/* each step is said aloud: focus stays on the step pressed, so nothing else would say where it went */}
+      <p className="visually-hidden" aria-live="polite">{heard}</p>
       <div className="ts-head">
         <p className="ts-where">
           {n === 1
             ? `Follow ${rootName}'s line back, one generation at a time`
             : at === 0
               ? `Back at ${rootName}, at the top of the line`
-              : `Generation ${at + 1} of ${n} on the line to ${rootName}`}
+              : generationsBack}
         </p>
         {/* the way out stays with the strip, wherever the panel has scrolled to */}
         <button className="ts-hide" onClick={hide}>
