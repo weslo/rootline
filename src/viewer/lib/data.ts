@@ -49,6 +49,12 @@ export function indexBundle(b: Bundle): Indexed {
 
 const STATUS_RANK: Record<BundleRelationship['status'], number> = { preferred: 0, alternate: 1, disputed: 2 };
 
+/** Where the reading panel opens: at the side on wide screens, and on short ones (a phone on its
+ *  side, a desktop zoomed in) where a bottom sheet would leave only a strip of tree; otherwise as
+ *  a bottom sheet. The same test as base.css; use it wherever the panel's shape matters. */
+export const SIDE_PANEL_QUERY = '(min-width: 901px), (max-height: 500px)';
+export const sidePanel = () => typeof window !== 'undefined' && window.matchMedia(SIDE_PANEL_QUERY).matches;
+
 /** Surest first. */
 export const TIER_RANK: Record<Tier, number> = { documented: 0, published: 1, compiled: 2, tradition: 3, legend: 4 };
 

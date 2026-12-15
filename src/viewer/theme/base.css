@@ -454,8 +454,11 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .dev-stale { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: #7a2e20; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }
 
 /* ---------------------------------------------------------------- narrow screens */
+/* Below 900px wide the panel is a bottom sheet, unless the screen is short too (a phone on its
+   side, a desktop zoomed in): there a sheet would leave a strip of tree, so the panel stays at
+   the side (see the short-screen rules below). lib/data.ts SIDE_PANEL_QUERY says the same. */
 .sheet-grabber { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 501px) {
   :root { --pane-w: 100vw; }
   .pane {
     top: auto; left: 0; height: 64%; width: 100%; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .45);
@@ -526,6 +529,19 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .key-btn { left: 12px; bottom: 12px; }
   .lightbox { padding: 8px; }
   .lightbox-inner { --lb-pad: 12px; }
+}
+/* short screens: the tree needs the height. One row of header (title, search, Top, How to
+   read), and the panel at the side, at most a little over half the width, with a slimmer band */
+@media (max-height: 500px) {
+  :root { --pane-w: min(440px, 55vw); }
+  .topbar { display: flex; flex-wrap: nowrap; gap: 10px; min-height: 0; padding: 6px 12px; }
+  .brand { flex: 0 1 auto; gap: 8px; }
+  .brand-title { font-size: 15px; letter-spacing: .1em; white-space: nowrap; }
+  .brand .oak-mark { width: 26px; height: 26px; }
+  .search { order: 0; flex: 1 1 220px; min-width: 150px; max-width: 420px; margin-left: auto; }
+  .controls { display: flex; margin-left: 0; gap: 0; }
+  .pane { --pane-sticky-h: 56px; --close-top: 6px; --pane-pad-top: 16px; }
+  .pane-head h2 { font-size: 31px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
