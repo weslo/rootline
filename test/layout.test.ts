@@ -99,16 +99,16 @@ describe('layout', () => {
     expect(L.yearToY(1700)).toBeLessThan(L.yearToY(1650));
   });
 
-  it('puts each person inside the band of the era they lived in', async () => {
+  it('keeps every plate wholly inside the band of the era its person lived in', async () => {
     const b = await demoBundle();
     const L = computeLayout(b, { ...DEFAULT_LAYOUT, collapseDepth: 99 });
-    const placed = L.nodes.filter((n) => !n.clamped);
-    expect(placed.length).toBeGreaterThan(40);
-    for (const n of placed) {
+    expect(L.nodes.length).toBeGreaterThan(40);
+    for (const n of L.nodes) {
       const band = L.bands[n.eraIndex];
-      expect(n.y, n.id).toBeGreaterThanOrEqual(band.y0);
-      expect(n.y, n.id).toBeLessThanOrEqual(band.y1);
+      expect(n.y - DEFAULT_LAYOUT.cardH / 2, n.id).toBeGreaterThanOrEqual(band.y0);
+      expect(n.y + DEFAULT_LAYOUT.cardH / 2, n.id).toBeLessThanOrEqual(band.y1);
     }
+    for (let i = 1; i < L.bands.length; i++) expect(L.bands[i].y0).toBeCloseTo(L.bands[i - 1].y1);
   });
 
   it('finds the path to the root', async () => {

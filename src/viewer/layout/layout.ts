@@ -217,12 +217,15 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
   // map years against the bands' own bounds, shifted once by topPad (snapshot
   // first: the loop below moves the bands, and band 0 is stretched up to 0)
   const span = bands.map((b) => [b.y0 + topPad, b.y1 + topPad] as const);
+  // a whole plate fits inside its band: years map between the insets
+  const inset = opts.cardH / 2 + 12;
   const yearToY = (year: number) => {
     const i = eraIndexOf(year);
     const band = bands[i];
     const [y0, y1] = span[i];
     const t = (band.yearTop - year) / Math.max(1, band.yearTop - band.yearBottom);
-    return y0 + Math.min(1, Math.max(0, t)) * (y1 - y0);
+    const room = Math.max(0, y1 - y0 - 2 * inset);
+    return y0 + inset + Math.min(1, Math.max(0, t)) * room;
   };
   for (const band of bands) {
     band.y0 += topPad;
@@ -264,6 +267,25 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
       // flag only chronology that is impossible (a parent born after, or within
       // 12 years of, the child), not ordinary spacing between generations
       self.clamped = self.year > child.year - 12;
+    }
+  });
+
+  /* ---- grow any band whose generations were pushed past its bottom edge,
+     moving everything below it down by the same amount (gaps only widen) ---- */
+  let offset = 0;
+  bands.forEach((band, i) => {
+    band.y0 += i ? offset : 0;
+    band.y1 += offset;
+    let lowest = -Infinity;
+    for (const n of nodes) {
+      if (n.eraIndex !== i) continue;
+      n.y += offset;
+      lowest = Math.max(lowest, n.y + inset);
+    }
+    const over = lowest - band.y1;
+    if (over > 0) {
+      band.y1 += over;
+      offset += over;
     }
   });
 
