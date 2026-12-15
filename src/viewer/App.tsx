@@ -237,7 +237,25 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const topView = useRef<string | null>(null);
   const openedWith = useRef(selectedId);
   const pointer = useRef({ x: 0, y: 0 });
-
+  /** the kind of pointer that last touched the page: on a touch screen a tap on bare
+   *  stone is far more often a stray thumb than a wish to close the panel */
+  const lastPointer = useRef('');
+  useEffect(() => {
+    const on = (e: PointerEvent) => {
+      lastPointer.current = e.pointerType;
+    };
+    window.addEventListener('pointerdown', on, true);
+    return () => window.removeEventListener('pointerdown', on, true);
+  }, []);
+  /** the visit the viewer itself last asked for: any other change of person came from
+   *  the browser's Back or Forward (or a link) */
+  const ownVisit = useRef<string | null>(null);
+  /** the line each person was last open on this session, with the trace it belongs to */
+  const lineSeen = useRef(new Map<string, { line: string[]; token: number }>());
+  /** which trace the line belongs to; a new one for each Trace, kept as it is carried back */
+  const lineToken = useRef(0);
+  /** traces the reader put away with Hide the line: Back doesn't bring those back */
+  const putAway = useRef(new Set<number>());
 
   useEffect(() => safeStorage.set('alternates', JSON.stringify(showAlternates)), [showAlternates]);
 
@@ -266,9 +284,22 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   }, [selectedId, data]);
 
   // the gold line stays while the reader moves along it; opening someone off the
-  // line (or closing the panel) puts it away
+  // line (or closing the panel) puts it away. Back or Forward to someone who was on a
+  // line (a visit the viewer didn't make itself) brings that line back, gold and
+  // strip, unless the reader put it away with Hide the line.
   useEffect(() => {
-    if (path.length && (!selectedId || !path.includes(selectedId))) setPath([]);
+    const ours = ownVisit.current === (selectedId ?? '');
+    ownVisit.current = null;
+    if (selectedId && path.includes(selectedId)) return;
+    const seen = !ours && selectedId ? lineSeen.current.get(selectedId) : undefined;
+    if (seen && !putAway.current.has(seen.token) && seen.line.every((x) => data.people.has(x))) {
+      lineToken.current = seen.token;
+      // the whole line drawn again, from its far end down to the first person
+      const down = lineDown(data, seen.line[0]);
+      setExpanded((s) => withAll(s, down));
+      setCollapsed((s) => (down.some((x) => s.has(x)) ? new Set([...s].filter((x) => !down.includes(x))) : s));
+      setPath(seen.line);
+    } else if (path.length) setPath([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
@@ -326,15 +357,24 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     return () => window.removeEventListener('hashchange', check);
   }, [data]);
 
+  /** open someone (or close the panel, with ''), as the viewer's own visit */
+  const go = (id: string) => {
+    ownVisit.current = id;
+    setHash(id);
+  };
   // opening someone on the traced line keeps the line; anyone else puts it away (see above)
   const select = (id: string) => {
     // the tooltip belongs to the plate the pointer was on, not to where the view goes next
     setHover({});
-    setHash(id);
+    go(id);
   };
   const rootId = bundle.meta.rootId;
   // a line runs from the first person back; the first person alone starts one of their own
   const pathShown = !!selectedId && path.includes(selectedId) && (path.length > 1 || path[0] === rootId);
+  // remember the line each person is open on, for Back and Forward (see above)
+  useEffect(() => {
+    if (pathShown && selectedId) lineSeen.current.set(selectedId, { line: path, token: lineToken.current });
+  }, [pathShown, selectedId, path]);
   /** carry the line one generation further back, to a parent of its far end, and open them */
   const extend = (id: string) => {
     setPath((p) => (p.length && !p.includes(id) ? [id, ...p] : p));
@@ -348,6 +388,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   /** put the line away, and on narrow screens bring the person back above the sheet
    *  as it rises to its reading height */
   const hideLine = () => {
+    putAway.current.add(lineToken.current);
     setPath([]);
     if (narrow && selectedId) window.setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05), 80);
   };
@@ -355,6 +396,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     // the Trace button is a toggle
     if (id === selectedId && pathShown) return hideLine();
     const p = pathToRoot(bundle, id);
+    lineToken.current += 1;
     setPath(p);
     // let the glow start drawing, then frame the whole line; the first person on their
     // own is framed with their parents beneath, where the line will go
@@ -614,15 +656,19 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               const above = branchUp(data, id).filter((x) => x !== id);
               if (selectedId && above.includes(selectedId)) {
                 setPath([]);
-                setHash('');
+                go('');
               } else if (path.some((x) => above.includes(x))) setPath([]);
               setExpanded((s) => { const n = new Set(s); n.delete(id); return n; });
               setCollapsed((s) => (s.has(id) ? s : new Set([...s, id])));
             }
           }}
           onBackground={() => {
-            setPath([]);
-            if (selectedId) setHash('');
+            // a stray tap must never cost the reader their place: on a touch screen bare
+            // stone closes nothing, and with a mouse it closes the panel but never while a
+            // line is traced (only Hide the line puts a line away)
+            const touch = lastPointer.current ? lastPointer.current !== 'mouse' : window.matchMedia('(pointer: coarse)').matches;
+            if (touch || pathShown || !selectedId) return;
+            go('');
           }}
           handleRef={sceneRef}
         />
@@ -663,7 +709,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 onHide={hideLine}
               />
             }
-            onClose={() => setHash('')}
+            onClose={() => go('')}
             onSelect={open}
             onShowPath={showPath}
             onOpenMedia={(id, region) => setMediaOpen({ id, region })}
