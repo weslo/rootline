@@ -185,7 +185,7 @@ export function makeBundle(m: Model, cfg: RootlineConfig, opts: MakeBundleOption
         ? { text: formatGenDate(birthC.parsed, { yearOnly: isLiving }), year: birthC.parsed.year, place: isLiving ? undefined : birthC.place }
         : est && !isLiving ? { text: `about ${est.year}`, year: est.year, estimated: true } : undefined,
       death: deathC ? { text: deathC.parsed ? formatGenDate(deathC.parsed) : deathC.date ?? '', year: deathC.parsed?.year, place: deathC.place } : undefined,
-      generation: d.generation, paths: d.paths, reach: d.reach, relation: d.relation, relationNote: d.relationNote,
+      generation: d.generation, paths: d.paths, reach: d.reach,
       tier: d.tier,
       citationCount: ownClaimIds.reduce((n, cid) => n + (m.claims.get(cid)?.citations.length ?? 0), 0),
       claimIds: ownClaimIds,
