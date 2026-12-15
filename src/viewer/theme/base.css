@@ -166,7 +166,7 @@ button { cursor: pointer; }
 .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; }
 .person.clamped .card-dates { font-style: italic; }
 .badge-multi rect { fill: var(--slate-950); stroke: rgba(230, 226, 216, .45); stroke-width: 1.2; }
-.badge-multi text { font-family: var(--font-text); font-size: 13px; font-weight: 700; fill: var(--cut); }
+.badge-multi text { font-family: var(--font-text); font-size: 14px; font-weight: 700; fill: var(--cut); }
 /* sources disagree: a quiet mark cut into the face of the plate */
 .badge-conflict .bg { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linejoin: round; }
 .badge-conflict .mark { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
@@ -184,7 +184,7 @@ button { cursor: pointer; }
 .person.ghost .dot { fill: transparent; stroke: var(--cut-dim); }
 
 .alt-note rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-dasharray: 3 3; }
-.alt-note text { font-family: var(--font-text); font-size: 13px; fill: var(--cut); }
+.alt-note text { font-family: var(--font-text); font-size: 14px; fill: var(--cut); }
 .lod-far .alt-note { display: none; }
 
 /* semantic zoom */
