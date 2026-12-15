@@ -15,6 +15,8 @@ export interface SceneHandle {
   home: () => Promise<void>;
   /** fly to a person; `instant` jumps there (a link opened straight to someone) */
   focus: (id: string, k?: number, instant?: boolean) => Promise<void>;
+  /** slide a person into the open stone by the least it takes, at the zoom the reader chose */
+  reveal: (id: string) => void;
   /** animate the camera so all the given people fit on screen */
   /** if the people don't fit at reading size, frame `anchor` and the next few ids after it instead */
   fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number; anchor?: string }) => Promise<void>;
@@ -797,6 +799,10 @@ export function Scene(props: Props) {
   useImperativeHandle(props.handleRef, () => ({
     camera: () => cameraRef.current,
     worldPos,
+    reveal: (id: string) => {
+      const el = svgRef.current?.querySelector(`g.person[data-id="${CSS.escape(id)}"]`);
+      if (el) revealRef.current(el);
+    },
     home: async () => {
       const f = homeView();
       if (!f || !cameraRef.current) return;

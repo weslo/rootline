@@ -239,6 +239,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   /** the visit the viewer itself last asked for: any other change of person came from
    *  the browser's Back or Forward (or a link) */
   const ownVisit = useRef<string | null>(null);
+  /** the person just opened from the tree itself: the view keeps the reader's zoom */
+  const fromTree = useRef<string | null>(null);
   /** the line each person was last open on this session, with the trace it belongs to */
   const lineSeen = useRef(new Map<string, { line: string[]; token: number }>());
   /** which trace the line belongs to; a new one for each Trace, kept as it is carried back */
@@ -280,6 +282,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     if (selectedId) {
       const instant = !focusedOnce.current && selectedId === openedWith.current;
       focusedOnce.current = true;
+      // opened from the tree: no flight and no zoom, only a slide where the panel
+      // (or the sheet) would cover them
+      const tree = fromTree.current === selectedId;
+      fromTree.current = null;
+      if (tree) {
+        const t = setTimeout(() => sceneRef.current?.reveal(selectedId), 60);
+        return () => clearTimeout(t);
+      }
       // after the first-view framing has run (it waits a frame), then land or fly;
       // a step along a traced line frames that person and the line beneath them
       const t = setTimeout(() => {
@@ -714,7 +724,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           reducedMotion={reducedMotion}
           cardW={CARD_W}
           cardH={CARD_H}
-          onSelect={open}
+          onSelect={(id) => {
+            fromTree.current = id;
+            open(id);
+          }}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
