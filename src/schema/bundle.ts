@@ -37,7 +37,7 @@ export interface BundlePerson {
   reach: 'tree' | 'alternate' | 'detached';
   /** "9th great-grandfather" */
   relation?: string;
-  /** e.g. "via the alternate parents of Cora Fenwick" */
+  /** e.g. "through Cora Fenwick's other possible parents" */
   relationNote?: string;
   /** tier of the parentage link that connects them to the tree */
   tier: Tier;
