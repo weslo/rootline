@@ -169,7 +169,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
                   <svg className="sw-plate" width="30" height="19" aria-hidden="true">
                     <rect className={`sw-r sw-${t}`} x="2" y="2" width="26" height="15" rx="3" />
                   </svg>
-                  {{ documented: 'Documented', published: 'Published', compiled: 'Compiled', tradition: 'Family story', legend: 'Legend' }[t]}
+                  {TIER_LABEL[t]}
                 </li>
               ))}
             </>
