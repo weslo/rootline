@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { BundleMedia } from '../../schema/bundle';
 import { CloseIcon, ZoomIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
@@ -15,12 +15,45 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   const [showRegions, setShowRegions] = useState(true);
   const [zoom, setZoom] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // focus moves into the viewer on open, and back to what opened it (the source or thumbnail) on close
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  // While the viewer is open the rest of the page is inert (no focus, taps or screen reader), and
+  // focus moves into it; on close the page comes back and focus returns to what opened it (the
+  // source or thumbnail)
   useEffect(() => {
     const opener = currentFocus();
+    const made: Element[] = [];
+    for (let n: Element | null = dialogRef.current; n?.parentElement && n !== document.body; n = n.parentElement) {
+      for (const sib of n.parentElement.children) {
+        if (sib === n || sib.hasAttribute('inert') || sib instanceof HTMLScriptElement) continue;
+        sib.setAttribute('inert', '');
+        made.push(sib);
+      }
+    }
     closeRef.current?.focus();
-    return () => giveFocusBack(opener);
+    return () => {
+      for (const el of made) el.removeAttribute('inert');
+      giveFocusBack(opener);
+    };
   }, []);
+  // Tab past the last control comes round to the first, and Shift+Tab the other way
+  const loopFocus = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Tab' || !innerRef.current) return;
+    const items = [...innerRef.current.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => !el.matches(':disabled') && el.getClientRects().length > 0,
+    );
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || !innerRef.current.contains(at))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (at === last || !innerRef.current.contains(at))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -29,8 +62,8 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   const lines = media.regions.filter((r) => r.kind === 'line');
   const others = media.regions.filter((r) => r.kind !== 'line');
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={media.title} onClick={onClose}>
-      <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+    <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label={media.title} onClick={onClose} onKeyDown={loopFocus}>
+      <div ref={innerRef} className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
         <button ref={closeRef} className="close-btn lb-close" onClick={onClose} aria-label="Close the document">
           <CloseIcon />
         </button>
