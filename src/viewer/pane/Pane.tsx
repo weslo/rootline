@@ -360,13 +360,14 @@ function NoSource({ tier }: { tier: Tier }) {
   );
 }
 
-/** How a disagreeing version is introduced, by how sure its evidence is. */
+/** How a disagreeing version is introduced, by how sure its evidence is; tradition and legend
+ *  keep their tier words, as the key, the plates and the tags under each fact say them. */
 const SAYS: Record<Tier, string> = {
   documented: 'Another record says',
   published: 'A published account says',
   compiled: 'A family tree says',
   tradition: 'Family tradition says',
-  legend: 'A family story says',
+  legend: 'A legend says',
 };
 
 /** The fact in words; a value that opens with its own label ("Arrived · Arrived on the brig…")
