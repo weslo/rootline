@@ -305,12 +305,14 @@ button { cursor: pointer; }
 .fact-kind { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .fact-what { font-size: 18px; }
 .fact-note { margin: 4px 0 0 calc(var(--kind-w) + 12px); font-size: 15px; color: var(--ink-soft); }
-/* each source under its fact: how sure (line and word) in the label column, then the source itself */
-.sources { list-style: none; margin: 6px 0 0; padding: 0; }
-.source { display: grid; grid-template-columns: var(--kind-w) 1fr; column-gap: 12px; align-items: baseline; }
-.source > .source-detail { grid-column: 2; }
-.source + .source { margin-top: 4px; }
-.source-btn { display: inline; padding: 2px 0; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
+/* each source under its fact: how sure (line and word) in the label column, then the source
+   itself. The whole row is the button, at least 44px tall, so a finger can't miss it or hit the
+   next one; it still reads as a line of text with an underlined title */
+.sources { list-style: none; margin: 0; padding: 0; }
+.source-btn, .no-source { display: grid; grid-template-columns: var(--kind-w) 1fr; column-gap: 12px; align-items: baseline; align-content: center; }
+.source-btn { width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
+.no-source { padding: 6px 0; }
+.source > .source-detail { margin-left: calc(var(--kind-w) + 12px); }
 .source-btn .s-title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .source-btn:hover .s-title { text-decoration-color: var(--accent); }
 .source-btn .s-loc { color: var(--ink-soft); }
@@ -320,10 +322,10 @@ button { cursor: pointer; }
 .how.tier-compiled svg line, .key-list .tier-compiled line { stroke-dasharray: 4 3; }
 .how.tier-tradition svg line, .key-list .tier-tradition line { stroke-dasharray: 1 4; }
 .how.tier-legend svg line, .key-list .tier-legend line { stroke-dasharray: 1 6; }
-.source-detail { margin: 6px 0 8px; padding: 10px 12px; background: var(--card); border-radius: 4px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
+.source-detail { margin: 0 0 8px; padding: 10px 12px; background: var(--card); border-radius: 4px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
 .source-detail q { font-style: italic; }
 .uncited { font-size: 14px; color: var(--ink-faint); font-style: italic; }
-.linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .disagree .fact-what { color: var(--ink-soft); }
 /* a disagreeing version, directly under the fact it contests */
 .versions { margin-top: 12px; }
@@ -333,15 +335,19 @@ button { cursor: pointer; }
 .version { margin-top: 6px; }
 .version-what { margin-top: 0; margin-bottom: 0; font-size: 17px; color: var(--ink-soft); }
 .family { list-style: none; padding: 0; margin: 0; }
-.family li { padding: 9px 0; border-top: 1px solid var(--rule); }
+.family li { padding: 0 0 4px; border-top: 1px solid var(--rule); }
 .family li:first-child { border-top: 0; }
 .family .role { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .family .who { font-size: 18px; }
-.namebtn { border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left; }
+/* a name to open: underlined text, with a 44px-tall target around it */
+.namebtn {
+  display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: var(--ink);
+  text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left;
+}
 .namebtn:hover { text-decoration-color: var(--accent); }
-.family .who small { display: block; font-size: 14px; color: var(--ink-soft); }
+.family .who small { display: block; margin-top: -6px; font-size: 14px; color: var(--ink-soft); }
 /* another possible parent, directly under the parent it would replace */
-.kin-alt { margin-top: 8px; }
+.kin-alt { margin-top: 2px; }
 .kin-alt-what { margin: 0 0 0 calc(var(--kind-w) + 12px); font-size: 17px; color: var(--ink-soft); }
 .kin-alt-what small { display: block; font-size: 14px; }
 .family li.alt .namebtn, .kin-alt .namebtn { color: var(--ink-soft); }
@@ -459,9 +465,8 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .fact-line { grid-template-columns: 1fr; gap: 0; }
   .fact-note, .versions-lede, .version-what, .version .fact-note, .kin-alt-what { margin-left: 0; }
   /* one column: how sure (line and word) on a line of its own, the source beneath */
-  .source { display: block; }
-  .source .how { display: flex; margin-bottom: 1px; }
-  .source > .source-detail { margin-top: 6px; }
+  .source-btn, .no-source { grid-template-columns: 1fr; row-gap: 1px; padding: 4px 0; }
+  .source > .source-detail { margin-left: 0; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 13px; }

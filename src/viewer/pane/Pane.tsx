@@ -346,7 +346,7 @@ function TierTag({ tier }: { tier: Tier }) {
 
 function NoSource({ tier }: { tier: Tier }) {
   return (
-    <li className="source">
+    <li className="source no-source">
       <TierTag tier={tier} />
       <span className="uncited">No source recorded</span>
     </li>
@@ -439,7 +439,8 @@ function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, ver
   );
 }
 
-/** One source under a fact, in plain words; tap it for the reference, quote and page. */
+/** One source under a fact, in plain words; tap it (the whole row, how sure and all) for the
+ *  reference, quote and page. */
 function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
   cit: BundleCitation;
   tier: Tier;
@@ -466,10 +467,12 @@ function Source({ cit, tier, claimTier, data, onOpenMedia, personId }: {
   const detail = [s?.author, s?.year, s?.repository].filter(Boolean).join(' · ');
   return (
     <li className="source">
-      <TierTag tier={t} />
       <button className="source-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="s-title">{s?.title ?? cit.sourceId}</span>
-        {cit.locator ? <span className="s-loc">, {cit.locator}</span> : null}
+        <TierTag tier={t} />
+        <span className="s-text">
+          <span className="s-title">{s?.title ?? cit.sourceId}</span>
+          {cit.locator ? <span className="s-loc">, {cit.locator}</span> : null}
+        </span>
       </button>
       {open && (
         <div className="source-detail">
