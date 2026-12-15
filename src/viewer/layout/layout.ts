@@ -385,33 +385,3 @@ export function nearestLine(L: Layout, a: string, b: string): string[] {
   if (!L.byId.has(b)) return [];
   return linesFrom(L, a)(b)?.ids ?? [];
 }
-
-/** Ids on the preferred path from a person up to the root (for "show path"). */
-export function pathToRoot(b: Bundle, id: string): string[] {
-  const childrenOf = new Map<string, BundleRelationship[]>();
-  for (const r of b.relationships) if (r.type === 'parent-child') (childrenOf.get(r.a) ?? childrenOf.set(r.a, []).get(r.a)!).push(r);
-  const rootId = b.meta.rootId;
-  // BFS from id toward root over child links, preferring preferred links
-  const prev = new Map<string, string>();
-  const queue = [id];
-  const seen = new Set([id]);
-  while (queue.length) {
-    const cur = queue.shift()!;
-    if (cur === rootId) break;
-    const rels = (childrenOf.get(cur) ?? []).sort((x, y) => (x.status === 'preferred' ? 0 : 1) - (y.status === 'preferred' ? 0 : 1));
-    for (const r of rels) {
-      if (seen.has(r.b)) continue;
-      seen.add(r.b);
-      prev.set(r.b, cur);
-      queue.push(r.b);
-    }
-  }
-  if (!seen.has(rootId)) return [id];
-  const path = [rootId];
-  let cur = rootId;
-  while (cur !== id) {
-    cur = prev.get(cur)!;
-    path.push(cur);
-  }
-  return path.reverse();
-}

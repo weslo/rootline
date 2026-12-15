@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Indexed } from '../lib/data';
 import { CloseIcon } from '../lib/icons';
+import { bloodWord } from '../lib/kin';
 
 /** Arrows in the house icon family: 24px grid, 1.75 stroke, round joins. */
 function Arrow({ dir }: { dir: 'up' | 'down' }) {
@@ -21,10 +22,9 @@ function Chevron({ dir }: { dir: 'left' | 'right' }) {
 
 interface Props {
   data: Indexed;
-  /** the traced line as App keeps it: the person it was traced from first, the first person last */
+  /** the line as App keeps it: its far end first, the person it was followed back from last */
   path: string[];
   currentId: string;
-  rootName: string;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
   /** carry the line on one generation, past its far end, to this parent, and open them */
@@ -42,7 +42,7 @@ const COUNT_W = 66;
  * the line stays drawn and the camera follows. At the far end the line can be
  * carried on to that person's father or mother.
  */
-export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSelect, onExtend, onHide }: Props) {
+export function PathStrip({ data, path, currentId, reducedMotion, onSelect, onExtend, onHide }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const upRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +56,7 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
   /** a count just pressed (which end, and until when): if it goes once the row has
    *  moved, focus goes to the name now at that end rather than to the page */
   const paged = useRef<{ dir: number; until: number } | null>(null);
-  // read top-down, as the tree is drawn: the first person, then each generation back
+  // read top-down, as the tree is drawn: the person it starts from, then each generation back
   const line = [...path].reverse();
   const at = line.indexOf(currentId);
   const n = line.length;
@@ -256,32 +256,33 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     stepped.current = currentId;
     fn();
   };
-  // counted from the first person, as the relation is
-  const generationsBack = `${at} generation${at === 1 ? '' : 's'} back from ${rootName}`;
+  // counted from the person the line starts from
+  const start = line[0];
+  const generationsBack = `${at} generation${at === 1 ? '' : 's'} back from ${label(start)}`;
   const cur = data.people.get(currentId);
+  // a step along another possible parent's link is never stated as certain
+  const unsure = line.slice(1, at + 1).some((id, k) => (data.parentsOf.get(line[k]) ?? []).find((r) => r.a === id)?.status !== 'preferred');
   /** what a screen reader hears at each step: who, how related, and how far back */
   const heard = !cur || n < 2
     ? ''
     : at === 0
-      ? `${cur.name}, back at the top of the line`
-      : [cur.name, cur.relation && cur.relation !== 'root' ? `${cur.reach === 'alternate' ? 'possibly ' : ''}${rootName}'s ${cur.relation}` : '', `${at} generation${at === 1 ? '' : 's'} back`]
-          .filter(Boolean)
-          .join(', ');
+      ? `${cur.name}, where the line starts`
+      : `${cur.name}, ${unsure ? 'possibly ' : ''}${given(start)}'s ${bloodWord(at, 0, cur.sex)}, ${at} generation${at === 1 ? '' : 's'} back`;
 
   return (
     <nav
       ref={navRef}
       className="trace-strip"
-      aria-label={n > 1 ? `The line from ${rootName} back to ${label(oldest)}` : `A line back from ${rootName}`}
+      aria-label={n > 1 ? `The line from ${label(start)} back to ${label(oldest)}` : `A line back from ${label(start)}`}
     >
       {/* each step is said aloud: focus stays on the step pressed, so nothing else would say where it went */}
       <p className="visually-hidden" aria-live="polite">{heard}</p>
       <div className="ts-head">
         <p className="ts-where">
           {n === 1
-            ? `Follow ${rootName}'s line back, one generation at a time`
+            ? `Follow ${given(start)}'s line back, one generation at a time`
             : at === 0
-              ? `Back at ${rootName}, at the top of the line`
+              ? `Back at ${given(start)}, where the line starts`
               : generationsBack}
         </p>
         {/* the way out stays with the strip, wherever the panel has scrolled to */}
@@ -298,7 +299,7 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
             className="pbtn ts-step"
             aria-disabled={!up}
             onClick={up ? step(() => onSelect(up)) : undefined}
-            aria-label={up ? `Up the line, to ${label(up)}` : `Up the line: ${rootName} is at the top`}
+            aria-label={up ? `Up the line, to ${label(up)}` : `Up the line: it starts here, with ${label(start)}`}
           >
             <Arrow dir="up" />
             Up the line
@@ -360,7 +361,7 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
             <button
               className="ts-more ts-more-start"
               onClick={() => page(-1)}
-              aria-label={`${hidden.before} more ${hidden.before === 1 ? 'name' : 'names'}, nearer ${rootName}`}
+              aria-label={`${hidden.before} more ${hidden.before === 1 ? 'name' : 'names'}, nearer ${label(start)}`}
             >
               <Chevron dir="left" />
               {hidden.before} more

@@ -93,8 +93,6 @@ export function Guide(props: {
       .map((k) => KIND_LABEL[k] ?? k)
       .join(', ');
   const sources = [...b.sources].filter((s) => cited.get(s.id)).sort((x, y) => (cited.get(y.id) ?? 0) - (cited.get(x.id) ?? 0));
-  const root = data.people.get(b.meta.rootId);
-  const rootName = root?.given ?? root?.name ?? 'The first person';
   // a count never parts from its noun at a line break
   const n = (v: number, one: string, many: string) => `${v.toLocaleString()}\u00a0${v === 1 ? one : many}`;
   // each society by its mark, the same shape and colour as on the plates
@@ -126,9 +124,9 @@ export function Guide(props: {
 
         <section>
           <ul className="guide-lead">
-            <li>{rootName} is at the top. Further down is further back in time, and each layer of stone is a period of history.</li>
+            <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
-            <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold. On {rootName}, it reads <strong>Follow a line back</strong>.</li>
+            <li>Open a person and choose <strong>Follow a line back</strong> to walk back through their parents, one generation at a time, drawn in gold.</li>
             <li>With someone open, point at anyone else to see the nearest line between the two of them in gold, and how they are related.</li>
           </ul>
         </section>
@@ -158,7 +156,7 @@ export function Guide(props: {
             </li>
             <li>
               <LineSample cls="link in-path" />
-              <span><strong>Gold.</strong> The line you are tracing, and the person you opened.</span>
+              <span><strong>Gold.</strong> The person you opened, the line you are following, and the nearest line to anyone you point at.</span>
             </li>
           </ul>
           <h4>Plates</h4>

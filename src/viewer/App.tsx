@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
-import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom, pathToRoot } from './layout/layout';
+import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
 import { kinship } from './lib/kin';
 import { BookIcon, OakMark, SearchIcon } from './lib/icons';
@@ -388,9 +388,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     setHover({});
     go(id);
   };
-  const rootId = bundle.meta.rootId;
-  // a line runs from the first person back; the first person alone starts one of their own
-  const pathShown = !!selectedId && path.includes(selectedId) && (path.length > 1 || path[0] === rootId);
+  // a line runs back from the person it was followed from, who alone starts it
+  const pathShown = !!selectedId && path.includes(selectedId);
   // remember the line each person is open on, for Back and Forward (see above)
   useEffect(() => {
     if (pathShown && selectedId) lineSeen.current.set(selectedId, { line: path, token: lineToken.current });
@@ -415,15 +414,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const showPath = (id: string) => {
     // the Trace button is a toggle
     if (id === selectedId && pathShown) return hideLine();
-    const p = pathToRoot(bundle, id);
     lineToken.current += 1;
-    setPath(p);
-    // let the glow start drawing, then frame the whole line; the first person on their
-    // own is framed with their parents beneath, where the line will go
-    window.setTimeout(() => {
-      if (p.length > 1) void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id });
-      else void sceneRef.current?.focus(id, 1.05);
-    }, 80);
+    setPath([id]);
+    // the line starts with them alone: frame them with their parents beneath, where it will go
+    window.setTimeout(() => void sceneRef.current?.focus(id, 1.05), 80);
   };
   // the people the highlight marks, and how many of them are in view as the view moves
   const marks = useMemo(() => {
@@ -514,7 +508,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     for (const id of group.length ? group : [first]) shownMarks.current.add(id);
     void sceneRef.current?.fit(group.length ? group : [first], { maxK: 0.95, pad: 60 });
   };
-  const root = data.people.get(bundle.meta.rootId);
   const nBands = layout.bands.length;
   const eraOf = (id: string) => {
     const n = layout.byId.get(id);
@@ -735,14 +728,12 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             data={data}
             person={data.people.get(selectedId)!}
             era={eraOf(selectedId)}
-            rootName={root?.given ?? root?.name ?? ''}
             pathShown={pathShown}
             traceStrip={
               <PathStrip
                 data={data}
                 path={path}
                 currentId={selectedId}
-                rootName={root?.given ?? root?.name ?? ''}
                 reducedMotion={reducedMotion}
                 onSelect={select}
                 onExtend={extend}

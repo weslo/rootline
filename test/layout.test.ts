@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/build/config-load';
 import { makeBundle, privacyLint } from '../src/build/bundle';
 import { modelFor } from '../src/build/pipeline';
-import { computeLayout, DEFAULT_LAYOUT, nearestLine, pathToRoot } from '../src/viewer/layout/layout';
+import { computeLayout, DEFAULT_LAYOUT, nearestLine } from '../src/viewer/layout/layout';
 
 async function demoBundle(audience: 'family' | 'public' = 'family') {
   const lc = await loadConfig(path.join(__dirname, '../examples/demo-family'));
@@ -123,13 +123,6 @@ describe('layout', () => {
       expect(n.y + DEFAULT_LAYOUT.cardH / 2, n.id).toBeLessThanOrEqual(band.y1);
     }
     for (let i = 1; i < L.bands.length; i++) expect(L.bands[i].y0).toBeCloseTo(L.bands[i - 1].y1);
-  });
-
-  it('finds the path to the root', async () => {
-    const b = await demoBundle();
-    const p = pathToRoot(b, 'obadiah-ashdown-1690');
-    expect(p[0]).toBe('obadiah-ashdown-1690');
-    expect(p[p.length - 1]).toBe('juniper-ashdown-1996');
   });
 
   it('lays out 1,000 people quickly', async () => {
