@@ -317,11 +317,11 @@ button { cursor: pointer; }
 .source-btn:hover .s-title { text-decoration-color: var(--accent); }
 .source-btn .s-loc { color: var(--ink-soft); }
 .how { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
-.how svg line, .key-list svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+.how svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
 .how.tier-documented svg line { stroke-width: 2.6; }
-.how.tier-compiled svg line, .key-list .tier-compiled line { stroke-dasharray: 4 3; }
-.how.tier-tradition svg line, .key-list .tier-tradition line { stroke-dasharray: 1 4; }
-.how.tier-legend svg line, .key-list .tier-legend line { stroke-dasharray: 1 6; }
+.how.tier-compiled svg line { stroke-dasharray: 4 3; }
+.how.tier-tradition svg line { stroke-dasharray: 1 4; }
+.how.tier-legend svg line { stroke-dasharray: 1 6; }
 .source-detail { margin: 0 0 8px; padding: 10px 12px; background: var(--card); border-radius: 4px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
 .source-detail q { font-style: italic; }
 .uncited { font-size: 14px; color: var(--ink-faint); font-style: italic; }
@@ -408,8 +408,8 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide .key-list { list-style: none; padding: 0; }
 .guide .key-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
-.guide .key-list .other line { stroke-dasharray: 2 6; stroke-width: 1.6; }
-.guide .key-list .tier-gold line { stroke: var(--accent); stroke-width: 3.5; }
+/* each line drawn on a swatch of the stone with the scene's own .link classes */
+.key-swatch rect { fill: var(--stratum-2); }
 /* the marks found on and beside the plates, drawn as they appear */
 .guide .key-list.marks { margin-top: 16px; }
 .key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }

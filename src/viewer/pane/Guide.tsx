@@ -8,6 +8,17 @@ import { SheetGrabber } from './SheetGrabber';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 
+/** A line as the stone draws it: the scene's own line classes (colour, width, dash) on a small
+ *  swatch of slate, so the key can't drift from the tree. */
+function LineSample({ cls }: { cls: string }) {
+  return (
+    <svg className="key-swatch" width="72" height="24" viewBox="0 0 72 24" aria-hidden="true">
+      <rect width="72" height="24" rx="4" />
+      <path d="M10 12H62" className={cls} />
+    </svg>
+  );
+}
+
 /** How to read the tree, where it comes from, and the view settings. */
 export function Guide(props: {
   data: Indexed;
@@ -87,17 +98,17 @@ export function Guide(props: {
           <h3>What the lines and marks mean</h3>
           <ul className="key-list">
             {TIERS.map((t) => (
-              <li key={t} className={`tier-${t}`}>
-                <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
+              <li key={t}>
+                <LineSample cls={`link tier-${t}`} />
                 <span><strong>{TIER_LABEL[t]}.</strong> {TIER_HELP[t]}.</span>
               </li>
             ))}
-            <li className="tier-compiled other">
-              <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
+            <li>
+              <LineSample cls="link tier-compiled ghost" />
               <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>Other possible parents</strong> shows or hides them.</span>
             </li>
-            <li className="tier-gold">
-              <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
+            <li>
+              <LineSample cls="link in-path" />
               <span><strong>Gold.</strong> The line you are tracing, and the person you opened.</span>
             </li>
           </ul>
