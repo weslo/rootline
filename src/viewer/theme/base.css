@@ -551,6 +551,11 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .controls { display: flex; margin-left: 0; gap: 0; }
   .pane { --pane-sticky-h: 56px; --close-top: 6px; --pane-pad-top: 16px; }
   .pane-head h2 { font-size: 31px; }
+  /* the document keeps its page beside the words and the whole page fits the dialog's height;
+     the words scroll on their own, so the page and the close stay in view */
+  .lightbox-inner { overflow: hidden; }
+  .lb-image { max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); }
+  .lb-text { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--stone-edge) transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
