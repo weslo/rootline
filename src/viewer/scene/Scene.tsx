@@ -317,7 +317,9 @@ export function Scene(props: Props) {
   /**
    * The open stone: the part of the scene, in scene pixels, not covered by the
    * reading panel (wide screens) or the bottom sheet (narrow). The sheet is 64% of
-   * the stage, or a 36% peek while a line is traced (see .pane.tracing in base.css).
+   * the stage, or a 36% peek while a line is traced (see .pane.tracing in base.css),
+   * or 94% when the reader has pulled it up; then the framing still sets the person
+   * at the top, ready for when the sheet comes back down.
    */
   const openStone = () => {
     const svg = svgRef.current!;
@@ -329,8 +331,8 @@ export function Scene(props: Props) {
       const paneW = pane.offsetWidth || 440;
       return { w: w - paneW, h, paneW, sheetH: 0 };
     }
-    const peek = pane.classList.contains('tracing') && !pane.classList.contains('expanded');
-    const sheetH = h * (peek ? 0.36 : 0.64);
+    const share = pane.classList.contains('expanded') ? 0.94 : pane.classList.contains('tracing') ? 0.36 : 0.64;
+    const sheetH = h * share;
     return { w, h: h - sheetH, paneW: 0, sheetH };
   };
 
@@ -456,7 +458,8 @@ export function Scene(props: Props) {
             if (best) break;
           }
         }
-        best ??= { s: i, e: i, tucked: false };
+        // nothing fits (the sheet pulled up): the person alone, set at the top
+        best ??= { s: i, e: i, tucked: true };
         const run = nodesOf(ids.slice(best.s, best.e + 1));
         const ex = extent(run);
         // across: centre the run; if it overhangs, let the rightmost plate take it
