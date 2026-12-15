@@ -79,3 +79,10 @@
 @media (max-width: 1240px) {
   .controls .alt-toggle { display: none; }
 }
+
+/* ---------------------------------------------------------------- load error */
+.boot-error { display: grid; justify-items: center; gap: 18px; max-width: 34rem; line-height: 1.5; }
+.boot-error p { margin: 0; text-wrap: balance; }
+.boot-error details { color: var(--cut-dim); font-size: 15px; text-align: left; }
+.boot-error summary { min-height: 44px; padding: 11px 8px; text-align: center; cursor: pointer; }
+.boot-error code { display: block; max-width: 34rem; padding: 10px 12px; border-radius: var(--radius); background: var(--slate-800); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -84,7 +84,19 @@ export function App() {
     }
   }, [load]);
 
-  if (error) return <div className="boot error">The tree could not be loaded ({error}). Reload the page to try again.</div>;
+  if (error)
+    return (
+      <div className="boot error" role="alert">
+        <div className="boot-error">
+          <p>The family tree didn't load. Check the internet connection, then try again.</p>
+          <button className="pbtn" onClick={() => { setError(null); setBytes(0); load(); }}>Try again</button>
+          <details>
+            <summary>Technical details</summary>
+            <code>{error}</code>
+          </details>
+        </div>
+      </div>
+    );
   if (!bundle) return <div className="boot">Loading the family{bytes ? ` · ${Math.round(bytes / 1024)} KB` : ''}</div>;
   return (
     <>
