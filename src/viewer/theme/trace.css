@@ -24,3 +24,9 @@
 .ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); }
 .ts-name:focus-visible { outline-offset: -3px; }
 .ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+
+/* ---------------------------------------------------------------- "+N more" */
+/* the pill is small; an invisible 50-unit band around it takes the tap */
+.stub rect.stub-hit, .stub:hover rect.stub-hit { fill: transparent; stroke: none; }
+.stub:focus-visible { outline: none; }
+.stub:focus-visible rect.stub-pill { stroke: var(--cut); stroke-width: 3; }

@@ -764,11 +764,21 @@ const PersonNode = memo(function PersonNode(props: {
             e.stopPropagation();
             props.onToggle(node.id, true);
           }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            // the plate around it opens the person on the same keys
+            e.preventDefault();
+            e.stopPropagation();
+            props.onToggle(node.id, true);
+          }}
           role="button"
-          aria-label={`Show ${node.hiddenAncestors} more ancestors`}
+          tabIndex={0}
+          aria-label={`Show ${node.hiddenAncestors} more ${node.hiddenAncestors === 1 ? 'ancestor' : 'ancestors'} of ${p.name}`}
         >
+          {/* an invisible hit area: 50 tall, 44px or more at reading size */}
+          <rect className="stub-hit" x={-64} y={-16} width={128} height={50} />
           <line y1={-18} y2={-8} />
-          <rect x={-42} y={-8} width={84} height={26} rx={13} />
+          <rect className="stub-pill" x={-42} y={-8} width={84} height={26} rx={13} />
           <text textAnchor="middle" dy="10">+{node.hiddenAncestors} more</text>
         </g>
       )}

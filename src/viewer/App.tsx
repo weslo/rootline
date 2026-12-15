@@ -31,6 +31,39 @@ function useMediaQuery(query: string) {
 
 const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 
+/** A person and everyone between them and the first person: kept open so they stay drawn. */
+function lineDown(data: Indexed, id: string): string[] {
+  const out = new Set([id]);
+  const stack = [id];
+  while (stack.length) {
+    for (const r of data.childrenOf.get(stack.pop()!) ?? []) {
+      if (!out.has(r.b)) {
+        out.add(r.b);
+        stack.push(r.b);
+      }
+    }
+  }
+  return [...out];
+}
+
+/** A person and every ancestor above them, by any line: "+N more" opens all N. */
+function branchUp(data: Indexed, id: string): string[] {
+  const out = new Set([id]);
+  const stack = [id];
+  while (stack.length) {
+    for (const r of data.parentsOf.get(stack.pop()!) ?? []) {
+      if (!out.has(r.a)) {
+        out.add(r.a);
+        stack.push(r.a);
+      }
+    }
+  }
+  return [...out];
+}
+
+/** the set with `ids` added, or the same set when it already holds them all */
+const withAll = (s: Set<string>, ids: string[]) => (ids.every((x) => s.has(x)) ? s : new Set([...s, ...ids]));
+
 export function App() {
   const [bundle, setBundle] = useState<Bundle | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +106,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
   const [showAlternates, setShowAlternates] = useState(() => safeStorage.getJSON('alternates', true));
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  // branches unfolded this session: by "+N more", and by opening someone, so their
+  // parents stay drawn after the panel closes (the tree doesn't reflow on close)
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(selectedId ? lineDown(data, selectedId) : []));
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
   /** the traced line, in order: the person it was traced from, then each child down to the first person */
@@ -102,10 +137,15 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         expanded,
         collapsed,
         collapseDepth: bundle.meta.collapseDepth,
-        pinned: [...bundle.meta.pinned, ...(selectedId ? [selectedId] : [])],
+        pinned: bundle.meta.pinned,
       }),
-    [bundle, showAlternates, expanded, collapsed, selectedId, CARD_W, CARD_H],
+    [bundle, showAlternates, expanded, collapsed, CARD_W, CARD_H],
   );
+
+  // whoever is opened stays unfolded, with the line down to the first person
+  useEffect(() => {
+    if (selectedId) setExpanded((s) => withAll(s, lineDown(data, selectedId)));
+  }, [selectedId, data]);
 
   // the gold line stays while the reader moves along it; opening someone off the
   // line (or closing the panel) puts it away
@@ -273,13 +313,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           onSelect={select}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onToggle={(id, open) => {
-            setExpanded((s) => {
-              const n = new Set(s);
-              if (open) n.add(id);
-              else n.delete(id);
-              return n;
-            });
-            if (open) setCollapsed((s) => { const n = new Set(s); n.delete(id); return n; });
+            if (open) {
+              // "+N more" opens the whole folded branch, so the count is what appears
+              const branch = branchUp(data, id);
+              setExpanded((s) => withAll(s, branch));
+              setCollapsed((s) => (branch.some((x) => s.has(x)) ? new Set([...s].filter((x) => !branch.includes(x))) : s));
+            } else {
+              setExpanded((s) => { const n = new Set(s); n.delete(id); return n; });
+            }
           }}
           onBackground={() => {
             setPath([]);
