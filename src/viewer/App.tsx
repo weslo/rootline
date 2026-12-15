@@ -323,6 +323,30 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [allFor, setAllFor] = useState<string | null>(null);
   const results = allFor === query ? found : found.slice(0, 8);
   const moreFound = found.length - results.length;
+  // a combobox: the arrow keys move through the people found (and "Show all"), Enter
+  // opens the one marked, Escape closes the list. The mark belongs to its query.
+  const listOpen = resultsOpen && !!query.trim() && results.length > 0;
+  const nOptions = results.length + (moreFound > 0 ? 1 : 0);
+  const [activeAt, setActiveAt] = useState({ q: '', i: -1 });
+  const active = listOpen && activeAt.q === query ? Math.min(activeAt.i, nOptions - 1) : -1;
+  const setActive = (i: number) => setActiveAt({ q: query, i });
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`search-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+  const pick = (id: string) => {
+    select(id);
+    setQuery('');
+    setResultsOpen(false);
+    // someone already open: no panel opens to take focus, so put the keyboard away here
+    if (id === selectedId) inputRef.current?.blur();
+  };
+  // how many were found, said politely once the typing pauses
+  const said = !query.trim() ? '' : found.length ? `${found.length} ${found.length === 1 ? 'person' : 'people'} found` : 'No one matches';
+  const [heard, setHeard] = useState('');
+  useEffect(() => {
+    const t = window.setTimeout(() => setHeard(said), 600);
+    return () => window.clearTimeout(t);
+  }, [said]);
 
   useEffect(() => {
     if (!resultsOpen) return;
@@ -543,6 +567,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             <input
               ref={inputRef}
               type="search"
+              role="combobox"
+              aria-expanded={listOpen}
+              aria-controls={listOpen ? 'search-results' : undefined}
+              aria-autocomplete="list"
+              aria-activedescendant={active >= 0 ? `search-opt-${active}` : undefined}
               placeholder={narrow ? 'Find a name or place' : 'Find a person, place or year'}
               value={query}
               onChange={(e) => {
@@ -553,34 +582,61 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               onFocus={() => setResultsOpen(true)}
               onClick={() => setResultsOpen(true)}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') { setQuery(''); setNotFound(false); }
-                if (e.key === 'Enter' && results[0]) { select(results[0].id); setQuery(''); setResultsOpen(false); }
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  if (!query.trim()) return;
+                  e.preventDefault();
+                  if (!listOpen) {
+                    setResultsOpen(true);
+                    setActive(0);
+                  } else setActive(e.key === 'ArrowDown' ? Math.min(nOptions - 1, active + 1) : Math.max(-1, active - 1));
+                }
+                if (e.key === 'Escape') {
+                  // first the list, then the words (a search field would clear them at once)
+                  if (resultsOpen && (query.trim() || notFound)) {
+                    e.preventDefault();
+                    setResultsOpen(false);
+                  } else setQuery('');
+                  setNotFound(false);
+                }
+                if (e.key === 'Enter' && query.trim() && results.length) {
+                  e.preventDefault();
+                  if (active === results.length) setAllFor(query);
+                  else pick(results[Math.max(0, active)].id);
+                }
               }}
               aria-label="Find a person, place or year"
             />
           </label>
-          {resultsOpen && query.trim() && (
-            <ul className="results">
-              {results.map((p) => (
-                <li key={p.id}>
-                  <button onClick={() => { select(p.id); setQuery(''); setResultsOpen(false); }}>
-                    <span className="r-name">{p.name}</span>
-                    {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
-                    <span className="r-meta">{[shortSpan(p), relationOf(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
-                  </button>
+          {listOpen && (
+            // a press on the list keeps the field's focus (and the arrow keys working)
+            <ul className="results" role="listbox" id="search-results" aria-label="People found" onMouseDown={(e) => e.preventDefault()}>
+              {results.map((p, i) => (
+                <li key={p.id} id={`search-opt-${i}`} role="option" aria-selected={i === active} className={i === active ? 'active' : undefined} onClick={() => pick(p.id)}>
+                  <span className="r-name">{p.name}</span>
+                  {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
+                  <span className="r-meta">{[shortSpan(p), relationOf(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
                 </li>
               ))}
-              {results.length === 0 && <li className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</li>}
               {moreFound > 0 && (
-                <li className="r-more">
-                  <button onClick={() => setAllFor(query)}>
-                    <span className="r-name">Show all {found.length}</span>
-                    <span className="r-meta">or narrow it down: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</span>
-                  </button>
+                <li
+                  id={`search-opt-${results.length}`}
+                  role="option"
+                  aria-selected={active === results.length}
+                  className={`r-more${active === results.length ? ' active' : ''}`}
+                  onClick={() => setAllFor(query)}
+                >
+                  <span className="r-name">Show all {found.length}</span>
+                  <span className="r-meta">or narrow it down: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</span>
                 </li>
               )}
             </ul>
           )}
+          {resultsOpen && query.trim() && results.length === 0 && (
+            <div className="results">
+              <p className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</p>
+            </div>
+          )}
+          <p className="visually-hidden" role="status">{heard}</p>
           {resultsOpen && notFound && !query.trim() && (
             <div className="results">
               <p className="r-none r-note" role="status">We couldn't find that person. Try searching for them.</p>
