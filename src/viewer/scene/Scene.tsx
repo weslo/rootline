@@ -545,7 +545,15 @@ export function Scene(props: Props) {
   }, [layout, props.cardW, props.cardH]);
   return (
     <div ref={wrapRef} className={`scene lens-${props.lens}`}>
-      <svg ref={svgRef} className="scene-svg" onClick={(e) => e.target === svgRef.current && props.onBackground()}>
+      <svg
+        ref={svgRef}
+        className="scene-svg"
+        onClick={(e) => {
+          // bare stone: the strata cover the whole svg, so a tap there lands on them
+          // (a drag never ends in a click: the zoom behaviour swallows it)
+          if (e.target === svgRef.current || (e.target as Element).closest?.('.strata')) props.onBackground();
+        }}
+      >
         <defs>
           <linearGradient id="mist-grad" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="var(--mist)" stopOpacity="0" />
