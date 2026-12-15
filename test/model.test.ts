@@ -64,7 +64,7 @@ describe('resolution', () => {
   it('puts people reached only via alternate parentage on the alternate branch', () => {
     const { m } = build();
     expect(m.derived.get('felix-fenwick-1931')!.reach).toBe('alternate');
-    expect(m.derived.get('felix-fenwick-1931')!.relationNote).toMatch(/alternate parents of Cora Fenwick/);
+    expect(m.derived.get('felix-fenwick-1931')!.relationNote).toBe("through Cora Fenwick's other possible parents");
     expect(m.derived.get('greta-holm')!.reach).toBe('tree'); // mother is not contested
   });
 

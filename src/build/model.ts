@@ -466,7 +466,7 @@ function deriveReach(m: Model) {
     if (effectiveGen !== undefined) relation = relationLabel(effectiveGen, p.sex);
     if (p.id === rootId) relation = 'root';
     if (reach === 'alternate' && ag?.via) {
-      relationNote = `via the alternate parents of ${ds.people.get(ag.via)?.displayName ?? ag.via}`;
+      relationNote = `through ${ds.people.get(ag.via)?.displayName ?? ag.via}'s other possible parents`;
     }
     const others = [...(depths.get(p.id) ?? [])].filter((d) => d !== g).sort((a, b) => a - b);
     if (reach === 'tree' && others.length) {
