@@ -64,26 +64,33 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   return (
     <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label={media.title} onClick={onClose} onKeyDown={loopFocus}>
       <div ref={innerRef} className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
-        <button ref={closeRef} className="close-btn lb-close" onClick={onClose} aria-label="Close the document">
-          <CloseIcon />
-        </button>
-        <div className={`lb-image${zoom ? ' zoomed' : ''}`}>
-          <button className="lb-zoom" onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
-            <ZoomIcon size={18} /> {zoom ? 'Fit to window' : 'Zoom in'}
-          </button>
-          <div className={`lb-frame${showRegions ? ' outlined' : ''}`} style={{ aspectRatio: `${media.width} / ${media.height}` }} onDoubleClick={() => setZoom(!zoom)}>
-            <img src={media.full ?? media.src} alt={media.title} />
-            {media.regions.map((r) => (
-              <div
-                key={r.label}
-                className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
-                style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
-                onPointerEnter={point(r.label)}
-                onPointerLeave={point(undefined)}
-                onClick={() => toggle(r.label)}
-                title={r.text ?? r.label}
-              />
-            ))}
+        {/* the page with its tools above it (nothing laid over the page); on a narrow screen this
+            stays pinned at the top while the transcription scrolls beneath, so a line tapped
+            there is always marked in view */}
+        <div className="lb-media">
+          <div className="lb-tools">
+            <button ref={closeRef} className="close-btn lb-close" onClick={onClose} aria-label="Close the document">
+              <CloseIcon />
+            </button>
+            <button className="pbtn lb-zoom" onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
+              <ZoomIcon size={18} /> {zoom ? 'Fit to window' : 'Zoom in'}
+            </button>
+          </div>
+          <div className={`lb-image${zoom ? ' zoomed' : ''}`}>
+            <div className={`lb-frame${showRegions ? ' outlined' : ''}`} style={{ aspectRatio: `${media.width} / ${media.height}` }} onDoubleClick={() => setZoom(!zoom)}>
+              <img src={media.full ?? media.src} alt={media.title} />
+              {media.regions.map((r) => (
+                <div
+                  key={r.label}
+                  className={`region region-${r.kind}${active === r.label ? ' active' : ''}`}
+                  style={{ left: `${r.bbox[0] * 100}%`, top: `${r.bbox[1] * 100}%`, width: `${r.bbox[2] * 100}%`, height: `${r.bbox[3] * 100}%` }}
+                  onPointerEnter={point(r.label)}
+                  onPointerLeave={point(undefined)}
+                  onClick={() => toggle(r.label)}
+                  title={r.text ?? r.label}
+                />
+              ))}
+            </div>
           </div>
         </div>
         <div className="lb-text">

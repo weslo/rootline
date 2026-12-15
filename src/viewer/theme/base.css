@@ -362,15 +362,19 @@ button { cursor: pointer; }
 
 /* ---------------------------------------------------------------- document viewer */
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(16, 19, 22, .88); display: grid; place-items: center; padding: 20px; }
-.lightbox-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; width: min(1320px, 100%); max-height: 100%; background: var(--surface); border-radius: 8px; padding: 20px; overflow: auto; }
+.lightbox-inner {
+  --lb-pad: 20px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; width: min(1320px, 100%); max-height: 100%;
+  background: var(--surface); border-radius: 8px; padding: var(--lb-pad); overflow: auto;
+}
+/* tools sit above the page, never over it */
+.lb-tools { display: flex; align-items: center; gap: 12px; min-height: 46px; margin-bottom: 10px; }
+.lb-zoom { flex: none; }
 .lb-close { position: absolute; top: 12px; right: 12px; z-index: 3; }
-.lb-image { position: relative; overflow: auto; max-height: 84vh; border-radius: 4px; background: var(--slate-900); }
+.lb-image { position: relative; overflow: auto; max-height: calc(84vh - 56px); border-radius: 4px; background: var(--slate-900); }
 .lb-frame { position: relative; width: 100%; cursor: zoom-in; }
 .lb-frame img { width: 100%; display: block; }
 .lb-image.zoomed .lb-frame { width: 220%; cursor: zoom-out; }
-/* floats over the page without pushing it down (the negative bottom margin cancels its height),
-   so the image and its line regions share one frame */
-.lb-zoom { position: sticky; top: 10px; left: 10px; z-index: 2; float: left; margin: 10px 10px -54px; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: var(--radius); border: 0; background: color-mix(in srgb, var(--slate-950) 85%, transparent); color: var(--cut); font-size: 15px; }
 /* lines on the page: invisible until pointed at or tapped, or all faintly outlined when asked */
 .region { position: absolute; border: 2px solid transparent; border-radius: 4px; cursor: pointer; transition: background .15s, border-color .15s; }
 .lb-frame.outlined .region { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
@@ -437,6 +441,15 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .sheet-grabber:active { cursor: grabbing; }
   .pane.dragging { transition: none; }
   .lightbox-inner { grid-template-columns: 1fr; }
+  /* the page and its tools stay pinned at the top while the words scroll beneath */
+  .lb-media {
+    /* sticky offsets count from inside the dialog's padding, so -pad pins it flush to the top edge */
+    position: sticky; top: calc(-1 * var(--lb-pad)); z-index: 2; margin: calc(-1 * var(--lb-pad)) calc(-1 * var(--lb-pad)) 0; padding: var(--lb-pad) var(--lb-pad) 12px;
+    background: var(--surface); border-bottom: 1px solid var(--rule);
+  }
+  .lb-close { top: calc(var(--lb-pad) + 1px); right: var(--lb-pad); }
+  .lb-image { max-height: min(50vh, 520px); }
+  .lb-text h3 { margin-right: 0; }
 }
 /* below 1100px the view settings live in "How to read"; Top and How to read keep their words */
 @media (max-width: 1100px) {
@@ -472,7 +485,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .era-label .era-years { font-size: 13px; }
   .key-btn { left: 12px; bottom: 12px; }
   .lightbox { padding: 8px; }
-  .lightbox-inner { padding: 12px; }
+  .lightbox-inner { --lb-pad: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
