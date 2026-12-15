@@ -13,7 +13,7 @@
   --card: #ece8de;
   --card-ink: #1d2226;
   --mist: #8d97a0;
-  --documented: #ece8de;
+  --documented: #f4f2ec;
   --published: #cfd4d6;
   --compiled: #aab2b7;
   --tradition: #9aa3a8;
@@ -332,6 +332,7 @@ button { cursor: pointer; }
 .how { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
 .how svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
 .how.tier-documented svg line { stroke-width: 2.6; }
+.how.tier-published svg line { stroke-dasharray: 7 2; }
 .how.tier-compiled svg line { stroke-dasharray: 4 3; }
 .how.tier-tradition svg line { stroke-dasharray: 1 4; }
 .how.tier-legend svg line { stroke-dasharray: 1 6; }
@@ -535,7 +536,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .source > .source-detail { margin-left: 0; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
-  .era-label .era-years { font-size: 13px; }
+  .era-label .era-years { font-size: 14px; }
   .key-btn { left: 12px; bottom: 12px; }
   .lightbox { padding: 8px; }
   .lightbox-inner { --lb-pad: 12px; }
