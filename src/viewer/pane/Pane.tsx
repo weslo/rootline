@@ -131,13 +131,6 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               {era && <span className="era-note">{lifeSpan(p) ? ' · ' : ''}{era.label}</span>}
             </div>
           )}
-          {p.relation && p.relation !== 'root' && (
-            <div className="relation">
-              {p.reach === 'alternate' ? 'Possibly ' : ''}{rootName}'s {p.relation}
-              {p.paths > 1 && <span className="relation-note"> · along {p.paths}{'\u00a0'}different lines</span>}
-              {p.relationNote && <div className="relation-note">{p.relationNote}</div>}
-            </div>
-          )}
           {p.living && (
             <div className="living-note">
               Living, so dates show only the year and the birthplace is left out.

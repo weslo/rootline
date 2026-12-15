@@ -129,7 +129,7 @@ export function Guide(props: {
             <li>{rootName} is at the top. Further down is further back in time, and each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold. On {rootName}, it reads <strong>Follow a line back</strong>.</li>
-            <li>With someone open, point at anyone else to see the nearest line between the two of them in gold.</li>
+            <li>With someone open, point at anyone else to see the nearest line between the two of them in gold, and how they are related.</li>
           </ul>
         </section>
 
@@ -188,7 +188,7 @@ export function Guide(props: {
           <ul className="key-list marks">
             <li>
               <span className="key-mark pill">×2</span>
-              <span>The same person is {rootName}'s ancestor along two different lines.</span>
+              <span>Two different lines of the tree lead to the same person.</span>
             </li>
             <li>
               <span className="key-mark"><DisagreeIcon size={20} /></span>

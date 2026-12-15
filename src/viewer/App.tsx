@@ -1,7 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
-import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, nearestLine, pathToRoot } from './layout/layout';
+import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
+import { kinship } from './lib/kin';
 import { BookIcon, OakMark, SearchIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { SocietyMark, societyIndex } from './lib/marks';
@@ -260,11 +261,18 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       }),
     [bundle, showAlternates, CARD_W, CARD_H],
   );
-  // with someone open, the pointer on anyone else draws the nearest line between them in gold
+  // with someone open, every nearest line from them: the pointer on anyone else draws
+  // theirs in gold, and the tooltip, search and each plate's name say how they are related
+  const lineFrom = useMemo(() => (selectedId ? linesFrom(layout, selectedId) : undefined), [layout, selectedId]);
   const previewIds = useMemo(
-    () => new Set(selectedId && hover.id && hover.id !== selectedId ? nearestLine(layout, selectedId, hover.id) : []),
-    [layout, selectedId, hover.id],
+    () => new Set(selectedId && hover.id && hover.id !== selectedId ? (lineFrom?.(hover.id)?.ids ?? []) : []),
+    [lineFrom, selectedId, hover.id],
   );
+  const kin = useMemo(() => {
+    const m = new Map<string, string>();
+    if (lineFrom) for (const n of layout.nodes) m.set(n.id, kinship(lineFrom(n.id), data));
+    return m;
+  }, [lineFrom, layout, data]);
 
   // the gold line stays while the reader moves along it; opening someone off the
   // line (or closing the panel) puts it away. Back or Forward to someone who was on a
@@ -526,10 +534,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // the tooltip clears the hovered plate, or far out the ring of the hovered dot
   const tipReach = hp ? (hp.k <= FAR_K ? 18 : (CARD_H / 2) * hp.k) : 0;
 
-  /** "Juniper's 3rd great-grandfather"; "possibly …" for someone reached only through
-   *  other possible parents */
-  const relationOf = (p: BundlePerson) =>
-    p.relation && p.relation !== 'root' ? `${p.reach === 'alternate' ? 'possibly ' : ''}${root?.given ?? root?.name}'s ${p.relation}` : '';
   const openKey = () => {
     setGuideAtKey(true);
     setGuideOpen(true);
@@ -609,7 +613,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                 <li key={p.id} id={`search-opt-${i}`} role="option" aria-selected={i === active} className={i === active ? 'active' : undefined} onClick={() => pick(p.id)}>
                   <span className="r-name">{p.name}</span>
                   {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
-                  <span className="r-meta">{[shortSpan(p), relationOf(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
+                  <span className="r-meta">{[shortSpan(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
+                  {kin.get(p.id) && <span className="r-kin kinship">{kin.get(p.id)}</span>}
                 </li>
               ))}
               {moreFound > 0 && (
@@ -704,6 +709,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           hoverId={hover.id}
           pathIds={pathIds}
           previewIds={previewIds}
+          kin={kin}
           lens={lens}
           reducedMotion={reducedMotion}
           cardW={CARD_W}
@@ -770,7 +776,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <div className="t-name">{hovered.name}</div>
           {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
           {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
-          {relationOf(hovered) && <div className="t-meta">{relationOf(hovered)}</div>}
+          {kin.get(hovered.id) && <div className="t-kin kinship">{kin.get(hovered.id)}</div>}
           <div className="t-how">
             {TIER_LABEL[hovered.tier]} · {tierCount(hovered.citationCount)}
             {hovered.conflicts ? ' · sources disagree' : ''}

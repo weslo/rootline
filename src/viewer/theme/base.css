@@ -97,6 +97,7 @@ button { cursor: pointer; }
 @media (hover: hover) { .results button:hover { background: var(--accent-soft); } }
 .results .r-name { font-weight: 650; font-size: 17px; }
 .results .r-meta { font-size: 14px; color: var(--ink-soft); }
+.results .r-kin { font-size: 14px; }
 .results .r-none { padding: 10px 12px; color: var(--ink-soft); font-size: 15px; }
 .controls { display: flex; align-items: center; gap: 4px; flex: none; }
 .hbtn {
@@ -242,6 +243,13 @@ button { cursor: pointer; }
 .tooltip .t-name { font-weight: 650; font-size: 16px; }
 .tooltip .t-meta { color: var(--ink-soft); }
 .tooltip .t-how { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
+/* how someone is related to the person open: gold, as the line between them is drawn,
+   led by a short stroke of that line */
+.kinship { color: var(--accent); font-weight: 650; }
+.kinship::before {
+  content: ''; display: inline-block; width: 16px; height: 3px; margin-right: 7px; vertical-align: .28em;
+  border-radius: 2px; background: var(--gold);
+}
 
 /* ---------------------------------------------------------------- reading panel */
 .pane {
@@ -303,8 +311,6 @@ button { cursor: pointer; }
 .pane-head .aka { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
 .pane-head .life { margin-top: 8px; font-size: 19px; }
 .pane-head .era-note { color: var(--ink-soft); }
-.pane-head .relation { margin-top: 4px; font-size: 17px; font-weight: 650; color: var(--accent); }
-.pane-head .relation-note { font-weight: 400; color: var(--ink-soft); font-size: 15px; }
 .pane-head .living-note { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; padding: 4px 11px 4px 7px; border-radius: 99px; background: var(--card); border: 1px solid var(--rule); }

@@ -332,34 +332,58 @@ export function linkPath(cx: number, cy: number, px: number, py: number, cardH: 
   return `M${cx},${y0} C${cx},${my} ${px},${my} ${px},${y1}`;
 }
 
+/** A line between two people: the ids along it, and for each step whether it goes to a
+ *  parent (further back) and whether it runs along another possible parent's link. */
+export interface Line {
+  ids: string[];
+  back: boolean[];
+  ghost: boolean[];
+}
+
 /**
- * The nearest line between two people on the stone: the fewest drawn links, by any
- * mix of parent and child steps, through anyone drawn (preferred links before other
- * possible parents among equals). Ids from `a` to `b`; empty when no drawn line joins them.
+ * Every nearest line from `a` at once: the fewest drawn links to each person, by any mix
+ * of parent and child steps, through anyone drawn (preferred links before other possible
+ * parents among equals). Undefined for someone no drawn line joins to `a`.
  */
-export function nearestLine(L: Layout, a: string, b: string): string[] {
-  if (!L.byId.has(a) || !L.byId.has(b)) return [];
-  if (a === b) return [a];
-  const near = new Map<string, Array<{ id: string; ghost: boolean }>>();
-  const add = (x: string, y: string, ghost: boolean) => (near.get(x) ?? near.set(x, []).get(x)!).push({ id: y, ghost });
+export function linesFrom(L: Layout, a: string): (b: string) => Line | undefined {
+  if (!L.byId.has(a)) return () => undefined;
+  const near = new Map<string, Array<{ id: string; back: boolean; ghost: boolean }>>();
+  const add = (x: string, id: string, back: boolean, ghost: boolean) => (near.get(x) ?? near.set(x, []).get(x)!).push({ id, back, ghost });
   for (const l of L.links) {
-    add(l.child, l.parent, l.ghost);
-    add(l.parent, l.child, l.ghost);
+    add(l.child, l.parent, true, l.ghost);
+    add(l.parent, l.child, false, l.ghost);
   }
   for (const list of near.values()) list.sort((x, y) => Number(x.ghost) - Number(y.ghost));
-  const prev = new Map<string, string>([[a, a]]);
+  const prev = new Map<string, { from: string; back: boolean; ghost: boolean }>([[a, { from: a, back: false, ghost: false }]]);
   const queue = [a];
-  for (let i = 0; i < queue.length && !prev.has(b); i++) {
-    for (const { id } of near.get(queue[i]) ?? []) {
+  for (let i = 0; i < queue.length; i++) {
+    for (const { id, back, ghost } of near.get(queue[i]) ?? []) {
       if (prev.has(id)) continue;
-      prev.set(id, queue[i]);
+      prev.set(id, { from: queue[i], back, ghost });
       queue.push(id);
     }
   }
-  if (!prev.has(b)) return [];
-  const line = [b];
-  while (line[line.length - 1] !== a) line.push(prev.get(line[line.length - 1])!);
-  return line.reverse();
+  return (b) => {
+    if (!prev.has(b)) return undefined;
+    const line: Line = { ids: [b], back: [], ghost: [] };
+    for (let at = b; at !== a; ) {
+      const step = prev.get(at)!;
+      line.back.push(step.back);
+      line.ghost.push(step.ghost);
+      line.ids.push((at = step.from));
+    }
+    line.ids.reverse();
+    line.back.reverse();
+    line.ghost.reverse();
+    return line;
+  };
+}
+
+/** The nearest line between two people on the stone (see linesFrom): ids from `a` to `b`,
+ *  empty when no drawn line joins them. */
+export function nearestLine(L: Layout, a: string, b: string): string[] {
+  if (!L.byId.has(b)) return [];
+  return linesFrom(L, a)(b)?.ids ?? [];
 }
 
 /** Ids on the preferred path from a person up to the root (for "show path"). */

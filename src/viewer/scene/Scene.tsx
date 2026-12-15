@@ -32,6 +32,8 @@ interface Props {
   /** with someone open, the nearest line from them to the person under the pointer:
    *  drawn in gold as a traced line is, standing in for it while it shows */
   previewIds: Set<string>;
+  /** with someone open, how each person is related to them: "Juniper's grandmother" */
+  kin: Map<string, string>;
   lens: string;
   reducedMotion: boolean;
   cardW: number;
@@ -1138,7 +1140,7 @@ export function Scene(props: Props) {
                       selected={props.selectedId === n.id}
                       hovered={props.hoverId === n.id}
                       inPath={lit.has(n.id)}
-                      isRoot={n.id === data.b.meta.rootId}
+                      kin={props.kin.get(n.id)}
                       thumb={n.person.mediaIds.length ? data.media.get(n.person.mediaIds[0])?.thumb : undefined}
                       badges={data.b.meta.badges}
                       onSelect={props.onSelect}
@@ -1221,15 +1223,15 @@ function measureText(text: string, font: string): number {
 }
 
 /**
- * What a plate says to assistive tech: everything its face shows, in words.
- * "Clara Penrose, grandmother, 1934 – 2011, The railway years, sources disagree"
+ * What a plate says to assistive tech: everything its face shows, in words, and with
+ * someone open, how this person is related to them (as the tooltip says).
+ * "Clara Penrose, Juniper's grandmother, 1934 – 2011, The railway years, sources disagree"
  */
-export function spokenName(p: BundlePerson, ghost: boolean, era?: string): string {
+export function spokenName(p: BundlePerson, ghost: boolean, era?: string, related?: string): string {
   // "c. 1150 – ?" is read as "about 1150, death unknown"
   const dates = shortSpan(p).replace(/^c\. /, 'about ').replace(/ – \?$/, ', death unknown');
-  const relation = p.relation && p.relation !== 'root' ? p.relation : '';
   // a plate drawn as another possible parent is never stated as certain
-  const kin = ghost ? (relation ? `possibly the ${relation}` : 'a possible ancestor') : relation;
+  const kin = related ? related.replace(/^Possibly /, 'possibly ') : ghost ? 'another possible parent' : '';
   const told = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'family tradition' : '';
   return [
     p.name,
@@ -1301,7 +1303,8 @@ const PersonNode = memo(function PersonNode(props: {
   selected: boolean;
   hovered: boolean;
   inPath: boolean;
-  isRoot: boolean;
+  /** how they are related to the person open, if anyone is */
+  kin?: string;
   thumb?: string;
   badges: Record<string, { label: string; short?: string; color?: string }>;
   onSelect: (id: string) => void;
@@ -1322,7 +1325,6 @@ const PersonNode = memo(function PersonNode(props: {
     props.selected ? 'selected' : '',
     props.hovered ? 'hovered' : '',
     props.inPath ? 'in-path' : '',
-    props.isRoot ? 'root' : '',
     p.hasDocuments ? 'has-docs' : 'no-docs',
     badgeTags.length ? 'has-badges' : 'no-badges',
     p.conflicts ? 'has-conflict' : '',
@@ -1342,7 +1344,7 @@ const PersonNode = memo(function PersonNode(props: {
         }}
         role="button"
         tabIndex={0}
-        aria-label={spokenName(p, node.ghost, props.era)}
+        aria-label={spokenName(p, node.ghost, props.era, props.kin)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
