@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T03:08:39.177454+00:00",
+  "generatedAt": "2026-12-15T07:26:05.615045+00:00",
   "title": "Design System: Rootline",
   "extensions": {
     "colorMeta": {
@@ -498,6 +498,192 @@
           "#c2cad2",
           "#e8eff6"
         ]
+      },
+      "tradition-face": {
+        "role": "neutral",
+        "displayName": "Tradition Face",
+        "canonical": "#dcdad3",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#43423d",
+          "#63615b",
+          "#84827c",
+          "#a6a5a0",
+          "#cac9c4",
+          "#f0eeea"
+        ]
+      },
+      "legend-face": {
+        "role": "neutral",
+        "displayName": "Legend Face",
+        "canonical": "#cfd0cb",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#42423f",
+          "#61625e",
+          "#82837e",
+          "#a5a5a2",
+          "#c9c9c6",
+          "#eeefec"
+        ]
+      },
+      "sure-documented": {
+        "role": "tertiary",
+        "displayName": "Sure: Documented",
+        "canonical": "#f6f3ea",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262520",
+          "#44423c",
+          "#63615a",
+          "#85827b",
+          "#a7a59e",
+          "#cbc9c3",
+          "#f0eee9"
+        ]
+      },
+      "sure-published": {
+        "role": "tertiary",
+        "displayName": "Sure: Published",
+        "canonical": "#e4e1d8",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262520",
+          "#44423c",
+          "#64615a",
+          "#85827b",
+          "#a7a59e",
+          "#cbc9c3",
+          "#f0eee9"
+        ]
+      },
+      "sure-compiled": {
+        "role": "tertiary",
+        "displayName": "Sure: Compiled",
+        "canonical": "#c9c5ba",
+        "tonalRamp": [
+          "#0d0b07",
+          "#27251f",
+          "#45423a",
+          "#646158",
+          "#868279",
+          "#a8a59c",
+          "#ccc9c1",
+          "#f1eee8"
+        ]
+      },
+      "sure-told": {
+        "role": "tertiary",
+        "displayName": "Sure: Tradition and Legend",
+        "canonical": "#aeaaa1",
+        "tonalRamp": [
+          "#0d0b08",
+          "#272520",
+          "#44423b",
+          "#646159",
+          "#86827a",
+          "#a8a59d",
+          "#ccc9c2",
+          "#f1eee9"
+        ]
+      },
+      "seat": {
+        "role": "neutral",
+        "displayName": "Plate Seat",
+        "canonical": "#0d1013",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4245",
+          "#5e6265",
+          "#7f8387",
+          "#a2a5a9",
+          "#c6c9cc",
+          "#eceff1"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "mask": {
+        "role": "neutral",
+        "displayName": "Mask Black",
+        "canonical": "#000000",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "cleavage": {
+        "role": "neutral",
+        "displayName": "Cleavage",
+        "canonical": "rgba(0, 0, 0, .5)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "stratum-lip": {
+        "role": "neutral",
+        "displayName": "Stratum Lip",
+        "canonical": "rgba(255, 255, 255, .07)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "dock-seam": {
+        "role": "neutral",
+        "displayName": "Dock Seam",
+        "canonical": "rgba(255, 255, 255, .08)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "field-edge": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "rgba(255, 255, 255, .1)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "chrome-edge": {
+        "role": "neutral",
+        "displayName": "Chrome Edge",
+        "canonical": "rgba(255, 255, 255, .14)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "select-edge": {
+        "role": "neutral",
+        "displayName": "Select Edge",
+        "canonical": "rgba(255, 255, 255, .16)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "pill-edge": {
+        "role": "neutral",
+        "displayName": "Pill Edge",
+        "canonical": "rgba(255, 255, 255, .28)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "plate-light": {
+        "role": "neutral",
+        "displayName": "Plate Light",
+        "canonical": "rgba(255, 255, 255, .8)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "rgba(16, 19, 22, .88)",
+        "note": "alpha tint or pure channel; no tonal ramp"
+      },
+      "dev-stale": {
+        "role": "neutral",
+        "displayName": "Dev Stale (development server only)",
+        "canonical": "#7a2e20",
+        "tonalRamp": [
+          "#1f0000",
+          "#43130b",
+          "#692d22",
+          "#92493a",
+          "#b76a5a",
+          "#d79082",
+          "#f6b8aa",
+          "#ffe0d5"
+        ]
       }
     },
     "typographyMeta": {
@@ -531,15 +717,43 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Story text, guide prose, search input."
+        "purpose": "Story text (32em measure, text-wrap pretty), guide prose, search input."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Fact kinds, family roles, header controls (regular weight)."
+        "purpose": "Fact kinds, family roles, highlight key title; regular weight for header controls, sources and the dock."
       },
       "small": {
         "displayName": "Small",
         "purpose": "Metadata, tier tags, captions; the reading floor."
+      },
+      "display-compact": {
+        "displayName": "Display Compact",
+        "purpose": "The panel name below 760px wide and on short screens."
+      },
+      "display-guide": {
+        "displayName": "Display Guide",
+        "purpose": "The How to read heading."
+      },
+      "document-title": {
+        "displayName": "Document Title",
+        "purpose": "A document title in the viewer."
+      },
+      "band-title": {
+        "displayName": "Band Title",
+        "purpose": "The person's name in the panel band once the heading scrolls under it."
+      },
+      "mark": {
+        "displayName": "Mark",
+        "purpose": "Words on the stone at 16 tree units: +N more, Fold, x2, tradition, legend."
+      },
+      "life": {
+        "displayName": "Life",
+        "purpose": "The life line under the panel name."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Slate action buttons, line-strip steps and names, transcription lines."
       }
     },
     "shadows": [
@@ -550,8 +764,8 @@
       },
       {
         "name": "plate-seat",
-        "value": "two #0d1013 rects offset 2px down at 0.22 and 0.32 opacity, plus a 1.2px rgba(255,255,255,.8) top highlight",
-        "purpose": "Seats a person plate in the slate; plates only."
+        "value": "0 2px 0 rgba(13,16,19,.32), 0 3px 1px rgba(13,16,19,.22), inset 0 1.2px 0 rgba(255, 255, 255, .8)",
+        "purpose": "Seats a person plate (drawn as two stacked #0d1013 rects plus a top highlight line); tradition 70%, legend 40%, unlit highlight plates 45%."
       },
       {
         "name": "panel",
@@ -574,9 +788,19 @@
         "purpose": "Hover tooltip."
       },
       {
-        "name": "key-button",
-        "value": "0 4px 14px rgba(0,0,0,.35)",
-        "purpose": "Floating line-key button."
+        "name": "dock",
+        "value": "0 -4px 16px rgba(0, 0, 0, .22)",
+        "purpose": "Corner key and highlight key, cast upward onto the stone."
+      },
+      {
+        "name": "thumb",
+        "value": "0 2px 6px rgba(0, 0, 0, .12)",
+        "purpose": "Document thumbnails on paper."
+      },
+      {
+        "name": "marked-line",
+        "value": "0 0 0 2px var(--surface), 0 0 0 100vmax color-mix(in srgb, var(--slate-950) 40%, transparent)",
+        "purpose": "Document viewer: the marked line, rest of page dimmed."
       }
     ],
     "motion": [
@@ -598,7 +822,7 @@
       {
         "name": "sheet-height",
         "value": "height .3s ease-out",
-        "purpose": "Sheet expand 64% to 94%."
+        "purpose": "Sheet detents: 64%, 36% while a line is traced, 94% expanded; dragging disables it."
       },
       {
         "name": "trace-fit",
@@ -614,9 +838,28 @@
         "name": "reduced",
         "value": ".001ms",
         "purpose": "prefers-reduced-motion and the calm motion switch collapse all motion."
+      },
+      {
+        "name": "plate-stand",
+        "value": "translateY(-3px), seat stays",
+        "purpose": "The opened plate on a traced line stands proud."
+      },
+      {
+        "name": "band-title",
+        "value": "opacity .2s, transform .3s ease-out from translateY(6px)",
+        "purpose": "Name fades into the panel band."
+      },
+      {
+        "name": "band-ride",
+        "value": "bottom .3s ease-out",
+        "purpose": "Key and highlight chip ride the sheet edge through its detents."
       }
     ],
     "breakpoints": [
+      {
+        "name": "alt-toggle",
+        "value": "1320px"
+      },
       {
         "name": "header-compact",
         "value": "1100px"
@@ -628,6 +871,18 @@
       {
         "name": "narrow",
         "value": "760px"
+      },
+      {
+        "name": "chip-long",
+        "value": "744px"
+      },
+      {
+        "name": "dock-row",
+        "value": "600px"
+      },
+      {
+        "name": "short",
+        "value": "max-height 500px (side panel min(440px, 55vw))"
       }
     ],
     "palette": {
@@ -642,8 +897,8 @@
       "kind": "button",
       "refersTo": "header-button",
       "description": "Labelled header control on slate (Top, How to read).",
-      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14M12 20V8M7 13l5-5 5 5\"/></svg><span>Top</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} .ds-hbtn:hover{background:var(--slate-800)} .ds-hbtn[aria-pressed=\"true\"]{border-color:rgba(230,226,216,.5);background:var(--slate-800)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-900)}"
+      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14M12 20V8M7 13l5-5 5 5\"/></svg><span>Back to Juniper</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn[aria-pressed=\"true\"]{border-color:rgba(230,226,216,.5);background:var(--slate-800)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-900)}"
     },
     {
       "name": "Search Field",
@@ -657,9 +912,9 @@
       "name": "Stone Plate",
       "kind": "card",
       "refersTo": "stone-plate",
-      "description": "A person: pale limestone plate seated in slate; opened state in gold leaf.",
-      "html": "<div class=\"ds-stone\"><button class=\"ds-plate\"><b>Edmund Ashdown</b><span>1821 – 1890</span><i class=\"ds-dot\"></i></button><button class=\"ds-plate ds-open\"><b>Harriet Ashdown</b><span>1826 – 1903</span></button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:24px;padding:28px;background:#3d454d} .ds-plate{width:236px;height:92px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;border-radius:6px;background:var(--card);border:1px solid var(--stone-edge);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.8),0 2px 0 rgba(13,16,19,.32),0 3px 1px rgba(13,16,19,.22);color:var(--ink);cursor:pointer;transition:transform .25s var(--ease-out)} .ds-plate b{font:650 20px/23px var(--font-text)} .ds-plate span{font:16.5px var(--font-text);color:var(--ink-soft);font-variant-numeric:tabular-nums} .ds-plate:hover{transform:translateY(-2px)} .ds-plate:focus-visible{outline:none;border:3px solid var(--ink)} .ds-plate:active{transform:none} .ds-open{border:4px solid var(--gold)} .ds-plate{position:relative} .ds-dot{position:absolute;right:10px;bottom:9px;width:12px;height:12px;border-radius:50%;background:#5b6f86;box-shadow:0 0 0 1px var(--stone-edge)}"
+      "description": "A person plate seated in slate: plain, opened on a traced line (gold edge, tinted face, ring), and a legend plate.",
+      "html": "<div class=\"ds-stone\"><button class=\"ds-plate\"><b>Walter Ashdown</b><span>1899 – 1971</span><i class=\"ds-mark\"></i></button><button class=\"ds-plate ds-open\"><b>Hester Quayle</b><span>1903 – 1988</span></button><button class=\"ds-plate ds-legend\"><b>Ruth Calloway</b><span>c. 1600 <em>legend</em></span></button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:28px;padding:28px;background:#3d454d;flex-wrap:wrap} .ds-plate{position:relative;width:236px;height:92px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;border-radius:6px;background:var(--card);border:1px solid var(--stone-edge);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.8),0 2px 0 rgba(13,16,19,.32),0 3px 1px rgba(13,16,19,.22);color:var(--ink);cursor:pointer;transition:transform .25s var(--ease-out)} .ds-plate b{font:650 20px/23px var(--font-text)} .ds-plate span{font:16.5px var(--font-text);color:var(--ink-soft);font-variant-numeric:tabular-nums} .ds-plate em{font:italic 16px var(--font-text);letter-spacing:.02em;margin-left:10px} @media (hover:hover){.ds-plate:hover{transform:translateY(-2px)}} .ds-plate:focus-visible{outline:3px solid var(--cut);outline-offset:5px;border-color:var(--ink)} .ds-plate:active{transform:none} .ds-open{border:4.5px solid var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--card));transform:translateY(-3px);outline:1.75px solid var(--gold);outline-offset:6px} .ds-legend{background:#cfd0cb;border-color:#8d97a0;box-shadow:0 2px 0 rgba(13,16,19,.13)} .ds-legend b{color:var(--ink-soft);font-weight:600} .ds-mark{position:absolute;right:10px;bottom:9px;width:12px;height:12px;transform:rotate(45deg) scale(.85);background:#5b6f86;outline:1.2px solid var(--stone-edge)}"
     },
     {
       "name": "Era Label",
@@ -689,17 +944,41 @@
       "name": "Badge Chip",
       "kind": "chip",
       "refersTo": "badge-chip",
-      "description": "Lineage-society or group badge in the panel head.",
-      "html": "<div class=\"ds-paper\"><span class=\"ds-badge\"><i></i>Founders society</span></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface)} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:14px var(--font-text);color:var(--ink);padding:4px 11px 4px 7px;border-radius:99px;background:var(--card);border:1px solid var(--rule)} .ds-badge i{width:12px;height:12px;border-radius:50%;background:#5b6f86}"
+      "description": "Society badge in the panel head with its shape mark (lib/marks.tsx).",
+      "html": "<div class=\"ds-paper\"><span class=\"ds-badge\"><svg width=\"16\" height=\"16\" viewBox=\"-8 -8 16 16\" aria-hidden=\"true\"><path d=\"M0,-7.6L7.6,0L0,7.6L-7.6,0Z\" fill=\"#5b6f86\" stroke=\"#f7f5ef\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></svg>Founders society</span></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface)} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:14px var(--font-text);color:var(--ink);padding:4px 11px 4px 7px;border-radius:99px;background:var(--card);border:1px solid var(--rule)}"
     },
     {
       "name": "Evidence Lines",
       "kind": "custom",
       "refersTo": "documented",
-      "description": "Line key: tier by weight and dash, the traced line in gold leaf.",
-      "html": "<svg class=\"ds-lines\" viewBox=\"0 0 300 150\" width=\"300\" height=\"150\"><rect width=\"300\" height=\"150\" fill=\"#2d3439\"/><line x1=\"20\" x2=\"280\" y1=\"20\" y2=\"20\" stroke=\"#ece8de\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"45\" y2=\"45\" stroke=\"#cfd4d6\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"70\" y2=\"70\" stroke=\"#aab2b7\" stroke-width=\"2.4\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"95\" y2=\"95\" stroke=\"#9aa3a8\" stroke-width=\"2.8\" stroke-dasharray=\"1.5 7\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"115\" y2=\"115\" stroke=\"#86909a\" stroke-width=\"2.8\" stroke-dasharray=\"1 10\" stroke-linecap=\"round\" opacity=\".6\"/><line x1=\"20\" x2=\"280\" y1=\"135\" y2=\"135\" stroke=\"#d4ae55\" stroke-width=\"3.6\" stroke-linecap=\"round\"/></svg>",
+      "description": "Line key: tier by weight and dash (documented 3.6 solid in Stone Paper, published 14/4), another possible parent as an open 3/8 dash, the traced line in gold leaf.",
+      "html": "<svg class=\"ds-lines\" viewBox=\"0 0 300 175\" width=\"300\" height=\"175\"><rect width=\"300\" height=\"175\" fill=\"#373f46\"/><line x1=\"20\" x2=\"280\" y1=\"20\" y2=\"20\" stroke=\"#f4f2ec\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"45\" y2=\"45\" stroke=\"#cfd4d6\" stroke-width=\"2.4\" stroke-dasharray=\"14 4\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"70\" y2=\"70\" stroke=\"#aab2b7\" stroke-width=\"2.4\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"95\" y2=\"95\" stroke=\"#9aa3a8\" stroke-width=\"2.8\" stroke-dasharray=\"1.5 7\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"115\" y2=\"115\" stroke=\"#86909a\" stroke-width=\"2.8\" stroke-dasharray=\"1 10\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"137\" y2=\"137\" stroke=\"#aab2b7\" stroke-width=\"2\" stroke-dasharray=\"3 8\" stroke-linecap=\"round\" opacity=\".8\"/><line x1=\"20\" x2=\"280\" y1=\"160\" y2=\"160\" stroke=\"#d4ae55\" stroke-width=\"3.6\" stroke-linecap=\"round\"/></svg>",
       "css": ".ds-lines{display:block}"
+    },
+    {
+      "name": "More Pill",
+      "kind": "chip",
+      "refersTo": "more-pill",
+      "description": "\"+N more\" on the stone under a plate; Fold closes the branch.",
+      "html": "<div class=\"ds-stone\"><button class=\"ds-more\">+12 more</button><button class=\"ds-more\">Fold</button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:16px;padding:24px;background:#323940} .ds-more{min-height:30px;min-width:92px;padding:0 14px;border-radius:99px;background:var(--slate-950);border:1px solid rgba(255,255,255,.28);color:var(--cut);font:600 16px var(--font-text);cursor:pointer} @media (hover:hover){.ds-more:hover{border-color:var(--cut)}} .ds-more:focus-visible{outline:none;border:3px solid var(--cut)} .ds-more:active{background:var(--slate-900)}"
+    },
+    {
+      "name": "Line Strip",
+      "kind": "nav",
+      "refersTo": "line-step",
+      "description": "The traced line in the panel: where you are, steps, the row of names.",
+      "html": "<div class=\"ds-paper\"><div class=\"ds-head\"><p>3 generations back from Juniper</p><button class=\"ds-hide\">Hide the line</button></div><div class=\"ds-steps\"><button class=\"ds-step\">Up the line</button><button class=\"ds-step\">Further back</button></div><ol class=\"ds-names\"><li><button>Juniper</button></li><li><button>Tobias</button></li><li><button>Edmund</button></li><li><button aria-current=\"true\">Walter</button></li></ol></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface);color:var(--ink);font:16px var(--font-text)} .ds-head{display:flex;justify-content:space-between;align-items:center} .ds-head p{margin:0;font-size:15px;color:var(--ink-soft)} .ds-hide{min-height:44px;border:0;background:none;color:var(--ink-soft);font:15px var(--font-text);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:5px;cursor:pointer} .ds-steps{display:flex;gap:8px} .ds-step{min-height:44px;padding:0 14px 0 11px;border-radius:6px;border:1px solid var(--slate-700);background:var(--slate-900);color:var(--cut);font:16px var(--font-text);cursor:pointer} @media (hover:hover){.ds-step:hover{background:var(--slate-950)}} .ds-step:focus-visible,.ds-names button:focus-visible,.ds-hide:focus-visible{outline:3px solid var(--ink);outline-offset:-3px} .ds-step:active{background:var(--slate-800)} .ds-names{display:flex;align-items:center;margin:6px 0 0;padding:0;list-style:none} .ds-names li{display:flex;align-items:center} .ds-names li+li::before{content:\"\";width:10px;height:2px;border-radius:1px;background:var(--stone-edge)} .ds-names button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--ink-soft);font:16px var(--font-text);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:6px;cursor:pointer} .ds-names [aria-current]{color:var(--ink);font-weight:650;text-decoration-color:var(--accent);text-decoration-thickness:3px}"
+    },
+    {
+      "name": "Highlight Key",
+      "kind": "custom",
+      "refersTo": "lens-key",
+      "description": "One row at the foot of the stone beside What the lines mean.",
+      "html": "<div class=\"ds-dock\"><button class=\"ds-key\">What the lines mean</button><section class=\"ds-lens\"><b>People with documents</b><span class=\"ds-sw ds-on\"></span>Has documents<span class=\"ds-sw\"></span>None yet<span class=\"ds-count\">14 people · 6 in view</span><button class=\"ds-link\">Show the others</button><button class=\"ds-link\">Stop highlighting</button></section></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-dock{display:flex;align-items:flex-end;padding-top:24px;background:#2d3439} .ds-key,.ds-lens{min-height:48px;background:var(--slate-950);color:var(--cut);font:15px var(--font-text);border:1px solid rgba(255,255,255,.14);border-width:1px 1px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.22)} .ds-key{padding:0 18px 0 16px;border-right-color:rgba(255,255,255,.08);cursor:pointer} @media (hover:hover){.ds-key:hover{background:var(--slate-800)}} .ds-lens{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:2px 18px 2px 16px;border-radius:0 6px 0 0} .ds-sw{width:28px;height:17px;border-radius:4px;background:color-mix(in srgb,var(--card) 50%,var(--slate-700));border:1px solid color-mix(in srgb,var(--stone-edge) 45%,var(--slate-700))} .ds-on{background:var(--card);border:2.5px solid var(--ink)} .ds-count{color:var(--cut-dim)} .ds-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--cut);font:15px var(--font-text);text-decoration:underline;text-decoration-color:rgba(230,226,216,.5);text-underline-offset:4px;cursor:pointer} @media (hover:hover){.ds-link:hover{text-decoration-color:var(--cut)}} .ds-key:focus-visible,.ds-link:focus-visible{outline:3px solid var(--cut);outline-offset:-3px} .ds-link:active{color:var(--cut-dim)}"
     }
   ],
   "narrative": {
@@ -731,7 +1010,7 @@
       },
       {
         "name": "The Letter on Stone Rule",
-        "body": "Marcellus capitals sit straight on the slate in Cut Stone with a soft slate halo for legibility where lines cross; no bevels, inset shadows or embossing to fake carving.",
+        "body": "Marcellus capitals sit straight on the slate in Cut Stone, on a soft feathered patch of their own stratum with a slate halo, so the lines pass under a name and show again beyond it; no bevels, inset shadows or embossing to fake carving.",
         "section": "typography"
       },
       {
@@ -741,17 +1020,20 @@
       },
       {
         "name": "The Seated Stone Rule",
-        "body": "A plate lifts 2px on hover and is seated by its own soft shadow; nothing else on the stone casts a shadow.",
+        "body": "A plate lifts 2px on hover (the opened plate on a traced line stands 3px proud over its seat) and is seated by its own soft shadow; nothing else on the stone casts a shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
       "**Do** keep Gold Leaf (#d4ae55) to the traced line and the opened person; use Gilt Ink (#7f5d14) for gold-family text on paper.",
       "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.",
-      "**Do** set Marcellus capitals straight on the slate with the slate halo; Marcellus is for the title, era names, surnames at far zoom and panel headings only.",
-      "**Do** encode evidence tier in every line's weight, brightness and dash, and keep the key in How to read in step with it.",
-      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Top and How to read labelled.",
+      "**Do** set Marcellus capitals straight on the slate on their stratum patch with the slate halo; Marcellus is for the title, era names, surnames at far zoom, the band name and panel headings only.",
+      "**Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on plate edges under \"how sure\", and keep the key in How to read in step with it.",
+      "**Do** tell societies apart by shape as well as colour, through `lib/marks.tsx`.",
+      "**Do** step a highlight's unmarked plates back by their face and seat, keeping their letters at 4.5:1 or better; never dim the opened person or the traced line.",
+      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep Back to the root and How to read labelled.",
       "**Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.",
+      "**Do** put hover styles under `@media (hover: hover)`, so a tap never leaves one stuck.",
       "**Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.",
       "**Do** treat palette values as defaults: a family overrides them through `theme.palette`, keeping each role's contrast."
     ],
@@ -760,9 +1042,11 @@
       "**Don't** use parchment, sepia, scrolls or aged-paper textures (antique costume).",
       "**Don't** fake carving with bevels, inset shadows or embossed text.",
       "**Don't** let a plate name shrink to fit; wrap it or shorten its last line.",
-      "**Don't** put letters or labels inside plate badge dots; a badge's name belongs in the reading panel.",
+      "**Don't** put letters or labels inside society marks; a society's name belongs in the reading panel and the key.",
+      "**Don't** fade a plate, or another possible parent's line, by opacity alone; step a face back or open a dash.",
       "**Don't** put gold on hover, focus, badges or decoration.",
       "**Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.",
+      "**Don't** set reading text below 14px.",
       "**Don't** show portraits or invented imagery for people; none exist.",
       "**Don't** add small labels above headings, glyph icons, or a system face for display text."
     ]
