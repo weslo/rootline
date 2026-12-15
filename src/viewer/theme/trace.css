@@ -1,0 +1,26 @@
+/* Rootline: walking a traced line, and the small pieces of chrome on the stage.
+   Loaded after base.css and uses its tokens. Gold appears here only as the mark
+   under the person who is open on the traced line. */
+
+/* ---------------------------------------------------------------- the line strip */
+.trace-strip { margin-top: 14px; }
+.ts-where { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
+.ts-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.ts-step { min-height: 44px; padding: 0 14px 0 11px; font-size: 16px; }
+.ts-step:disabled { opacity: .42; cursor: default; }
+.ts-step:disabled:hover { background: var(--slate-900); }
+.ts-names {
+  position: relative; display: flex; align-items: center; margin: 6px 0 0; padding: 0 0 2px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--stone-edge) transparent;
+}
+.ts-names li { flex: none; display: flex; align-items: center; }
+/* a short groove between names, like the lines in the tree */
+.ts-names li + li::before { content: ''; flex: none; width: 10px; height: 2px; border-radius: 1px; background: var(--stone-edge); }
+.ts-name {
+  min-height: 44px; padding: 0 8px; border: 0; border-radius: 4px; background: none; white-space: nowrap;
+  font-size: 16px; color: var(--ink-soft);
+  text-decoration: underline; text-decoration-color: var(--stone-edge); text-decoration-thickness: 1px; text-underline-offset: 6px;
+}
+.ts-name:hover { color: var(--ink); text-decoration-color: var(--accent); }
+.ts-name:focus-visible { outline-offset: -3px; }
+.ts-name[aria-current] { color: var(--ink); font-weight: 650; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }

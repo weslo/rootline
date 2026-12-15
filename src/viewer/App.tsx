@@ -9,6 +9,7 @@ import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
+import { PathStrip } from './pane/PathStrip';
 import { Scene, type SceneHandle } from './scene/Scene';
 import { Guide } from './pane/Guide';
 
@@ -286,6 +287,16 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             era={eraOf(selectedId)}
             rootName={root?.given ?? root?.name ?? ''}
             pathShown={pathShown}
+            traceStrip={
+              <PathStrip
+                data={data}
+                path={path}
+                currentId={selectedId}
+                rootName={root?.given ?? root?.name ?? ''}
+                reducedMotion={reducedMotion}
+                onSelect={select}
+              />
+            }
             onClose={() => setHash('')}
             onSelect={select}
             onShowPath={showPath}
