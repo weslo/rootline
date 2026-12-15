@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BundleMedia } from '../../schema/bundle';
 import { CloseIcon, ZoomIcon } from '../lib/icons';
+import { currentFocus, giveFocusBack } from './focus';
 
 /** Document viewer: the page beside its transcription; pointing at a line outlines it on the page. */
 export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia; onClose: () => void; initialRegion?: string }) {
@@ -8,8 +9,13 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   const [showRegions, setShowRegions] = useState(true);
   const [zoom, setZoom] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  // focus moves into the viewer on open, and back to what opened it (the source or thumbnail) on close
   useEffect(() => {
+    const opener = currentFocus();
     closeRef.current?.focus();
+    return () => giveFocusBack(opener);
+  }, []);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

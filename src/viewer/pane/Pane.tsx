@@ -1,8 +1,9 @@
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
 import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
+import { currentFocus, giveFocusBack } from './focus';
 
 export interface PaneEra {
   label: string;
@@ -28,6 +29,35 @@ interface Props {
 /** The reading panel: who this person was, each fact with its source underneath. */
 export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const paneRef = useRef<HTMLElement>(null);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLElement | SVGElement | null>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // when the panel closes, focus goes back to whatever opened it
+  useEffect(() => () => giveFocusBack(opener.current), []);
+  // a new person: start at the top and move focus to their name, unless focus is already in the
+  // panel and still there (a step along the traced line keeps its place)
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!pane) return;
+    pane.scrollTop = 0;
+    const from = currentFocus();
+    if (from && pane.contains(from)) return;
+    if (from) opener.current = from;
+    headRef.current?.focus({ preventScroll: true });
+  }, [p.id]);
+  // Escape closes the panel; the document viewer and How to read sit above it and close first
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('.lightbox, .pane.guide')) return;
+      if (e.target instanceof Element && e.target.closest('.search')) return; // Escape there clears the search
+      close.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const claims = p.claimIds
     .map((id) => data.claims.get(id)!)
     .filter(Boolean)
@@ -73,7 +103,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   const spouseRole = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Wife' : data.people.get(id)?.sex === 'M' ? 'Husband' : 'Spouse');
 
   return (
-    <aside className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
+    <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
       <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Make the panel smaller' : 'Make the panel taller'} />
       <button className="pane-close" onClick={onClose} aria-label="Close">
         <CloseIcon />
@@ -81,7 +111,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
       <EraBand era={era} />
       <div className="pane-body">
         <header className="pane-head">
-          <h2 className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
+          <h2 ref={headRef} tabIndex={-1} className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
           {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
           {(lifeSpan(p) || era) && (
             <div className="life">

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Tier } from '../../schema/records';
 import type { Indexed } from '../lib/data';
 import { TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon } from '../lib/icons';
+import { currentFocus, giveFocusBack } from './focus';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 
@@ -21,12 +22,23 @@ export function Guide(props: {
 }) {
   const { data, onClose } = props;
   const [expanded, setExpanded] = useState(false);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  // focus moves to the heading on open, and back to what opened the guide when it closes
+  useEffect(() => {
+    const opener = currentFocus();
+    headRef.current?.focus({ preventScroll: true });
+    return () => giveFocusBack(opener);
+  }, []);
   useEffect(() => {
     if (props.atKey) document.getElementById('guide-key')?.scrollIntoView({ block: 'start' });
   }, [props.atKey]);
   const b = data.b;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.lightbox')) return;
+      if (e.target instanceof Element && e.target.closest('.search')) return;
+      onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -50,7 +62,7 @@ export function Guide(props: {
       </div>
       <div className="pane-body">
         <header className="pane-head">
-          <h2>How to read this tree</h2>
+          <h2 ref={headRef} tabIndex={-1}>How to read this tree</h2>
           {b.meta.subtitle && <p className="muted">{b.meta.subtitle}</p>}
           <div className="counts">
             {n(b.meta.counts.people, 'person', 'people')} · {n(b.meta.counts.claims, 'fact', 'facts')} · {n(b.meta.counts.sources, 'source', 'sources')} · {n(b.meta.counts.media, 'document', 'documents')}
