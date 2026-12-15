@@ -90,7 +90,7 @@ export function Guide(props: {
             ))}
             <li className="tier-compiled other">
               <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
-              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>Other versions</strong> shows or hides them.</span>
+              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>Other possible parents</strong> shows or hides them.</span>
             </li>
             <li className="tier-gold">
               <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
