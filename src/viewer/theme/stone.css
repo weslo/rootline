@@ -56,7 +56,13 @@
 .era-label.era-small .era-name { font-size: 14px; letter-spacing: .06em; }
 
 /* ---------------------------------------------------------------- "+N more" */
-/* a sibling of its plate now, not inside it, so it dims with its plate by its own classes */
+/* The button keeps its place after its plate, for the Tab order, with only its hit
+   area live: a plate laid out over the margin of that area keeps its own taps. Its
+   face is drawn in .stub-layer above every plate (Scene.tsx), so no plate covers any
+   of the pill, and the face wears the button's keyboard focus. */
+.stub-key > :not(.stub-hit) { visibility: hidden; }
+.stub-layer .stub.kbd rect.stub-pill { stroke: var(--cut); stroke-width: 3; }
+/* the face dims with its plate under a highlight, by its own classes */
 .lens-documents .stub.no-docs, .lens-badges .stub.no-badges { opacity: .3; }
 
 /* ---------------------------------------------------------------- keyboard focus */

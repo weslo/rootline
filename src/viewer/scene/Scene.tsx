@@ -735,6 +735,8 @@ export function Scene(props: Props) {
     return out;
   }, [unfolded, layout, props.selectedId, props.pathIds]);
   foldRef.current = foldable;
+  /** the plate whose "+N more" or Fold has keyboard focus: its face above the plates wears the ring */
+  const [stubFocus, setStubFocus] = useState<string | null>(null);
 
   /** how far below a person (world units) the bottom of what focus shows with them reaches,
    *  less a plate: their lowest drawn preferred parent, and any "+N more" under them or it */
@@ -1101,6 +1103,7 @@ export function Scene(props: Props) {
                       onReveal={onReveal}
                       onArrow={onArrow}
                       foldable={foldable.has(n.id)}
+                      onStubFocus={setStubFocus}
                     />
                   ))}
                 </g>
@@ -1115,6 +1118,24 @@ export function Scene(props: Props) {
                 <text textAnchor="middle" dy="4.5">other possible parents</text>
               </g>
             ))}
+          </g>
+          {/* "+N more" and Fold, above every plate (the buttons themselves are with their plates) */}
+          <g className="stub-layer" aria-hidden="true">
+            {layout.nodes
+              .filter((n) => n.hiddenAncestors > 0 || foldable.has(n.id))
+              .map((n) => (
+                <StubFace
+                  key={`st-${n.id}`}
+                  node={n}
+                  pos={pos.get(n.id)!}
+                  cardW={props.cardW}
+                  cardH={props.cardH}
+                  fold={!n.hiddenAncestors}
+                  focused={stubFocus === n.id}
+                  badged={n.person.tags.some((t) => data.b.meta.badges[t])}
+                  onToggle={onToggle}
+                />
+              ))}
           </g>
         </g>
       </svg>
@@ -1292,6 +1313,8 @@ const PersonNode = memo(function PersonNode(props: {
   onArrow: (id: string, key: string, from: 'plate' | 'more') => void;
   /** a branch opened here with "+N more": offer Fold beneath the plate */
   foldable: boolean;
+  /** keyboard focus on this plate's "+N more" or Fold (its face, drawn above, shows it), or null */
+  onStubFocus: (id: string | null) => void;
 }) {
   const { node, pos, cardW: w, cardH: h } = props;
   const p = node.person;
@@ -1399,71 +1422,115 @@ const PersonNode = memo(function PersonNode(props: {
           </g>
         </g>
       </g>
-      {node.hiddenAncestors > 0 && (
-        <g
-          className={`stub${p.hasDocuments ? '' : ' no-docs'}${badgeTags.length ? '' : ' no-badges'}`}
-          data-for={node.id}
-          transform={`translate(0,${h / 2 + 18})`}
-          onClick={(e) => {
-            e.stopPropagation();
-            props.onToggle(node.id, true);
-          }}
-          onKeyDown={(e) => {
-            if (ARROWS.has(e.key)) {
+      {/* "+N more", or Fold for a branch opened here. The button keeps its place
+          after its plate (the Tab order) with its 44px hit area, drawn invisibly, so a
+          later plate over the margin of that area keeps its own taps; its face is drawn
+          again in the layer above every plate (StubFace), so none covers any of it */}
+      {(node.hiddenAncestors > 0 || props.foldable) && (() => {
+        const fold = !node.hiddenAncestors;
+        const at = stubAt(node, w, h, fold);
+        const hit = stubHit(node, fold);
+        return (
+          <g
+            className={`stub stub-key${fold ? ' fold' : ''}`}
+            data-for={node.id}
+            transform={`translate(${at.x},${at.y})`}
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onToggle(node.id, !fold);
+            }}
+            onKeyDown={(e) => {
+              if (ARROWS.has(e.key)) {
+                e.preventDefault();
+                props.onArrow(node.id, e.key, 'more');
+              }
+              if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
-              props.onArrow(node.id, e.key, 'more');
-            }
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            props.onToggle(node.id, true);
-          }}
-          onFocus={(e) => {
-            if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label={`Show ${node.hiddenAncestors} more ${node.hiddenAncestors === 1 ? 'ancestor' : 'ancestors'} of ${p.name}`}
-        >
-          {/* an invisible hit area: 50 tall, 44px or more at reading size */}
-          <rect className="stub-hit" x={-64} y={-16} width={128} height={50} />
-          <line y1={-18} y2={-8} />
-          <rect className="stub-pill" x={-42} y={-8} width={84} height={26} rx={13} />
-          <text textAnchor="middle" dy="10">+{node.hiddenAncestors} more</text>
-        </g>
-      )}
-      {props.foldable && !node.hiddenAncestors && (
-        // Fold: "+N more" undone. Set off to the right under the plate, clear of the
-        // lines that leave its bottom centre for the parents
-        <g
-          className="stub fold"
-          data-for={node.id}
-          transform={`translate(${w / 2 - 34},${h / 2 + 18})`}
-          onClick={(e) => {
-            e.stopPropagation();
-            props.onToggle(node.id, false);
-          }}
-          onKeyDown={(e) => {
-            if (ARROWS.has(e.key)) {
-              e.preventDefault();
-              props.onArrow(node.id, e.key, 'more');
-            }
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            props.onToggle(node.id, false);
-          }}
-          onFocus={(e) => {
-            if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label={`Fold away the ancestors of ${p.name}`}
-        >
-          {/* an invisible hit area: 50 tall, 44px or more at reading size */}
-          <rect className="stub-hit" x={-40} y={-16} width={80} height={50} />
-          <rect className="stub-pill" x={-30} y={-8} width={60} height={26} rx={13} />
-          <text textAnchor="middle" dy="10">Fold</text>
-        </g>
-      )}
+              props.onToggle(node.id, !fold);
+            }}
+            onFocus={(e) => {
+              const kbd = (e.target as Element).matches(':focus-visible');
+              props.onStubFocus(kbd ? node.id : null);
+              if (performance.now() - tabbedAt < 600 && kbd) props.onReveal(e.target as Element);
+            }}
+            onBlur={() => props.onStubFocus(null)}
+            role="button"
+            tabIndex={0}
+            aria-label={fold ? `Fold away the ancestors of ${p.name}` : `Show ${node.hiddenAncestors} more ${node.hiddenAncestors === 1 ? 'ancestor' : 'ancestors'} of ${p.name}`}
+          >
+            {/* an invisible hit area, 44px or more tall at reading size */}
+            <rect className="stub-hit" x={hit.x} y={hit.y} width={hit.w} height={hit.h} />
+            <StubMark node={node} fold={fold} />
+          </g>
+        );
+      })()}
+    </motion.g>
+  );
+});
+
+/** where "+N more" sits under its plate (centred, on the line to the parents it
+ *  hides) or Fold (set off to the right, clear of the lines leaving the plate's
+ *  bottom centre for the parents), in the plate's own coordinates */
+function stubAt(node: LayoutNode, w: number, h: number, fold: boolean) {
+  return { x: fold ? w / 2 - stubPill(node, true).w / 2 - 4 : 0, y: h / 2 + 18 };
+}
+
+/** the pill's size for its word */
+function stubPill(node: LayoutNode, fold: boolean) {
+  const word = fold ? 'Fold' : `+${node.hiddenAncestors} more`;
+  return { word, w: fold ? 60 : 84, h: 26 };
+}
+
+/** the invisible hit area around the pill: 50 tall, 44px or more at reading size */
+function stubHit(node: LayoutNode, fold: boolean) {
+  const pill = stubPill(node, fold);
+  const w = pill.w + 44;
+  return { x: -w / 2, y: -16, w, h: 50 };
+}
+
+/** the face of "+N more" or Fold: the dotted lead to the hidden parents, the pill, its word */
+function StubMark({ node, fold }: { node: LayoutNode; fold: boolean }) {
+  const pill = stubPill(node, fold);
+  return (
+    <>
+      {!fold && <line y1={-18} y2={-8} />}
+      <rect className="stub-pill" x={-pill.w / 2} y={-8} width={pill.w} height={pill.h} rx={pill.h / 2} />
+      <text textAnchor="middle" dy="10">{pill.word}</text>
+    </>
+  );
+}
+
+/**
+ * "+N more" or Fold, drawn again above every plate: a plate laid out close beneath
+ * (a parent born a few decades earlier sits only a little lower) never covers any
+ * part of it, and a tap anywhere on the pill reaches it. The button proper (its
+ * name, focus and keys) stays after its plate; this face shows its keyboard focus.
+ */
+const StubFace = memo(function StubFace(props: {
+  node: LayoutNode;
+  pos: Pos;
+  cardW: number;
+  cardH: number;
+  fold: boolean;
+  focused: boolean;
+  badged: boolean;
+  onToggle: (id: string, open: boolean) => void;
+}) {
+  const { node, fold } = props;
+  const at = stubAt(node, props.cardW, props.cardH, fold);
+  return (
+    <motion.g style={{ x: props.pos.x, y: props.pos.y }} className="pnode-stub">
+      <g
+        className={`stub stub-face${fold ? ' fold' : ''}${node.person.hasDocuments ? '' : ' no-docs'}${props.badged ? '' : ' no-badges'}${props.focused ? ' kbd' : ''}`}
+        data-top-for={node.id}
+        transform={`translate(${at.x},${at.y})`}
+        onClick={(e) => {
+          e.stopPropagation();
+          props.onToggle(node.id, !fold);
+        }}
+      >
+        <StubMark node={node} fold={fold} />
+      </g>
     </motion.g>
   );
 });
