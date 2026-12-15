@@ -92,7 +92,9 @@ button { cursor: pointer; }
   background: var(--surface); color: var(--ink); border-radius: var(--radius); box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
 }
 .results button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: 4px; min-height: 52px; }
-.results button:hover, .results button:focus-visible { background: var(--accent-soft); outline-offset: -3px; }
+.results button:focus-visible { background: var(--accent-soft); outline-offset: -3px; }
+/* hover only where there is a pointer that hovers: on touch, a tap would leave it stuck */
+@media (hover: hover) { .results button:hover { background: var(--accent-soft); } }
 .results .r-name { font-weight: 650; font-size: 17px; }
 .results .r-meta { font-size: 14px; color: var(--ink-soft); }
 .results .r-none { padding: 10px 12px; color: var(--ink-soft); font-size: 15px; }
@@ -101,7 +103,7 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: var(--radius);
   background: transparent; border: 1px solid transparent; color: var(--cut); font-size: 15px; white-space: nowrap;
 }
-.hbtn:hover { background: var(--slate-800); }
+@media (hover: hover) { .hbtn:hover { background: var(--slate-800); } }
 .hbtn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--cut) 50%, transparent); background: var(--slate-800); }
 .hbtn[aria-pressed="false"] { color: var(--cut-dim); }
 .hselect { position: relative; display: inline-flex; align-items: center; }
@@ -109,7 +111,7 @@ button { cursor: pointer; }
   appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 32px 0 12px; border-radius: var(--radius);
   background: transparent; border: 1px solid rgba(255, 255, 255, .16); color: var(--cut); font-size: 15px;
 }
-.hselect select:hover { background: var(--slate-800); }
+@media (hover: hover) { .hselect select:hover { background: var(--slate-800); } }
 .hselect::after { content: ''; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid var(--cut-dim); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); pointer-events: none; }
 .hselect select option { color: var(--ink); background: var(--surface); }
 
@@ -149,7 +151,8 @@ button { cursor: pointer; }
 /* people: pale stone plates */
 .person { cursor: pointer; outline: none; }
 .person .lift { transition: transform .25s var(--ease-out); }
-.person:hover .lift, .person.hovered .lift { transform: translateY(-2px); }
+.person.hovered .lift { transform: translateY(-2px); }
+@media (hover: hover) { .person:hover .lift { transform: translateY(-2px); } }
 .person:focus-visible .card-bg { stroke: var(--ink); stroke-width: 3; }
 .card-shadow { fill: #0d1013; }
 .card-bg { fill: var(--card); stroke: var(--stone-edge); stroke-width: 1; }
@@ -179,7 +182,7 @@ button { cursor: pointer; }
 .stub line { stroke: var(--cut-dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
 .stub rect { fill: var(--slate-950); stroke: rgba(255, 255, 255, .28); }
 .stub text { font-family: var(--font-text); font-size: 14px; font-weight: 600; fill: var(--cut); }
-.stub:hover rect { stroke: var(--cut); }
+@media (hover: hover) { .stub:hover rect { stroke: var(--cut); } }
 .dot { fill: var(--card); stroke: var(--slate-950); stroke-width: 2; display: none; }
 .person.ghost .dot { fill: transparent; stroke: var(--cut-dim); }
 
@@ -217,7 +220,7 @@ button { cursor: pointer; }
   border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .14); background: var(--slate-950); color: var(--cut); font-size: 15px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
-.key-btn:hover { background: var(--slate-800); }
+@media (hover: hover) { .key-btn:hover { background: var(--slate-800); } }
 .key-btn svg line { stroke: var(--cut); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; }
 .app.has-pane .key-btn { display: none; }
 
@@ -258,7 +261,7 @@ button { cursor: pointer; }
   border: 0; border-radius: 50%; background: none; color: var(--cut);
 }
 .close-btn::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: color-mix(in srgb, var(--slate-950) 60%, transparent); }
-.close-btn:hover::before { background: var(--slate-950); }
+@media (hover: hover) { .close-btn:hover::before { background: var(--slate-950); } }
 .close-btn .icon { position: relative; }
 /* pulled up out of the body into the band, taking no room in the column, and held there as the
    panel scrolls (the margins put it at --close-top / --close-right of the panel) */
@@ -289,7 +292,7 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: var(--radius);
   border: 1px solid var(--slate-700); background: var(--slate-900); color: var(--cut); font-size: 16px;
 }
-.pbtn:hover { background: var(--slate-950); }
+@media (hover: hover) { .pbtn:hover { background: var(--slate-950); } }
 .pbtn.on { border-color: var(--gold); color: var(--gold); }
 .pane section { margin-top: 34px; }
 .pane h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: .01em; }
@@ -313,7 +316,7 @@ button { cursor: pointer; }
 .no-source { padding: 6px 0; }
 .source > .source-detail { margin-left: calc(var(--kind-w) + 12px); }
 .source-btn .s-title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.source-btn:hover .s-title { text-decoration-color: var(--accent); }
+@media (hover: hover) { .source-btn:hover .s-title { text-decoration-color: var(--accent); } }
 .source-btn .s-loc { color: var(--ink-soft); }
 .how { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
 .how svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
@@ -343,7 +346,7 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: var(--ink);
   text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left;
 }
-.namebtn:hover { text-decoration-color: var(--accent); }
+@media (hover: hover) { .namebtn:hover { text-decoration-color: var(--accent); } }
 .family .who small { display: block; margin-top: -6px; font-size: 14px; color: var(--ink-soft); }
 /* another possible parent, directly under the parent it would replace */
 .kin-alt { margin-top: 2px; }
@@ -357,7 +360,7 @@ button { cursor: pointer; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
 .thumb { display: grid; gap: 6px; padding: 0; background: none; border: 0; text-align: left; font-size: 14px; line-height: 1.35; color: var(--ink); }
 .thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
-.thumb:hover img { border-color: var(--accent); }
+@media (hover: hover) { .thumb:hover img { border-color: var(--accent); } }
 .muted { color: var(--ink-soft); }
 /* no word left alone on a last line in the panel and guide */
 .pane p, .pane li, .setting-text { text-wrap: pretty; }
