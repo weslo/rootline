@@ -81,6 +81,8 @@ export function Scene(props: Props) {
   const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  /** the corner dock (the line key and a highlight's key) in scene pixels, kept clear by era names */
+  const dockBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
 
@@ -153,11 +155,20 @@ export function Scene(props: Props) {
     };
     first();
     requestAnimationFrame(first);
-    // plaque sizes change with the breakpoint and once the display face arrives
+    // plaque sizes change with the breakpoint and once the display face arrives;
+    // the dock changes size with a highlight's key and hides under the sheet
+    const dock = document.querySelector<HTMLElement>('.stage-dock');
+    const measureDock = () => {
+      dockBox.current = dock?.offsetParent && dock.offsetWidth ? [dock.offsetLeft, dock.offsetTop, dock.offsetLeft + dock.offsetWidth, dock.offsetTop + dock.offsetHeight] : null;
+    };
     const remeasure = () => {
       labelSize.current.clear();
+      measureDock();
       if (cameraRef.current) positionEraLabels(cameraRef.current.current());
     };
+    const ro = dock && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
+    if (dock) ro?.observe(dock);
+    measureDock();
     window.addEventListener('resize', remeasure);
     void document.fonts?.ready.then(remeasure);
     const onKey = (e: KeyboardEvent) => {
@@ -167,6 +178,7 @@ export function Scene(props: Props) {
     return () => {
       window.removeEventListener('resize', remeasure);
       document.removeEventListener('keydown', onKey, true);
+      ro?.disconnect();
       cameraRef.current?.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -199,6 +211,7 @@ export function Scene(props: Props) {
         cards.push([x - cw, y - ch - (n.person.paths > 1 ? 20 * t.k : 0), x + cw, y + ch + (n.hiddenAncestors ? 46 * t.k : 0)]);
       }
     }
+    if (dockBox.current) cards.push(dockBox.current);
     let lastBottom = -Infinity;
     for (let i = 0; i < bands.length && i < kids.length; i++) {
       const b = bands[i];
@@ -334,8 +347,11 @@ export function Scene(props: Props) {
     const a = openStone();
     const m = 24;
     const [left, right, top, bottom] = [s.left + m, s.left + a.w - m, s.top + m, s.top + a.h - m];
+    // and clear of the corner dock
+    const d = document.querySelector('.stage-dock')?.getBoundingClientRect();
+    const floor = d && d.width && r.left < d.right + m ? Math.min(bottom, d.top - m) : bottom;
     const dx = r.left < left ? left - r.left : r.right > right ? right - r.right : 0;
-    const dy = r.top < top ? top - r.top : r.bottom > bottom ? bottom - r.bottom : 0;
+    const dy = r.top < top ? top - r.top : r.bottom > floor ? floor - r.bottom : 0;
     if (dx || dy) void cam.panBy(dx, dy, 320);
   };
   const onReveal = useMemo(() => (el: Element) => revealRef.current(el), []);

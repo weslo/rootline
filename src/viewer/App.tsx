@@ -94,6 +94,47 @@ export function App() {
   );
 }
 
+/** While a highlight is on, what it shows, in plain words, and a way to stop it. */
+function LensKey({ lens, badges, onStop }: { lens: string; badges: Bundle['meta']['badges']; onStop: () => void }) {
+  const societies = Object.values(badges);
+  return (
+    <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
+      {lens === 'confidence' && (
+        <>
+          <p className="lk-title">How sure each person is</p>
+          <ul>
+            <li><i className="sw sw-documented" />Documented</li>
+            <li><i className="sw sw-published" />Published</li>
+            <li><i className="sw sw-compiled" />Compiled</li>
+            <li><i className="sw sw-tradition" />Family story or legend</li>
+          </ul>
+        </>
+      )}
+      {lens === 'documents' && (
+        <>
+          <p className="lk-title">People with documents</p>
+          <ul>
+            <li><i className="sw sw-marked" />Has a document to see</li>
+            <li><i className="sw sw-faded" />No document yet</li>
+          </ul>
+        </>
+      )}
+      {lens === 'badges' && (
+        <>
+          <p className="lk-title">Society members</p>
+          <ul>
+            <li><i className="sw sw-marked" />A member of a society</li>
+            {societies.map((b) => (
+              <li key={b.label}><i className="lk-dot" style={{ background: b.color ?? 'var(--cut-dim)' }} />{b.label}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
+    </section>
+  );
+}
+
 function Viewer({ bundle }: { bundle: Bundle }) {
   const data: Indexed = useMemo(() => indexBundle(bundle), [bundle]);
   const prefersReduced = usePrefersReducedMotion();
@@ -329,10 +370,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           handleRef={sceneRef}
         />
 
-        <button className="key-btn" onClick={() => { setGuideAtKey(true); setGuideOpen(true); }}>
-          <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-          What the lines mean
-        </button>
+        {/* docked in the corner, like the header: the scene keeps era names and focused plates clear of it */}
+        <div className="stage-dock">
+          {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} onStop={() => setLens('none')} />}
+          <button className="key-btn" onClick={() => { setGuideAtKey(true); setGuideOpen(true); }}>
+            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
+            What the lines mean
+          </button>
+        </div>
 
         {selectedId && data.people.get(selectedId) && (
           <Pane
