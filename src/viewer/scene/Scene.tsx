@@ -850,6 +850,66 @@ export function Scene(props: Props) {
   /** the plate whose "+N more" or Fold has keyboard focus: its face above the plates wears the ring */
   const [stubFocus, setStubFocus] = useState<string | null>(null);
 
+  /**
+   * Opening someone above the sheet (narrow screens): where their plate's centre
+   * goes, in scene pixels. They sit at the top of the open stone with their parents
+   * beneath. Where the parents won't fit whole beneath them at reading size (the
+   * sheet leaves ~330px on a portrait iPad), the person goes to the very top; and if
+   * a parent's name would still be under the sheet, higher, their plate's blank top
+   * margin passing under the header, so long as their own name stays in sight (it
+   * heads the sheet too). The person whole comes before their parents' dates and
+   * plates; their parents' names come before the person's top margin. Across, the
+   * parents' names are centred where the person stays whole, the leftmost name
+   * keeping its start where that costs the rightmost no more than a traced line's
+   * slack.
+   */
+  const sheetFrame = (n: LayoutNode, k: number, area: { w: number; h: number }) => {
+    const { w: cw, h: ch } = cardRef.current;
+    const L = layoutRef.current;
+    const parents = L.links
+      .filter((l) => l.child === n.id && !l.ghost)
+      .map((l) => L.byId.get(l.parent))
+      .filter((p): p is LayoutNode => !!p && p.y > n.y);
+    /** below a plate's top edge (world units): its whole plate, its dates, its names; and its first name line's top */
+    const off = (m: LayoutNode) => {
+      const t = plateText(m.person, cw, ch, m.person.tags.some((x) => badgesRef.current[x]));
+      const last = t.nameY + (t.fitted.lines.length - 1) * t.LINE;
+      return { plate: ch, dates: (t.dates ? last + t.DATES : last) + 5, name: last + 5, nameTop: t.nameY - 15 };
+    };
+    // the lowest the parents' plates, dates or names reach, below the person's plate top (scene pixels)
+    const reach = (lvl: 'plate' | 'dates' | 'name') => Math.max(...parents.map((p) => (p.y - n.y) * k + off(p)[lvl] * k));
+    const bottom = area.h - 4;
+    let top = CLEAR_ABOVE;
+    if (parents.length && top + reach('plate') > bottom) {
+      // the person's whole plate (and its ×N) in sight; or only their name
+      const whole = 6 + (n.person.paths > 1 ? 22 * k : 0);
+      const named = 4 - off(n).nameTop * k;
+      const lvl = (['plate', 'dates', 'name'] as const).find((l) => bottom - reach(l) >= whole);
+      if (lvl === 'plate') top = Math.min(CLEAR_ABOVE, bottom - reach('plate'));
+      else if (lvl) top = whole;
+      else top = Math.max(named, bottom - reach('name'));
+    }
+    // across: the person's whole plate in the open stone, the parents' names centred within that
+    let x = area.w / 2;
+    if (parents.length) {
+      const m = 4;
+      const lo = (cw / 2) * k + m;
+      const hi = area.w - (cw / 2) * k - m;
+      let i0 = Infinity;
+      let i1 = -Infinity;
+      for (const p of [n, ...parents]) {
+        const [a, b] = inkSpan(p);
+        i0 = Math.min(i0, (p.x - n.x + a) * k);
+        i1 = Math.max(i1, (p.x - n.x + b) * k);
+      }
+      const clamp = (v: number) => (lo <= hi ? Math.min(hi, Math.max(lo, v)) : area.w / 2);
+      x = clamp(area.w / 2 - (i0 + i1) / 2);
+      const cut = 4 - (x + i0);
+      if (cut > 0 && x + cut + i1 - area.w <= SLACK * cw * k) x = clamp(x + cut);
+    }
+    return { x, y: top + (ch / 2) * k };
+  };
+
   /** how far below a person (world units) the bottom of what focus shows with them reaches,
    *  less a plate: their lowest drawn preferred parent, and any "+N more" under them or it */
   const parentsDrop = (id: string) => {
@@ -897,7 +957,9 @@ export function Scene(props: Props) {
           // beneath, easing toward reading size if that is what it takes to show them
           const drop = parentsDrop(id);
           if (drop) kk = Math.max(READABLE_K, Math.min(kk, (area.h - CLEAR_ABOVE - CLEAR_BELOW) / (drop + props.cardH)));
-          fy = (CLEAR_ABOVE + (props.cardH / 2) * kk) / (area.h + area.sheetH);
+          const at = sheetFrame(n, kk, area);
+          fx = at.x / (svgRef.current?.clientWidth || window.innerWidth);
+          fy = at.y / (area.h + area.sheetH);
         }
       }
       // and clear of the corner dock (a highlight's key stays there with someone open)
