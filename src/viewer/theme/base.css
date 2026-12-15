@@ -183,20 +183,32 @@ button { cursor: pointer; }
 .stub rect { fill: var(--slate-950); stroke: rgba(255, 255, 255, .28); }
 .stub text { font-family: var(--font-text); font-size: 14px; font-weight: 600; fill: var(--cut); }
 @media (hover: hover) { .stub:hover rect { stroke: var(--cut); } }
-.dot { fill: var(--card); stroke: var(--slate-950); stroke-width: 2; display: none; }
-.person.ghost .dot { fill: transparent; stroke: var(--cut-dim); }
 
 .alt-note rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 .alt-note text { font-family: var(--font-text); font-size: 14px; fill: var(--cut); }
 .lod-far .alt-note { display: none; }
 
 /* semantic zoom */
-.surnames { display: none; pointer-events: none; }
-.surname-text { font-family: var(--font-display); font-size: calc(17px / var(--k, 1)); fill: var(--cut); paint-order: stroke; stroke: var(--slate-900); stroke-width: calc(4px / var(--k, 1)); letter-spacing: .03em; }
-.surname.ghost .surname-text { fill: var(--cut-dim); }
 .lod-far .card, .lod-far .stub { display: none; }
-.lod-far .dot { display: block; }
-.lod-far .surnames { display: block; }
+
+/* far zoom: each person is a dot of one size on screen, with no names; the tooltip
+   names it. Scene sets the scales on the people's group: --ds the dot, --hs its
+   pointer target, --rs the ring a hovered, focused or opened dot wears. */
+.dot, .dot-hit, .dot-ring { display: none; transform: scale(var(--ds, 1)); }
+.lod-far :is(.dot, .dot-hit, .dot-ring) { display: block; }
+.dot { fill: var(--card); stroke: var(--slate-950); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: transform .15s var(--ease-out), fill .15s; }
+.dot-hit { fill: transparent; transform: scale(var(--hs, 1)); }
+.dot-ring { fill: none; stroke: var(--documented); stroke-width: 2.5px; vector-effect: non-scaling-stroke; transform: scale(var(--rs, 1)); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.person.ghost .dot { fill: var(--slate-900); stroke: var(--cut); stroke-dasharray: 3 3; }
+.person.in-path .dot { fill: var(--gold); }
+.person.selected .dot { fill: var(--gold); }
+.person.selected .dot-ring { opacity: 1; stroke: var(--gold); }
+.person.hovered .dot { transform: scale(calc(var(--ds, 1) * 1.5)); fill: var(--documented); stroke-dasharray: none; }
+.person.hovered .dot-ring, .person:focus-visible .dot-ring { opacity: 1; }
+@media (hover: hover) {
+  .person:hover .dot { transform: scale(calc(var(--ds, 1) * 1.5)); fill: var(--documented); stroke-dasharray: none; }
+  .person:hover .dot-ring { opacity: 1; }
+}
 .lod-far .link { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
 /* highlights. "How sure" shades the stone plates only: a ghost (a repeat appearance) keeps its

@@ -46,15 +46,10 @@ type Box = [number, number, number, number];
 /** the forms an era name takes, widest first: name and years; the name alone; the name alone, set narrower */
 const ERA_FIT = ['', ' era-compact', ' era-compact era-small'];
 
-/** where a far-zoom surname sits on screen for its dot at (sx, sy): centred just above
- *  it (17px letters, baseline 0.62em up; see SurnameLabel), clear of the dot itself */
-function surnameBox(n: LayoutNode, sx: number, sy: number): Box {
-  const w = (familyName(n.person)?.length ?? 4) * 9.6 + 10;
-  return [sx - w / 2, sy - 24, sx + w / 2, sy - 5];
-}
-
+/** at or below this zoom the plates give way to dots */
+export const FAR_K = 0.42;
 const LOD = [
-  { cls: 'lod-far', max: 0.42 },
+  { cls: 'lod-far', max: FAR_K },
   { cls: 'lod-mid', max: 1.35 },
   { cls: 'lod-near', max: Infinity },
 ];
@@ -68,6 +63,32 @@ const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
 /** how far "+N more" (and Fold) reach below a plate's bottom edge, in world units */
 const STUB_DROP = 40;
+/** the radius of a far-zoom dot on screen, in pixels, and the least it shrinks to */
+const DOT_PX = 7;
+const DOT_MIN_PX = 4;
+/** a dot's radius as drawn (`r` on the circle), which the CSS scales from */
+const DOT_R = 9;
+
+/**
+ * The far-zoom dot at zoom k, on screen: its radius (DOT_PX, less only where people a
+ * row apart, cardH + 18, would touch, and never under DOT_MIN_PX) and the reach of its
+ * pointer target (12px, as far as half a row allows).
+ */
+function dotSize(k: number, cardH: number) {
+  const row = (cardH + 18) * k;
+  const r = Math.max(DOT_MIN_PX, Math.min(DOT_PX, row * 0.36));
+  return { r, hit: Math.max(r, Math.min(12, row / 2)) };
+}
+
+/** size the dots for zoom k: the scales the CSS reads (theme/base.css, "far zoom") */
+function sizeDots(g: SVGGElement, k: number, cardH: number) {
+  const { r, hit } = dotSize(k, cardH);
+  const s = (px: number) => String(px / k / DOT_R);
+  g.style.setProperty('--ds', s(r));
+  g.style.setProperty('--hs', s(hit));
+  // the ring a hovered, focused or opened dot wears: 5px outside it at its hovered size
+  g.style.setProperty('--rs', s(r * 1.5 + 5));
+}
 /** a traced line's bottom plate may sit this share of its height under the sheet's edge */
 const TUCK = 0.24;
 /** on narrow screens a traced run may overhang the sides by this share of a plate's width */
@@ -82,10 +103,9 @@ export function Scene(props: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
   const eraRef = useRef<HTMLDivElement>(null);
-  const surnameRef = useRef<SVGGElement>(null);
+  const nodesRef = useRef<SVGGElement>(null);
   const cameraRef = useRef<Camera | null>(null);
   const lodRef = useRef('');
-  const cullTimer = useRef(0);
   const lastK = useRef(1);
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
@@ -307,16 +327,14 @@ export function Scene(props: Props) {
         wrapRef.current.classList.add(lod);
         lodRef.current = lod;
       }
-      // --k sizes the far-zoom surname labels. Set it only on that group, only when
-      // it is visible, and only when k moved noticeably: a custom property on the
-      // scene root would restyle all ~1,000 elements on every frame.
-      if (t.k <= 0.42 && surnameRef.current && Math.abs(t.k - lastK.current) / lastK.current > 0.06) {
-        surnameRef.current.style.setProperty('--k', String(t.k));
+      // the dots keep their size on screen. Resize them only while they show, and only
+      // when k moved noticeably: their scales sit on the people's group, and restyling
+      // it on every frame would touch every plate.
+      if (t.k <= FAR_K && nodesRef.current && Math.abs(t.k - lastK.current) / lastK.current > 0.06) {
+        sizeDots(nodesRef.current, t.k, cardRef.current.h);
         lastK.current = t.k;
       }
       positionEraLabels(t);
-      window.clearTimeout(cullTimer.current);
-      cullTimer.current = window.setTimeout(() => cullSurnames(t), 90);
     };
     // a tooltip names the plate under the pointer; once the view moves it would name
     // the wrong one, so any flight, pan or gesture puts it away
@@ -361,8 +379,8 @@ export function Scene(props: Props) {
    * name alone (no years), then the name alone set narrower, and only then lower in
    * the layer or in a gap between plates. Clear means clear of every plate (with its
    * ×N badge and "+N more"), the "other possible parents" notes, the corner dock, the
-   * panel or sheet, the names already placed and, at far zoom, the dots and the
-   * surnames showing. A layer only a sliver of which is in view keeps no name.
+   * panel or sheet, the names already placed and, at far zoom, the dots. A layer
+   * only a sliver of which is in view keeps no name.
    */
   const positionEraLabels = (t: ZoomTransform) => {
     const el = eraRef.current;
@@ -377,7 +395,7 @@ export function Scene(props: Props) {
     const right = area.w;
     const bottom = area.h;
     const obstacles: Box[] = [];
-    if (t.k > 0.42) {
+    if (t.k > FAR_K) {
       const cw = (cardW / 2) * t.k;
       const ch = (cardH / 2) * t.k;
       const near = t.k > 1.35;
@@ -392,19 +410,14 @@ export function Scene(props: Props) {
       }
       for (const a of altNotesRef.current) obstacles.push([(a.x - 88) * t.k + t.x, (a.y - 15) * t.k + t.y, (a.x + 88) * t.k + t.x, (a.y + 13) * t.k + t.y]);
     } else {
-      // far: the dots, and the surnames the cull left showing
+      // far: the dots
+      const r = dotSize(t.k, cardH).r;
       for (const n of L.nodes) {
         const p = posRef.current.get(n.id);
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
         if (x < -20 || x > right + 20 || y < -20 || y > bottom + 20) continue;
-        obstacles.push([x - 6, y - 6, x + 6, y + 6]);
-      }
-      for (const s of surnameRef.current?.querySelectorAll<SVGGElement>('g.surname') ?? []) {
-        if (s.style.display === 'none') continue;
-        const n = L.byId.get(s.dataset.id!);
-        const p = posRef.current.get(s.dataset.id!);
-        if (n && p) obstacles.push(surnameBox(n, p.x.get() * t.k + t.x, p.y.get() * t.k + t.y));
+        obstacles.push([x - r, y - r, x + r, y + r]);
       }
     }
     if (dockBox.current) obstacles.push(dockBox.current);
@@ -507,50 +520,13 @@ export function Scene(props: Props) {
     return s;
   };
 
-  /** far zoom: hide surname labels that would collide on screen (greedy, by priority) */
-  const cullSurnames = (t: ZoomTransform) => {
-    const g = surnameRef.current;
-    if (!g) return;
-    if (t.k > 0.42) return;
-    g.style.setProperty('--k', String(t.k));
-    lastK.current = t.k;
-    const els = [...g.querySelectorAll<SVGGElement>('g.surname')];
-    const taken: Box[] = [];
-    // a surname never covers someone else's dot
-    const dots: Array<{ id: string; box: Box }> = [];
-    for (const n of layoutRef.current.nodes) {
-      const p = posRef.current.get(n.id);
-      if (!p) continue;
-      const x = p.x.get() * t.k + t.x;
-      const y = p.y.get() * t.k + t.y;
-      dots.push({ id: n.id, box: [x - 5, y - 5, x + 5, y + 5] });
-    }
-    const items = els
-      .map((el) => {
-        const id = el.dataset.id!;
-        const n = layoutRef.current.byId.get(id);
-        const p = posRef.current.get(id);
-        if (!n || !p) return null;
-        return { el, n, box: surnameBox(n, p.x.get() * t.k + t.x, p.y.get() * t.k + t.y) };
-      })
-      .filter(Boolean) as Array<{ el: SVGGElement; n: LayoutNode; box: Box }>;
-    items.sort((a, b) => Number(a.n.ghost) - Number(b.n.ghost) || a.n.depth - b.n.depth);
-    for (const it of items) {
-      const [x0, y0, x1, y1] = it.box;
-      const over = ([a, b, c, d]: Box) => x0 < c && x1 > a && y0 < d && y1 > b;
-      const hit = taken.some(over) || dots.some((d) => d.id !== it.n.id && over(d.box));
-      it.el.style.display = hit ? 'none' : '';
-      if (!hit) taken.push(it.box);
-    }
-    // the era names step around the surnames now showing
-    positionEraLabels(t);
-  };
-
   useEffect(() => {
     const cam = cameraRef.current;
     if (!cam) return;
     positionEraLabels(cam.current());
-    const t = window.setTimeout(() => cullSurnames(cam.current()), 700);
+    // a new layout (other possible parents shown, a narrower plate) can change the dots' size
+    if (nodesRef.current) sizeDots(nodesRef.current, cam.current().k, props.cardH);
+    lastK.current = cam.current().k;
     // zooming out stops where the whole tree fits, not at a speck
     const floor = () => {
       const svg = svgRef.current;
@@ -563,7 +539,6 @@ export function Scene(props: Props) {
     floor();
     window.addEventListener('resize', floor);
     return () => {
-      window.clearTimeout(t);
       window.removeEventListener('resize', floor);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -639,7 +614,7 @@ export function Scene(props: Props) {
     const unfolded = unfoldRef.current;
     unfoldRef.current = null;
     if (unfolded) frameUnfold(unfolded);
-    // the era names (and far-zoom surnames) keep clear of plates on the move, and
+    // the era names keep clear of plates on the move, and
     // settle again where the springs come to rest: a name placed against the old
     // positions would sit on a plate that has since arrived
     const cam = cameraRef.current;
@@ -648,7 +623,6 @@ export function Scene(props: Props) {
     const settle = () => {
       if (!live || !cam) return;
       positionEraLabels(cam.current());
-      cullSurnames(cam.current());
     };
     if (anims.length) {
       const follow = () => {
@@ -1247,15 +1221,8 @@ export function Scene(props: Props) {
                 ))}
             </g>
           )}
-          <g className="surnames" ref={surnameRef} aria-hidden="true">
-            {layout.nodes
-              .filter((n) => familyName(n.person) && (!childOf.get(n.id) || familyName(data.people.get(childOf.get(n.id)!)) !== familyName(n.person)))
-              .map((n) => (
-                <SurnameLabel key={`s-${n.id}`} node={n} pos={pos.get(n.id)!} />
-              ))}
-          </g>
           {/* the people, grouped by era for assistive tech: "The railway years, group" */}
-          <g className="nodes">
+          <g className="nodes" ref={nodesRef}>
             {layout.bands.map((b) => {
               const here = layout.nodes.filter((n) => n.eraIndex === b.index);
               if (!here.length) return null;
@@ -1401,20 +1368,6 @@ export function spokenName(p: BundlePerson, ghost: boolean, era?: string): strin
 }
 
 /** a generational suffix is not a family name: "Jr." or "III" never labels a branch */
-const SUFFIX = /^(?:jr|sr|jnr|snr|junior|senior)\.?$/i;
-const NUMERAL = /^(?:II|III|IV|V|VI|VII|VIII)$/;
-const isSuffix = (w: string) => SUFFIX.test(w) || NUMERAL.test(w);
-
-/** The family name to show at far zoom: the surname without "Jr.", "Sr.", "III" and the like. */
-export function familyName(p?: { name: string; surname?: string }): string | undefined {
-  if (!p?.surname) return undefined;
-  const kept = p.surname.split(/[\s,]+/).filter((w) => w && !isSuffix(w));
-  if (kept.length) return kept.join(' ');
-  // the surname field held only the suffix: take the last real word of the full name
-  const words = p.name.split(/[\s,]+/).filter((w) => w && !isSuffix(w));
-  return words.length > 1 ? words[words.length - 1] : undefined;
-}
-
 export function eraYears(from?: number, to?: number) {
   const f = (y: number) => (y < 0 ? `${-y} BC` : String(y));
   // one convention for every span: a spaced en dash, as in "1850 – 1900" and "1940 – now"
@@ -1455,17 +1408,6 @@ const LinkPath = memo(function LinkPath(props: {
         <motion.path d={d} className="link-hit" onPointerEnter={() => props.onHover!(undefined, link)} onPointerLeave={() => props.onHover!(undefined)} />
       )}
     </g>
-  );
-});
-
-const SurnameLabel = memo(function SurnameLabel({ node, pos }: { node: LayoutNode; pos: Pos }) {
-  return (
-    <motion.g style={{ x: pos.x, y: pos.y }} className={`surname${node.ghost ? ' ghost' : ''}`} data-id={node.id}>
-      {/* above its dot, not on it: the baseline sits 0.62em up, so the letters clear the dot */}
-      <text className="surname-text" textAnchor="middle" dy="-0.62em">
-        {familyName(node.person)}
-      </text>
-    </motion.g>
   );
 });
 
@@ -1546,7 +1488,11 @@ const PersonNode = memo(function PersonNode(props: {
         }}
       >
         <g className="lift">
-          <circle className="dot" r={9} />
+          {/* far zoom: the person as a dot, a wider pointer target around it, and the
+              ring it wears when hovered, focused or opened (base.css, "far zoom") */}
+          <circle className="dot-hit" r={DOT_R} />
+          <circle className="dot-ring" r={DOT_R} />
+          <circle className="dot" r={DOT_R} />
           <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
             {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
             <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />

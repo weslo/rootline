@@ -11,7 +11,7 @@ import { hasYear, matchReason, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { PathStrip } from './pane/PathStrip';
-import { Scene, type SceneHandle } from './scene/Scene';
+import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
 import { Guide } from './pane/Guide';
 
 /** Name plates: wide and short on big screens; narrower and taller below 900px,
@@ -566,6 +566,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   }, []);
   const hovered = hover.id ? data.people.get(hover.id) : undefined;
   const hp = hover.id ? sceneRef.current?.screenPos(hover.id) : null;
+  // the tooltip clears the hovered plate, or far out the ring of the hovered dot
+  const tipReach = hp ? (hp.k <= FAR_K ? 18 : (CARD_H / 2) * hp.k) : 0;
 
   /** "Juniper's 3rd great-grandfather"; "possibly …" for someone reached only through
    *  other possible parents */
@@ -843,7 +845,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>
 
       {hovered && hp && (
-        <Tooltip x={hp.x} top={hp.y - (CARD_H / 2) * hp.k} below={hp.y + (CARD_H / 2) * hp.k}>
+        <Tooltip x={hp.x} top={hp.y - tipReach} below={hp.y + tipReach}>
           <div className="t-name">{hovered.name}</div>
           {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
           {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
