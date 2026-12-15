@@ -364,11 +364,15 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide ul { padding-left: 20px; margin: 0; }
 .guide li { margin: 7px 0; }
 .guide .key-list { list-style: none; padding: 0; }
-.guide .key-list li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: baseline; }
+.guide .key-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
 .guide .key-list .other line { opacity: .45; }
 .guide .key-list .tier-gold line { stroke: var(--accent); stroke-width: 3.5; }
-.guide .glyph { display: inline-block; vertical-align: -3px; margin-right: 2px; }
+/* the marks found on and beside the plates, drawn as they appear */
+.guide .key-list.marks { margin-top: 16px; }
+.key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }
+.key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
+.key-mark.dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
 .guide .sources-list li { font-size: 16px; }
 .guide .setting-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 16px; }
 .guide .setting-row select { min-height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--stone-edge); background: var(--card); color: var(--ink); font-size: 16px; }

@@ -49,6 +49,7 @@ export function Guide(props: {
   const root = data.people.get(b.meta.rootId);
   const rootName = root?.given ?? root?.name ?? 'The first person';
   const n = (v: number, one: string, many: string) => `${v.toLocaleString()} ${v === 1 ? one : many}`;
+  const badgeColors = [...new Set(Object.values(b.meta.badges).flatMap((x) => (x.color ? [x.color] : [])))].slice(0, 3);
   return (
     <aside className={`pane guide${expanded ? ' expanded' : ''}`} aria-label="How to read this tree">
       <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
@@ -71,20 +72,15 @@ export function Guide(props: {
         </header>
 
         <section>
-          <ul>
-            <li>{rootName} is at the top. Each name further down is a generation further back, and each layer of stone is a period of history.</li>
-            <li>Tap a name to read about that person. Under each fact is the source it comes from; tap the source for where to find it, a quote, and the document itself when there is one.</li>
-            <li><strong>+12 more</strong> under a name means more ancestors are folded away. Tap it to open them.</li>
-            <li><strong>×2</strong> means the same person is {rootName}'s ancestor along two different lines.</li>
-            <li><span className="glyph"><DisagreeIcon size={17} /></span> on a name means the sources disagree about that person. Every version is kept.</li>
-            <li>Small coloured dots in the corner of a name are society memberships. Open the person to see their names.</li>
-            <li>Faint, dashed branches are other possible parents. <strong>Other versions</strong> shows or hides them.</li>
+          <ul className="guide-lead">
+            <li>{rootName} is at the top. Further down is further back in time, and each layer of stone is a period of history.</li>
+            <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold.</li>
           </ul>
         </section>
 
         <section id="guide-key">
-          <h3>What the lines mean</h3>
+          <h3>What the lines and marks mean</h3>
           <ul className="key-list">
             {TIERS.map((t) => (
               <li key={t} className={`tier-${t}`}>
@@ -94,12 +90,36 @@ export function Guide(props: {
             ))}
             <li className="tier-compiled other">
               <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
-              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents.</span>
+              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>Other versions</strong> shows or hides them.</span>
             </li>
             <li className="tier-gold">
               <svg width="44" height="10" aria-hidden="true"><line x1="2" x2="42" y1="5" y2="5" /></svg>
               <span><strong>Gold.</strong> The line you are tracing, and the person you opened.</span>
             </li>
+          </ul>
+          <ul className="key-list marks">
+            <li>
+              <span className="key-mark pill">+12 more</span>
+              <span>More ancestors are folded away here. Tap it to open the rest of that branch.</span>
+            </li>
+            <li>
+              <span className="key-mark pill">×2</span>
+              <span>The same person is {rootName}'s ancestor along two different lines.</span>
+            </li>
+            <li>
+              <span className="key-mark"><DisagreeIcon size={20} /></span>
+              <span>The sources disagree about this person. Every version is kept.</span>
+            </li>
+            {badgeColors.length > 0 && (
+              <li>
+                <span className="key-mark dots">
+                  {badgeColors.map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                <span>Society memberships. Open the person to see their names.</span>
+              </li>
+            )}
           </ul>
         </section>
 
