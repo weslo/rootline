@@ -214,10 +214,15 @@ export function computeLayout(b: Bundle, opts: LayoutOptions = DEFAULT_LAYOUT): 
     bands.push({ era, index: i, y0: yCursor, y1: yCursor + height, yearTop, yearBottom });
     yCursor += height;
   });
+  // map years against the bands' own bounds, shifted once by topPad (snapshot
+  // first: the loop below moves the bands, and band 0 is stretched up to 0)
+  const span = bands.map((b) => [b.y0 + topPad, b.y1 + topPad] as const);
   const yearToY = (year: number) => {
-    const band = bands[eraIndexOf(year)];
+    const i = eraIndexOf(year);
+    const band = bands[i];
+    const [y0, y1] = span[i];
     const t = (band.yearTop - year) / Math.max(1, band.yearTop - band.yearBottom);
-    return topPad + band.y0 + Math.min(1, Math.max(0, t)) * (band.y1 - band.y0);
+    return y0 + Math.min(1, Math.max(0, t)) * (y1 - y0);
   };
   for (const band of bands) {
     band.y0 += topPad;
