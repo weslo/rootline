@@ -50,9 +50,12 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
   // on is gone once the step lands (the far end has no parents to offer), focus stays
   // in the strip
   const stepped = useRef<string | null>(null);
-  // how many names are scrolled out of sight at each end of the row
-  // and where the names wholly in sight start and end (px from the row's left edge)
-  const [hidden, setHidden] = useState({ before: 0, after: 0, from: 0, to: 0 });
+  // how many names are scrolled out of sight at each end of the row, where the names
+  // wholly in sight start and end (px from the row's left edge), and which they are
+  const [hidden, setHidden] = useState({ before: 0, after: 0, from: 0, to: 0, first: 0, last: Infinity });
+  /** a count just pressed (which end, and until when): if it goes once the row has
+   *  moved, focus goes to the name now at that end rather than to the page */
+  const paged = useRef<{ dir: number; until: number } | null>(null);
   // read top-down, as the tree is drawn: the first person, then each generation back
   const line = [...path].reverse();
   const at = line.indexOf(currentId);
@@ -86,9 +89,48 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     if (k.before || k.after) k = cut(k.before ? COUNT_W : 0, k.after ? COUNT_W : 0);
     const from = k.before && k.inSight.length ? k.inSight[0][0] - l : 0;
     const to = k.after && k.inSight.length ? k.inSight[k.inSight.length - 1][1] - l : w;
-    const next = { before: k.before, after: k.after, from: Math.round(from), to: Math.round(to) };
-    setHidden((h) => (h.before === next.before && h.after === next.after && h.from === next.from && h.to === next.to ? h : next));
+    const first = k.before && k.inSight.length ? names.indexOf(k.inSight[0]) : 0;
+    const last = k.after && k.inSight.length ? names.indexOf(k.inSight[k.inSight.length - 1]) : Infinity;
+    const next = { before: k.before, after: k.after, from: Math.round(from), to: Math.round(to), first, last };
+    setHidden((h) =>
+      h.before === next.before && h.after === next.after && h.from === next.from && h.to === next.to && h.first === next.first && h.last === next.last ? h : next,
+    );
   };
+
+  /** a count's press: about a page of names along, so the name cut at that end comes
+   *  whole into sight, just clear of the count at the other end */
+  const page = (dir: -1 | 1) => {
+    const ol = listRef.current;
+    if (!ol) return;
+    const names = [...ol.querySelectorAll<HTMLElement>('.ts-name')];
+    const w = ol.clientWidth;
+    const max = ol.scrollWidth - w;
+    const l = ol.scrollLeft;
+    let left: number;
+    if (dir > 0) {
+      const cut = names.find((b) => b.offsetLeft + b.offsetWidth > l + w - COUNT_W + 2);
+      left = cut ? cut.offsetLeft - COUNT_W : max;
+    } else {
+      const cut = [...names].reverse().find((b) => b.offsetLeft < l + COUNT_W - 2);
+      left = cut ? cut.offsetLeft + cut.offsetWidth - (w - COUNT_W) : 0;
+    }
+    paged.current = { dir, until: performance.now() + 1200 };
+    ol.scrollTo({ left: Math.min(max, Math.max(0, left)), behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+  // the count pressed has gone (the row reached its end): focus the name at that end
+  useLayoutEffect(() => {
+    const p = paged.current;
+    if (!p) return;
+    if (performance.now() > p.until) {
+      paged.current = null;
+      return;
+    }
+    const f = document.activeElement;
+    if (f && f !== document.body && f.isConnected) return;
+    paged.current = null;
+    const names = listRef.current?.querySelectorAll<HTMLElement>('.ts-name');
+    if (names?.length) names[p.dir > 0 ? Math.min(hidden.last, names.length - 1) : hidden.first]?.focus({ preventScroll: true });
+  }, [hidden]);
 
   // keep the current name near the middle of the row as the reader walks, with the
   // first name in sight starting whole, just clear of the count (the counts follow
@@ -262,25 +304,42 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
           style={{ '--from': `${hidden.from}px`, '--to': `${hidden.to}px` } as CSSProperties}
         >
           <ol className="ts-names" ref={listRef} onScroll={measure}>
-            {line.map((id, k) => (
-              <li key={id}>
-                <button className="ts-name" aria-current={k === at ? 'step' : undefined} onClick={() => onSelect(id)}>
-                  {label(id)}
-                </button>
-              </li>
-            ))}
+            {line.map((id, k) => {
+              // a name faded out at an end takes no tap and no Tab: the count there brings it into sight
+              const out = k < hidden.first || k > hidden.last;
+              return (
+                <li key={id}>
+                  <button
+                    className={`ts-name${out ? ' ts-out' : ''}`}
+                    tabIndex={out ? -1 : undefined}
+                    aria-current={k === at ? 'step' : undefined}
+                    onClick={() => onSelect(id)}
+                  >
+                    {label(id)}
+                  </button>
+                </li>
+              );
+            })}
           </ol>
           {hidden.before > 0 && (
-            <span className="ts-more ts-more-start" aria-hidden="true">
+            <button
+              className="ts-more ts-more-start"
+              onClick={() => page(-1)}
+              aria-label={`${hidden.before} more ${hidden.before === 1 ? 'name' : 'names'}, nearer ${rootName}`}
+            >
               <Chevron dir="left" />
               {hidden.before} more
-            </span>
+            </button>
           )}
           {hidden.after > 0 && (
-            <span className="ts-more ts-more-end" aria-hidden="true">
+            <button
+              className="ts-more ts-more-end"
+              onClick={() => page(1)}
+              aria-label={`${hidden.after} more ${hidden.after === 1 ? 'name' : 'names'}, further back`}
+            >
               {hidden.after} more
               <Chevron dir="right" />
-            </span>
+            </button>
           )}
         </div>
       )}
