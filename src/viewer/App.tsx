@@ -75,7 +75,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
-  const [pathIds, setPathIds] = useState<Set<string>>(new Set());
+  /** the traced line, in order: the person it was traced from, then each child down to the first person */
+  const [path, setPath] = useState<string[]>([]);
+  const pathIds = useMemo(() => new Set(path), [path]);
+  const pathRef = useRef(path);
+  pathRef.current = path;
   const [lens, setLens] = useState('none');
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
   const [query, setQuery] = useState('');
@@ -102,13 +106,25 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     [bundle, showAlternates, expanded, collapsed, selectedId, CARD_W, CARD_H],
   );
 
+  // the gold line stays while the reader moves along it; opening someone off the
+  // line (or closing the panel) puts it away
+  useEffect(() => {
+    if (path.length && (!selectedId || !path.includes(selectedId))) setPath([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
+
   // select from the URL hash → fly there
   useEffect(() => {
     if (selectedId) {
       const instant = !focusedOnce.current && selectedId === openedWith.current;
       focusedOnce.current = true;
-      // after the first-view framing has run (it waits a frame), then land or fly
-      const t = setTimeout(() => sceneRef.current?.focus(selectedId, 1.05, instant), instant ? 40 : 60);
+      // after the first-view framing has run (it waits a frame), then land or fly;
+      // a step along a traced line frames that person and the line beneath them
+      const t = setTimeout(() => {
+        const line = pathRef.current;
+        if (line.length > 1 && line.includes(selectedId)) void sceneRef.current?.fit(line, { maxK: 0.95, anchor: selectedId });
+        else void sceneRef.current?.focus(selectedId, 1.05, instant);
+      }, instant ? 40 : 60);
       return () => clearTimeout(t);
     }
   }, [selectedId]);
@@ -127,13 +143,19 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   );
   const results = query.trim() ? fuse.search(query.trim(), { limit: 8 }) : [];
 
-  const select = (id: string) => {
-    setHash(id);
-    setPathIds(new Set());
-  };
+  // opening someone on the traced line keeps the line; anyone else puts it away (see above)
+  const select = (id: string) => setHash(id);
+  const pathShown = !!selectedId && path.length > 1 && path.includes(selectedId);
   const showPath = (id: string) => {
+    if (id === selectedId && pathShown) {
+      // the Trace button is a toggle: put the line away, and on narrow screens bring
+      // the person back above the sheet as it rises to its reading height
+      setPath([]);
+      if (narrow) window.setTimeout(() => void sceneRef.current?.focus(id, 1.05), 80);
+      return;
+    }
     const p = pathToRoot(bundle, id);
-    setPathIds(new Set(p));
+    setPath(p);
     // let the glow start drawing, then frame the whole line
     window.setTimeout(() => void sceneRef.current?.fit(p, { maxK: 0.95, duration: 1800, anchor: id }), 80);
   };
@@ -209,7 +231,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           <button
             className="hbtn top-btn"
             onClick={() => {
-              setPathIds(new Set());
+              setPath([]);
               if (selectedId) setHash('');
               if (root) sceneRef.current?.focus(root.id, 1);
             }}
@@ -246,7 +268,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             if (open) setCollapsed((s) => { const n = new Set(s); n.delete(id); return n; });
           }}
           onBackground={() => {
-            setPathIds(new Set());
+            setPath([]);
             if (selectedId) setHash('');
           }}
           handleRef={sceneRef}
@@ -263,7 +285,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             person={data.people.get(selectedId)!}
             era={eraOf(selectedId)}
             rootName={root?.given ?? root?.name ?? ''}
-            pathShown={pathIds.has(selectedId) && pathIds.size > 1}
+            pathShown={pathShown}
             onClose={() => setHash('')}
             onSelect={select}
             onShowPath={showPath}
