@@ -180,48 +180,109 @@ export function Scene(props: Props) {
     return { tx, ty: ty + best, cost: bestCost };
   };
 
+  /** a plate's inked run across (names and dates), in world units from its centre */
+  const inkSpan = (n: LayoutNode): [number, number] => {
+    const { w: cw, h: ch } = cardRef.current;
+    const t = plateText(n.person, cw, ch, n.person.tags.some((x) => badgesRef.current[x]));
+    const wide = Math.max(...t.fitted.lines.map((l) => measureText(l, `650 ${t.fitted.size}px`)), t.dates ? measureText(t.dates, '400 16.5px') : 0);
+    return [-cw / 2 + 14, Math.min(cw / 2 - 14, -cw / 2 + 14 + wide)];
+  };
+
   /**
    * The first view: the first person near the top, with as many generations as stay
-   * readable. Returns the world point for the centre of the scene and the zoom.
+   * readable, in the open stone (left of an open panel, above an open sheet: "Back
+   * to …" leaves the panel open). Returns the world point for the centre of the
+   * scene and the zoom.
+   *
+   * Names stay at reading size (20px at k 0.9 and up). Where three generations are
+   * too wide for that (a portrait iPad, a phone), the view holds k 0.9 and keeps
+   * whole, in order, the first person, then their parents (or at least their names),
+   * and centres the grandparents' names (not their plates' blank right ends) in what
+   * is left, so any cropping falls evenly on both sides. Where they are too tall, it
+   * shows two generations the same way.
    */
   const homeView = () => {
     const svg = svgRef.current;
     if (!svg) return null;
-    const w = svg.clientWidth || window.innerWidth;
-    const h = svg.clientHeight || window.innerHeight;
+    const W = svg.clientWidth || window.innerWidth;
+    const H = svg.clientHeight || window.innerHeight;
+    const { w, h } = openStone();
     const L = layoutRef.current;
     const { w: cw, h: ch } = cardRef.current;
+    const side = W > 900 ? 40 : 14;
+    const rows = (depth: number) => L.nodes.filter((n) => !n.ghost && n.depth <= depth);
+    /** the world x run of some plates: whole, or (ink) from the first letter of a name to the end of the longest line */
+    const run = (pts: LayoutNode[], ink: boolean) => {
+      let x0 = Infinity;
+      let x1 = -Infinity;
+      for (const p of pts) {
+        const [a, b] = ink ? inkSpan(p) : [-cw / 2, cw / 2];
+        x0 = Math.min(x0, p.x + a);
+        x1 = Math.max(x1, p.x + b);
+      }
+      return { x0, x1 };
+    };
     const frame = (depth: number) => {
-      const pts = L.nodes.filter((n) => !n.ghost && n.depth <= depth);
+      const pts = rows(depth);
       if (!pts.length) return null;
-      const side = w > 900 ? 40 : 14;
-      const x0 = Math.min(...pts.map((p) => p.x)) - cw / 2 - side;
-      const x1 = Math.max(...pts.map((p) => p.x)) + cw / 2 + side;
+      const { x0, x1 } = run(pts, false);
       // room above the first person for the era name
       const y0 = Math.min(...pts.map((p) => p.y)) - ch / 2 - 64;
       const y1 = Math.max(...pts.map((p) => p.y)) + ch / 2 + 70;
-      const k = Math.min(1.05, w / (x1 - x0), h / (y1 - y0));
-      return { k, cx: (x0 + x1) / 2, y0, pts };
+      const k = Math.min(1.05, w / (x1 - x0 + 2 * side), h / (y1 - y0));
+      return { k, cx: (x0 + x1) / 2, y0, y1, pts, depth };
     };
-    // names stay at reading size (20px plates at k ≥ 0.9): show fewer generations
-    // rather than shrink them
     let f = frame(2);
-    if (f && f.k < READABLE_K) f = frame(1);
     if (!f) return null;
+    let cropped = false;
+    if (f.k < READABLE_K) {
+      const k = READABLE_K;
+      if ((f.y1 - f.y0) * k > h) f = frame(1) ?? f;
+      if (f.k < READABLE_K) {
+        // the centre may move only so far that the nearer generations stay whole
+        const half = w / 2 / k;
+        let lo = -Infinity;
+        let hi = Infinity;
+        for (let d = 0; d < f.depth; d++) {
+          for (const ink of [false, true]) {
+            const r = run(rows(d), ink);
+            const m = (ink ? 4 : side) / k;
+            const l = Math.max(lo, r.x1 + m - half);
+            const u = Math.min(hi, r.x0 - m + half);
+            if (l <= u) {
+              lo = l;
+              hi = u;
+              break;
+            }
+          }
+        }
+        const g = run(f.pts, true);
+        const clamp = (x: number) => Math.min(hi, Math.max(lo, x));
+        let cx = clamp((g.x0 + g.x1) / 2);
+        // names are read from the left: where an even crop would cut the first
+        // letters of the leftmost name, its start shows instead and the rightmost
+        // name gives up its end, by no more than the slack a traced line allows
+        const cut = cx - half - g.x0 + 4 / k;
+        if (cut > 0 && g.x1 - (cx - cut + half) <= SLACK * cw) cx = clamp(cx - cut);
+        f = { ...f, k, cx };
+        cropped = true;
+      }
+    }
     const k0 = Math.min(1.1, Math.max(READABLE_K, f.k));
     // world y0 lands at the top edge of the scene; then the view steps clear of the
     // corner dock, keeping the framed generations in view. Rows of plates come every
     // 30px or so, so a slide alone can mean a long one: a slightly different zoom
-    // (never below reading size) often finds a clear spot nearer the top.
+    // (never below reading size) often finds a clear spot nearer the top. A view
+    // already cropping at reading size keeps its zoom: any other would crop more.
     let best = { k: k0, tx: w / 2 - f.cx * k0, ty: -f.y0 * k0, cost: Infinity };
-    for (const dk of [0, -0.03, 0.03, -0.06, 0.06, -0.09, -0.12]) {
+    for (const dk of cropped ? [0] : [0, -0.03, 0.03, -0.06, 0.06, -0.09, -0.12]) {
       const k = Math.min(1.1, Math.max(READABLE_K, k0 + dk));
       const c = clearDock(k, w / 2 - f.cx * k, -f.y0 * k, f.pts, { w, h });
       const cost = c.cost + Math.abs(k - k0) * 20000;
       if (cost < best.cost) best = { k, tx: c.tx, ty: c.ty, cost };
       if (!best.cost) break;
     }
-    return { x: (w / 2 - best.tx) / best.k, y: (h / 2 - best.ty) / best.k, k: best.k };
+    return { x: (W / 2 - best.tx) / best.k, y: (H / 2 - best.ty) / best.k, k: best.k };
   };
 
   const nBands = layout.bands.length;
