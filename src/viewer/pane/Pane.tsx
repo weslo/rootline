@@ -105,11 +105,11 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
 
   return (
     <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
-      <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
-      <button className="pane-close" onClick={onClose} aria-label="Close">
-        <CloseIcon />
-      </button>
-      <EraBand era={era} />
+      {/* the band, handle and close stay at the top however far the panel is scrolled */}
+      <div className="pane-top">
+        <EraBand era={era} />
+        <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
+      </div>
       <div className="pane-body">
         <header className="pane-head">
           <h2 ref={headRef} tabIndex={-1} className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
@@ -138,16 +138,20 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
               ))}
             </div>
           )}
-          {p.relation && p.relation !== 'root' && (
-            <div className="pane-actions">
-              <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
-                <TraceIcon />
-                {pathShown ? 'Hide the line' : `Trace the line to ${rootName}`}
-              </button>
-            </div>
-          )}
-          {pathShown && traceStrip}
         </header>
+        {/* after the name, so Tab reaches it first from where focus starts; drawn up in the band */}
+        <button className="pane-close close-btn" onClick={onClose} aria-label="Close">
+          <CloseIcon />
+        </button>
+        {p.relation && p.relation !== 'root' && (
+          <div className="pane-actions">
+            <button className={`pbtn${pathShown ? ' on' : ''}`} onClick={() => onShowPath(p.id)} aria-pressed={pathShown}>
+              <TraceIcon />
+              {pathShown ? 'Hide the line' : `Trace the line to ${rootName}`}
+            </button>
+          </div>
+        )}
+        {pathShown && traceStrip}
 
         <section>
           <h3>Life</h3>

@@ -31,7 +31,7 @@ export function Lightbox({ media, onClose, initialRegion }: { media: BundleMedia
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={media.title} onClick={onClose}>
       <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
-        <button ref={closeRef} className="pane-close" onClick={onClose} aria-label="Close the document">
+        <button ref={closeRef} className="close-btn lb-close" onClick={onClose} aria-label="Close the document">
           <CloseIcon />
         </button>
         <div className={`lb-image${zoom ? ' zoomed' : ''}`}>

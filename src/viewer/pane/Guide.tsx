@@ -52,15 +52,15 @@ export function Guide(props: {
   const badgeColors = [...new Set(Object.values(b.meta.badges).flatMap((x) => (x.color ? [x.color] : [])))].slice(0, 3);
   return (
     <aside className={`pane guide${expanded ? ' expanded' : ''}`} aria-label="How to read this tree">
-      <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
-      <button className="pane-close" onClick={onClose} aria-label="Close">
-        <CloseIcon />
-      </button>
-      <div className="pane-band">
-        <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 440 84">
-          <path d="M0,22 C140,17 280,28 440,20" stroke="#fff" strokeOpacity=".06" fill="none" />
-          <path d="M0,58 C150,62 310,52 440,57" stroke="#fff" strokeOpacity=".05" fill="none" />
-        </svg>
+      {/* the band, handle and close stay at the top however far the guide is scrolled */}
+      <div className="pane-top">
+        <div className="pane-band">
+          <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 440 84">
+            <path d="M0,22 C140,17 280,28 440,20" stroke="#fff" strokeOpacity=".06" fill="none" />
+            <path d="M0,58 C150,62 310,52 440,57" stroke="#fff" strokeOpacity=".05" fill="none" />
+          </svg>
+        </div>
+        <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
       </div>
       <div className="pane-body">
         <header className="pane-head">
@@ -70,6 +70,10 @@ export function Guide(props: {
             {n(b.meta.counts.people, 'person', 'people')} · {n(b.meta.counts.claims, 'fact', 'facts')} · {n(b.meta.counts.sources, 'source', 'sources')} · {n(b.meta.counts.media, 'document', 'documents')}
           </div>
         </header>
+        {/* after the heading, so Tab reaches it first from where focus starts; drawn up in the band */}
+        <button className="pane-close close-btn" onClick={onClose} aria-label="Close">
+          <CloseIcon />
+        </button>
 
         <section>
           <ul className="guide-lead">
