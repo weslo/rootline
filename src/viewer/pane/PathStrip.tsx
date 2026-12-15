@@ -177,27 +177,49 @@ export function PathStrip({ data, path, currentId, rootName, reducedMotion, onSe
     if (!f || f === document.body || !f.isConnected) upRef.current?.focus({ preventScroll: true });
   }, [currentId]);
 
-  // On a narrow screen the sheet drops to a low peek while a line is traced, and the
-  // panel starts each person at its top: bring the strip up into the peek so the
-  // steps stay under the reader's thumb, clear of the panel's sticky top (its band,
-  // handle and close: the strip's scroll-margin-top). Runs after the panel's own
-  // scroll reset (a frame later), and again once the sheet has finished dropping.
+  // On a narrow screen the sheet drops to a low peek while a line is traced (and a
+  // short screen's side panel is low too), and the panel starts each person at its
+  // top: bring the strip up into sight so the steps stay under the reader's thumb,
+  // clear of the panel's sticky top (its band, handle and close: the strip's
+  // scroll-margin-top). The person's name above is never left cut by the band: it
+  // stays whole beneath it, or goes wholly up behind it (where the band shows it).
+  // Runs after the panel's own scroll reset (a frame later), and again once the
+  // sheet has finished dropping.
   useEffect(() => {
     const show = () => {
       const nav = navRef.current;
       const pane = nav?.closest<HTMLElement>('.pane');
-      if (!nav || !pane || window.innerWidth > 900) return;
+      if (!nav || !pane) return;
       const sticky = parseFloat(getComputedStyle(nav).scrollMarginTop) || 0;
       const p = pane.getBoundingClientRect();
       const r = nav.getBoundingClientRect();
-      const over = r.bottom + 12 - p.bottom;
-      if (over > 0) pane.scrollTop += Math.min(over, r.top - p.top - sticky - 8);
+      const band = p.top + sticky;
+      let by = Math.max(0, Math.min(r.bottom + 12 - p.bottom, r.top - band - 8));
+      const h = pane.querySelector('.pane-head h2')?.getBoundingClientRect();
+      if (h && h.top - by < band && h.bottom - by > band) {
+        // the least scroll that keeps the name whole, if the strip still fits; else
+        // just far enough that the name is wholly behind the band
+        const keep = h.top - band;
+        by = keep >= 0 && r.bottom - keep + 12 <= p.bottom ? keep : Math.ceil(h.bottom - band) + 1;
+      }
+      if (by) pane.scrollTop += by;
     };
-    const raf = requestAnimationFrame(show);
+    // two frames on, so the panel's reset to its top has been seen (by what watches
+    // whether the name is in sight) before the strip is brought up
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(show);
+    });
     const t = window.setTimeout(show, 380);
+    // (and whenever the sheet ends a change of height, however late it started)
+    const pane = navRef.current?.closest<HTMLElement>('.pane');
+    const ended = (e: TransitionEvent) => {
+      if (e.target === pane && e.propertyName === 'height') show();
+    };
+    pane?.addEventListener('transitionend', ended);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(t);
+      pane?.removeEventListener('transitionend', ended);
     };
   }, [currentId]);
 
