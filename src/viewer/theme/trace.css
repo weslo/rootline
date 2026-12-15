@@ -99,9 +99,9 @@
 .lens-key .sw-faded { opacity: .3; }
 .lens-key .lk-dot { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-stop { margin-left: auto; }
-/* on a wide screen the key stays to hand while someone is open: on the panel's slate
-   band (64px, its sticky top), left of the close, rather than in the corner of the
-   stone where the panel's framing sets plates; How to read, once open, is the key */
+/* while someone is open the key stays to hand on the panel's slate band (its sticky
+   top), left of the close, rather than in the corner of the stone where the panel's
+   framing sets plates; How to read, once open, is the key itself */
 .key-btn-band { display: none; }
 @media (min-width: 901px) {
   .app.has-pane .key-btn.key-btn-band {
@@ -112,8 +112,23 @@
   .app.has-pane .key-btn.key-btn-band:hover { background: var(--slate-950); }
 }
 @media (max-width: 900px) {
-  /* the sheet covers this corner; How to read stays in the header */
+  /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
+}
+/* on a sheet, the band is 44px with the handle in the middle: the key sits left of the
+   handle where there is room for its words (an iPad), and rides the sheet's top edge
+   through its heights (64%, 36% while a line is traced, 94% pulled up); a phone keeps
+   How to read in the header */
+@media (min-width: 600px) and (max-width: 900px) {
+  .app.has-pane .key-btn.key-btn-band {
+    display: inline-flex; top: auto; left: 10px; bottom: 64%; transform: translateY(100%); z-index: 11;
+    min-height: 44px; border-color: transparent; background: transparent; box-shadow: none;
+    transition: bottom .3s var(--ease-out); animation: sheet-in .35s var(--ease-out);
+  }
+  .app.has-pane .key-btn.key-btn-band:hover { background: color-mix(in srgb, var(--slate-950) 60%, transparent); }
+  .stage:has(.pane.tracing:not(.expanded)) .key-btn-band { bottom: 36%; }
+  .stage:has(.pane.expanded) .key-btn-band { bottom: 94%; }
+  .stage:has(.pane.dragging) .key-btn-band { visibility: hidden; }
 }
 
 /* ---------------------------------------------------------------- search */
