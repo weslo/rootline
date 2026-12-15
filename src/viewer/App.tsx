@@ -1,12 +1,12 @@
-import Fuse from 'fuse.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Bundle } from '../schema/bundle';
+import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, pathToRoot } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, TIER_LABEL } from './lib/data';
 import { BookIcon, OakMark, SearchIcon, TopIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
+import { hasYear, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { PathStrip } from './pane/PathStrip';
@@ -236,19 +236,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     }
   }, [selectedId]);
 
-  const fuse = useMemo(
-    () =>
-      new Fuse(
-        bundle.people.map((p) => ({
-          id: p.id, name: p.name, other: p.otherNames.join(' '),
-          places: [p.birth?.place, p.death?.place].filter(Boolean).join(' '),
-          years: [p.birth?.year, p.death?.year].filter(Boolean).join(' '),
-        })),
-        { keys: [{ name: 'name', weight: 3 }, 'other', 'places', 'years'], threshold: 0.34, ignoreLocation: true },
-      ),
-    [bundle],
-  );
-  const found = query.trim() ? fuse.search(query.trim()) : [];
+  // names from the start of a word, places, and years as years (see lib/search.ts)
+  const search = useMemo(() => peopleSearch(bundle.people), [bundle]);
+  const found = query.trim() ? search(query) : [];
   const results = found.slice(0, 8);
   const moreFound = found.length - results.length;
 
@@ -331,7 +321,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const hovered = hover.id ? data.people.get(hover.id) : undefined;
   const hp = hover.id ? sceneRef.current?.screenPos(hover.id) : null;
 
-  const root_ = root;
+  const relationOf = (p: BundlePerson) => (p.relation && p.relation !== 'root' ? `${root?.given ?? root?.name}'s ${p.relation}` : '');
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
@@ -371,26 +361,23 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               onClick={() => setResultsOpen(true)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') { setQuery(''); setNotFound(false); }
-                if (e.key === 'Enter' && results[0]) { select(results[0].item.id); setQuery(''); setResultsOpen(false); }
+                if (e.key === 'Enter' && results[0]) { select(results[0].id); setQuery(''); setResultsOpen(false); }
               }}
               aria-label="Find a person, place or year"
             />
           </label>
           {resultsOpen && query.trim() && (
             <ul className="results">
-              {results.map((r) => {
-                const p = data.people.get(r.item.id)!;
-                return (
-                  <li key={p.id}>
-                    <button onClick={() => { select(p.id); setQuery(''); setResultsOpen(false); }}>
-                      <span className="r-name">{p.name}</span>
-                      <span className="r-meta">{[shortSpan(p), p.relation && p.relation !== 'root' ? `${root_?.given ?? root_?.name}'s ${p.relation}` : ''].filter(Boolean).join(' · ')}</span>
-                    </button>
-                  </li>
-                );
-              })}
+              {results.map((p) => (
+                <li key={p.id}>
+                  <button onClick={() => { select(p.id); setQuery(''); setResultsOpen(false); }}>
+                    <span className="r-name">{p.name}</span>
+                    <span className="r-meta">{[shortSpan(p), relationOf(p)].filter(Boolean).join(' · ')}</span>
+                  </button>
+                </li>
+              ))}
               {results.length === 0 && <li className="r-none">No one matches “{query.trim()}”. Try a surname, a town or a year.</li>}
-              {moreFound > 0 && <li className="r-none r-more">and {moreFound} more: add a first name or a year</li>}
+              {moreFound > 0 && <li className="r-none r-more">and {moreFound} more: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</li>}
             </ul>
           )}
           {resultsOpen && notFound && !query.trim() && (
