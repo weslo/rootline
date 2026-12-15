@@ -37,6 +37,17 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
   // alternates that agree with the preferred claim just add their sources to it
   const agreeing = claims.filter((c) => c.status !== 'preferred' && !c.conflicting && c.status !== 'disputed');
   const corroboration = (c: BundleClaim) => agreeing.filter((a) => a.kind === c.kind && a.subject === c.subject).flatMap((a) => a.citations);
+  const citesOf = (c: BundleClaim) => [...c.citations, ...corroboration(c)];
+  // a source every fact cites (with no page, quote or note of its own) is said once, above the
+  // list, instead of under every fact
+  const bare = (x: BundleCitation) => !x.locator && !x.quote && !x.note && !x.mediaId;
+  const shared =
+    preferred.length > 1
+      ? [...new Set(citesOf(preferred[0]).filter(bare).map((x) => x.sourceId))].filter((id) =>
+          preferred.every((c) => citesOf(c).some((x) => x.sourceId === id && bare(x))),
+        )
+      : [];
+  const ownCites = (c: BundleClaim) => citesOf(c).filter((x) => !(bare(x) && shared.includes(x.sourceId)));
   const parentRels = data.parentsOf.get(p.id) ?? [];
   const childRels = data.childrenOf.get(p.id) ?? [];
   const partners = data.partnersOf.get(p.id) ?? [];
@@ -110,9 +121,19 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
         <section>
           <h3>Life</h3>
           {preferred.length === 0 && <p className="muted">No dates or places are recorded for this person yet.</p>}
+          {shared.length > 0 && (
+            <div className="shared-sources">
+              <p className="lede">Every fact below is in {shared.length === 1 ? 'this source' : 'these sources'}:</p>
+              <ul className="sources">
+                {shared.map((id) => (
+                  <Source key={id} cit={{ sourceId: id }} tier={preferred[0].tier} data={data} onOpenMedia={onOpenMedia} personId={p.id} />
+                ))}
+              </ul>
+            </div>
+          )}
           <ol className="facts">
             {preferred.map((c) => (
-              <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} also={corroboration(c)} versions={versionsOf.get(c.id)} />
+              <Fact key={c.id} c={c} cites={ownCites(c)} sharedOnly={shared.length > 0} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} versions={versionsOf.get(c.id)} />
             ))}
           </ol>
         </section>
@@ -123,7 +144,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
             <p className="lede">The sources disagree here. Every version is kept.</p>
             <ol className="facts">
               {unmatched.map((c) => (
-                <Fact key={c.id} c={c} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
+                <Fact key={c.id} c={c} cites={c.citations} data={data} onOpenMedia={onOpenMedia} onSelect={onSelect} personId={p.id} disagree />
               ))}
             </ol>
             {altParents.map((r) => (
@@ -266,14 +287,25 @@ function factText(c: BundleClaim, label: string): string {
   return [c.dateText, c.place, value].filter(Boolean).join(', ');
 }
 
-function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = [], disagree }: { c: BundleClaim; data: Indexed; personId: string; onOpenMedia: (id: string, region?: string) => void; onSelect: (id: string) => void; also?: BundleCitation[]; versions?: BundleClaim[]; disagree?: boolean }) {
+function Fact({ c, cites, sharedOnly, data, onOpenMedia, onSelect, personId, versions = [], disagree }: {
+  c: BundleClaim;
+  /** the sources to list under this fact */
+  cites: BundleCitation[];
+  /** a source shared by every fact is already named above the list */
+  sharedOnly?: boolean;
+  data: Indexed;
+  personId: string;
+  onOpenMedia: (id: string, region?: string) => void;
+  onSelect: (id: string) => void;
+  versions?: BundleClaim[];
+  disagree?: boolean;
+}) {
   let label = KIND_LABEL[c.kind] ?? c.kind;
   // a marriage names the spouse, so it is told in one place
   const rel = data.rels.get(c.subject);
   const spouse = rel?.type === 'partner' ? (rel.a === personId ? rel.b : rel.a) : undefined;
   if (rel?.type === 'partner') label = 'Married';
   const what = factText(c, label);
-  const cites = [...c.citations, ...also];
   return (
     <li className={`fact${disagree ? ' disagree' : ''}`}>
       <div className="fact-line">
@@ -289,12 +321,14 @@ function Fact({ c, data, onOpenMedia, onSelect, personId, also = [], versions = 
         </span>
       </div>
       {(c.note || c.qualifierNote) && <div className="fact-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
-      <ul className="sources">
-        {cites.map((x, i) => (
-          <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
-        ))}
-        {!cites.length && <NoSource tier={c.tier} />}
-      </ul>
+      {(cites.length > 0 || !sharedOnly) && (
+        <ul className="sources">
+          {cites.map((x, i) => (
+            <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
+          ))}
+          {!cites.length && <NoSource tier={c.tier} />}
+        </ul>
+      )}
       {versions.length > 0 && (
         <div className="versions">
           <p className="versions-lede">
