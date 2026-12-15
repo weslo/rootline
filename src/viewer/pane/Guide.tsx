@@ -90,7 +90,16 @@ export function Guide(props: {
           <ul className="guide-lead">
             <li>{rootName} is at the top. Further down is further back in time, and each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
-            <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold.</li>
+            <li>Open a person and choose <strong>Trace the line</strong> to draw their line back to {rootName} in gold. On {rootName}, it reads <strong>Follow a line back</strong>.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>Following a line</h3>
+          <ul>
+            <li><strong>Up the line</strong> and <strong>Further back</strong> walk along it, one person at a time.</li>
+            <li><strong>Hide the line</strong> puts it away.</li>
+            <li><strong>Back to {rootName}</strong> takes you back to where you started.</li>
           </ul>
         </section>
 
