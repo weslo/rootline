@@ -380,9 +380,17 @@ button { cursor: pointer; }
   /* while a line is traced the sheet drops to a low peek so the gold has room above it;
      the camera's trace framing assumes exactly this height (and 64% otherwise) */
   .pane.tracing:not(.expanded) { height: 36%; }
-  .pane-band { border-radius: 14px 14px 0 0; }
-  .sheet-grabber { display: block; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 3; width: 88px; height: 26px; border: 0; background: transparent; }
-  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 6px auto; border-radius: 3px; background: rgba(230, 226, 216, .75); }
+  /* a slim slate band on the sheet: the reading starts sooner */
+  .pane-band { height: 36px; border-radius: 14px 14px 0 0; }
+  .pane-close { top: 4px; right: 8px; }
+  /* the handle: a 44px-tall grip over the band; tap, or drag between the two heights, or down to close */
+  .sheet-grabber {
+    display: block; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; width: min(176px, 46%); height: 44px;
+    border: 0; background: transparent; touch-action: none; cursor: grab;
+  }
+  .sheet-grabber::before { content: ''; display: block; width: 44px; height: 5px; margin: 15px auto 0; border-radius: 3px; background: rgba(230, 226, 216, .75); }
+  .sheet-grabber:active { cursor: grabbing; }
+  .pane.dragging { transition: none; }
   .lightbox-inner { grid-template-columns: 1fr; }
 }
 /* below 1100px the view settings live in "How to read"; Top and How to read keep their words */

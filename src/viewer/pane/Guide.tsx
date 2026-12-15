@@ -4,6 +4,7 @@ import type { Indexed } from '../lib/data';
 import { TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
+import { SheetGrabber } from './SheetGrabber';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 
@@ -50,7 +51,7 @@ export function Guide(props: {
   const n = (v: number, one: string, many: string) => `${v.toLocaleString()} ${v === 1 ? one : many}`;
   return (
     <aside className={`pane guide${expanded ? ' expanded' : ''}`} aria-label="How to read this tree">
-      <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Make the panel smaller' : 'Make the panel taller'} />
+      <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
       <button className="pane-close" onClick={onClose} aria-label="Close">
         <CloseIcon />
       </button>

@@ -4,6 +4,7 @@ import type { Tier } from '../../schema/records';
 import { type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL } from '../lib/data';
 import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
 import { currentFocus, giveFocusBack } from './focus';
+import { SheetGrabber } from './SheetGrabber';
 
 export interface PaneEra {
   label: string;
@@ -104,7 +105,7 @@ export function Pane({ data, person: p, era, rootName, pathShown, traceStrip, on
 
   return (
     <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}`} aria-label={p.name}>
-      <button className="sheet-grabber" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Make the panel smaller' : 'Make the panel taller'} />
+      <SheetGrabber expanded={expanded} onExpanded={setExpanded} onClose={onClose} />
       <button className="pane-close" onClick={onClose} aria-label="Close">
         <CloseIcon />
       </button>
