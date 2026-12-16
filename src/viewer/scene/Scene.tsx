@@ -1,5 +1,5 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { type CSSProperties, memo, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { type CSSProperties, memo, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
@@ -9,6 +9,7 @@ import { SocietyMarkShape, societyIndex } from '../lib/marks';
 import { fitName } from '../lib/textfit';
 import { type Layout, type LayoutLink, type LayoutNode, linkPath } from '../layout/layout';
 import { type Camera, createCamera } from './camera';
+import { type FaceGroup, GROUP_FACE_R, type GroupLevel, groupLevels, groupRadius, levelAt } from './groups';
 
 export interface SceneHandle {
   camera: () => Camera | null;
@@ -38,8 +39,21 @@ interface Props {
   cardH: number;
   onSelect: (id: string) => void;
   onHover: (id: string | undefined, link?: LayoutLink) => void;
+  /** the pointer on a far-zoom group of people (undefined when it leaves) */
+  onHoverGroup: (g?: GroupHover) => void;
   onBackground: () => void;
   handleRef: Ref<SceneHandle>;
+}
+
+/** a far-zoom group under the pointer: who is in it, and where its medallion is on screen */
+export interface GroupHover {
+  key: string;
+  members: string[];
+  /** the eras it reaches, the latest first (bands are indexed from the top) */
+  eras: [number, number];
+  x: number;
+  y: number;
+  r: number;
 }
 
 type Pos = { x: MotionValue<number>; y: MotionValue<number> };
@@ -63,9 +77,11 @@ const TOP = 10;
  *  badge hangs above it) and below the bottom one */
 const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
-/** the radius of a far-zoom face on screen, in pixels, and the least it shrinks to */
+/** the radius of a far-zoom face on screen, in pixels; below GROUP_FACE_R faces gather
+ *  into groups (groups.ts) instead of shrinking further */
 const DOT_PX = 20;
-const DOT_MIN_PX = 6;
+/** the zoom at which a lone face would drop under GROUP_FACE_R: groups form from here out */
+export const groupStartK = (cardH: number) => GROUP_FACE_R / (0.45 * (cardH + 18));
 /** a face's medallion: its radius on the plate, and its gap from the plate's left edge */
 export const MEDAL_R = 27;
 /** the medallion's centre, from the plate's left edge: set half proud of the tablet's
@@ -79,12 +95,12 @@ export const plateRadius = (_h: number) => 12;
 /**
  * The far-zoom face at zoom k, on screen: its radius (DOT_PX, less only where people a
  * row apart, cardH + 18, the closest the layout sets anyone, would touch, ring and all;
- * never under DOT_MIN_PX) and the reach of its pointer target (22px, a 44px target, as far as
- * half a row allows, so neighbours' targets never overlap).
+ * never under GROUP_FACE_R, where groups take over) and the reach of its pointer target
+ * (22px, a 44px target, as far as half a row allows, so neighbours' targets never overlap).
  */
 function dotSize(k: number, cardH: number) {
   const row = (cardH + 18) * k;
-  const r = Math.max(DOT_MIN_PX, Math.min(DOT_PX, row * 0.45));
+  const r = Math.max(GROUP_FACE_R, Math.min(DOT_PX, row * 0.45));
   return { r, hit: Math.max(r, Math.min(22, row / 2)) };
 }
 
@@ -106,6 +122,9 @@ function sizeDots(g: SVGGElement, k: number, cardH: number, step = false) {
   }
   g.style.setProperty('--ds', s(r));
   g.style.setProperty('--hs', s(hit));
+  // the groups' medallions are drawn in screen pixels, under this scale (groups.ts): set on
+  // their own layer, as a variable set higher up would restyle the whole stone each step
+  g.parentElement?.querySelector<SVGGElement>(':scope > .face-groups')?.style.setProperty('--kinv', String(1 / k));
   // the ring a hovered, focused or opened face wears: 4px outside it at its hovered size
   g.style.setProperty('--rs', s(r * 1.35 + 4));
 }
@@ -135,6 +154,8 @@ export function Scene(props: Props) {
   onHoverRef.current = props.onHover;
   const onSelectRef = useRef(props.onSelect);
   onSelectRef.current = props.onSelect;
+  const onHoverGroupRef = useRef(props.onHoverGroup);
+  onHoverGroupRef.current = props.onHoverGroup;
   // the handlers each plate and line gets stay the same from one render to the next, so a
   // render for one plate (the pointer moving onto it) leaves the hundreds of others alone
   const onHover = useMemo(() => (id: string | undefined, link?: LayoutLink) => onHoverRef.current(id, link), []);
@@ -154,6 +175,83 @@ export function Scene(props: Props) {
   const dockBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
+
+  /* ---- far-zoom groups (groups.ts): where faces would overlap, nearby people gather ---- */
+  // every level of grouping for this layout, the person open kept out of them all
+  const levels = useMemo(
+    () =>
+      groupLevels(
+        layout.nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, eraIndex: n.eraIndex })),
+        {
+          kTop: FAR_K,
+          kReach: groupStartK(props.cardH),
+          kMin: 0.02,
+          // the faces' own size at each zoom, so only faces that would touch gather
+          faceR: (k) => dotSize(k, props.cardH).r,
+          keep: new Set(props.selectedId ? [props.selectedId] : []),
+        },
+      ),
+    [layout, props.cardH, props.selectedId],
+  );
+  const levelsRef = useRef(levels);
+  levelsRef.current = levels;
+  /** the level drawn now (none up close) */
+  const applied = useRef<GroupLevel | undefined>(undefined);
+  /** while plates spring to a new layout, grouping waits for them to settle */
+  const springing = useRef(false);
+  /** the layer that draws the groups' medallions sets this (GroupLayer) */
+  const showGroups = useRef<(gs: FaceGroup[]) => void>(() => {});
+  /**
+   * Draw a level of grouping: each grouped person's plate is hidden and their place moved to
+   * their group's middle (so their lines gather at its medallion), and anyone no longer
+   * grouped goes back to their own place. Done straight on the page, not by a render: it
+   * happens in the middle of a zoom.
+   */
+  const applyGroups = (level: GroupLevel | undefined) => {
+    if (level === applied.current) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+    const prev = applied.current?.of ?? new Map<string, string>();
+    const next = level?.of ?? new Map<string, string>();
+    const centre = new Map((level?.groups ?? []).map((g) => [g.key, g]));
+    const els = new Map<string, Element>();
+    for (const el of svg.querySelectorAll('g.person[data-id]')) els.set((el as SVGGElement).dataset.id!, el);
+    const L = layoutRef.current;
+    for (const id of new Set([...prev.keys(), ...next.keys()])) {
+      const p = posRef.current.get(id);
+      const key = next.get(id);
+      if (key) {
+        const c = centre.get(key)!;
+        els.get(id)?.setAttribute('data-grouped', '');
+        p?.x.set(c.x);
+        p?.y.set(c.y);
+      } else {
+        els.get(id)?.removeAttribute('data-grouped');
+        const n = L.byId.get(id);
+        if (n && p) {
+          p.x.set(n.x);
+          p.y.set(n.y);
+        }
+      }
+    }
+    applied.current = level;
+    showGroups.current(level?.groups ?? []);
+    onHoverGroupRef.current(undefined);
+    // a note on someone just gathered into a group would name a plate no longer drawn
+    if (props.hoverId && next.has(props.hoverId)) onHoverRef.current(undefined);
+  };
+  /** the level for where the view is now */
+  const regroup = () => {
+    const t = cameraRef.current?.current();
+    if (!t || springing.current) return;
+    applyGroups(t.k <= FAR_K ? levelAt(levelsRef.current, t.k) : undefined);
+  };
+  /** zoom in on a group until its people part, then (from the keyboard) focus one of them */
+  const openGroup = async (members: string[], focusId?: string) => {
+    await api.current?.fit(members, { maxK: Math.min(FAR_K * 0.95, groupStartK(cardRef.current.h) * 2.4), pad: 40 });
+    if (focusId) svgRef.current?.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(focusId)}"]`)?.focus({ preventScroll: true });
+  };
+  const api = useRef<SceneHandle | null>(null);
 
   const measureDock = () => {
     const dock = document.querySelector<HTMLElement>('.stage-dock');
@@ -366,11 +464,21 @@ export function Scene(props: Props) {
         sizeDots(nodesRef.current, t.k, cardRef.current.h, performance.now() - lodAt.current > 350);
         lastK.current = t.k;
       }
+      // far out, the level of grouping for this zoom (a no-op unless it changed)
+      regroup();
       positionEraLabels(t);
     };
     // a tooltip names the plate under the pointer; once the view moves it would name
     // the wrong one, so any flight, pan or gesture puts it away
-    cameraRef.current = createCamera(svg, onTransform, () => reducedRef.current, () => onHoverRef.current(undefined));
+    cameraRef.current = createCamera(
+      svg,
+      onTransform,
+      () => reducedRef.current,
+      () => {
+        onHoverRef.current(undefined);
+        onHoverGroupRef.current(undefined);
+      },
+    );
     const first = () => {
       // a link that opens on a person has already placed the camera
       if (placed.current) return;
@@ -461,6 +569,13 @@ export function Scene(props: Props) {
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
         if (x < -20 || x > right + 20 || y < -20 || y > bottom + 20) continue;
         obstacles.push([x - r, y - r, x + r, y + r]);
+      }
+      // and the groups' medallions, larger than a face
+      for (const g of applied.current?.groups ?? []) {
+        const gr = groupRadius(g.members.length) + 3;
+        const x = g.x * t.k + t.x;
+        const y = g.y * t.k + t.y;
+        obstacles.push([x - gr, y - gr, x + gr, y + gr]);
       }
     }
     if (dockBox.current) obstacles.push(dockBox.current);
@@ -660,7 +775,7 @@ export function Scene(props: Props) {
         let best = Infinity;
         for (const n of layout.nodes) {
           const p = pos.get(n.id);
-          if (!p) continue;
+          if (!p || applied.current?.of.has(n.id)) continue;
           const d = (p.x.get() - cx) ** 2 + (p.y.get() - cy) ** 2;
           if (d < best) [best, anchor] = [d, n.id];
         }
@@ -674,6 +789,12 @@ export function Scene(props: Props) {
       }
     }
     laidOut.current = true;
+    // the groups part while the plates move; they gather again where the plates come to rest
+    if (applied.current) {
+      for (const el of svgRef.current?.querySelectorAll('g.person[data-grouped]') ?? []) el.removeAttribute('data-grouped');
+      applied.current = undefined;
+      showGroups.current([]);
+    }
     for (const n of layout.nodes) {
       const p = pos.get(n.id)!;
       if (reducedMotion) {
@@ -693,8 +814,11 @@ export function Scene(props: Props) {
     let raf = 0;
     const settle = () => {
       if (!live || !cam) return;
+      springing.current = false;
+      regroup();
       positionEraLabels(cam.current());
     };
+    springing.current = anims.length > 0;
     if (anims.length) {
       const follow = () => {
         if (!live || !cam) return;
@@ -713,6 +837,13 @@ export function Scene(props: Props) {
       anims.forEach((a) => a.stop());
     };
   }, [layout, reducedMotion, pos]);
+
+  useEffect(() => {
+    // (after the springs above have started, so a new layout waits for them) someone else open (kept out of groups) or a new layout: draw its level now, unless the
+    // plates are springing to new places, which regroup once they settle
+    regroup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levels]);
 
   const worldPos = (id: string) => {
     const n = layoutRef.current.byId.get(id);
@@ -811,6 +942,13 @@ export function Scene(props: Props) {
       if (best) el = plate(best.id);
     }
     if (!el) return;
+    // someone gathered into a group far out: zoom in on the group until they part, then on to them
+    if (el.hasAttribute('data-grouped')) {
+      const key = applied.current?.of.get(el.dataset.id!);
+      const g = applied.current?.groups.find((x) => x.key === key);
+      if (g) void openGroup(g.members, el.dataset.id);
+      return;
+    }
     el.focus({ preventScroll: true });
     revealRef.current(el);
   };
@@ -889,7 +1027,7 @@ export function Scene(props: Props) {
     return drop;
   };
 
-  useImperativeHandle(props.handleRef, () => ({
+  useImperativeHandle(props.handleRef, () => (api.current = {
     camera: () => cameraRef.current,
     worldPos,
     reveal: (id: string) => {
@@ -1043,6 +1181,8 @@ export function Scene(props: Props) {
             let near: string | undefined;
             let best = 22 * 22;
             for (const n of layoutRef.current.nodes) {
+              // not someone gathered into a group (the group's medallion is its own target)
+              if (applied.current?.of.has(n.id)) continue;
               const p = posRef.current.get(n.id);
               const dx = (p ? p.x.get() : n.x) * t.k + t.x - px;
               const dy = (p ? p.y.get() : n.y) * t.k + t.y - py;
@@ -1154,6 +1294,21 @@ export function Scene(props: Props) {
               </g>
             ))}
           </g>
+          {/* far out, where faces would overlap: the groups the nearby people gather into */}
+          <GroupLayer
+            bind={showGroups}
+            data={data}
+            eraLabel={(e) => eraSpan(layout, e)}
+            lens={props.lens}
+            lit={lit}
+            toScreen={(x, y) => {
+              const t = cameraRef.current?.current();
+              const box = svgRef.current?.getBoundingClientRect();
+              return t && box ? { x: box.left + x * t.k + t.x, y: box.top + y * t.k + t.y } : null;
+            }}
+            onHover={props.onHoverGroup}
+            onOpen={(members, focusId) => void openGroup(members, focusId)}
+          />
         </g>
       </svg>
       <div ref={eraRef} className="era-rail" aria-hidden="true">
@@ -1289,6 +1444,93 @@ const LinkPath = memo(function LinkPath(props: {
 });
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
+/**
+ * The far-zoom groups (groups.ts): each a stack of medallions at the middle of the people
+ * it stands for, with how many. Drawn in screen pixels (under --kinv), so a group keeps its
+ * size as the view zooms, as a face does. Pointing at one names who is in it (App); a
+ * click, a tap, Enter or Space zooms in until they part. Its state is set straight from the
+ * scene as the zoom crosses a level, so a level change renders this layer alone.
+ */
+const GroupLayer = memo(function GroupLayer(props: {
+  bind: { current: (gs: FaceGroup[]) => void };
+  data: Indexed;
+  eraLabel: (eras: [number, number]) => string;
+  lens: string;
+  lit: Set<string>;
+  toScreen: (x: number, y: number) => { x: number; y: number } | null;
+  onHover: (g?: GroupHover) => void;
+  onOpen: (members: string[], focusId?: string) => void;
+}) {
+  const [groups, setGroups] = useState<FaceGroup[]>([]);
+  props.bind.current = setGroups;
+  const { data } = props;
+  const marked = (id: string) => {
+    const p = data.people.get(id);
+    if (!p) return false;
+    if (props.lens === 'documents') return p.hasDocuments;
+    if (props.lens === 'badges') return p.tags.some((t) => data.b.meta.badges[t]);
+    return false;
+  };
+  const hover = (g: FaceGroup, r: number) => {
+    const at = props.toScreen(g.x, g.y);
+    if (at) props.onHover({ key: g.key, members: g.members, eras: g.eras, x: at.x, y: at.y, r });
+  };
+  return (
+    <g className="face-groups">
+      {groups.map((g) => {
+        const n = g.members.length;
+        const r = groupRadius(n);
+        const anyMarked = (props.lens === 'documents' || props.lens === 'badges') && g.members.some(marked);
+        const ghosts = g.members.every((m) => layoutGhost(data, m));
+        const cls = ['face-group', anyMarked ? 'marked' : '', g.members.some((m) => props.lit.has(m)) ? 'in-path' : '', ghosts ? 'ghost' : ''].join(' ');
+        return (
+          <g
+            key={g.key}
+            className={cls}
+            transform={`translate(${g.x},${g.y})`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${n} people, ${props.eraLabel(g.eras)}. Zoom in to see them`}
+            onPointerEnter={(e) => e.pointerType !== 'touch' && hover(g, r)}
+            onPointerLeave={(e) => e.pointerType !== 'touch' && props.onHover(undefined)}
+            onFocus={(e) => (e.target as Element).matches(':focus-visible') && hover(g, r)}
+            onBlur={() => props.onHover(undefined)}
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onHover(undefined);
+              props.onOpen(g.members);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              props.onHover(undefined);
+              props.onOpen(g.members, g.members[0]);
+            }}
+          >
+            <g className="fg-body">
+              {/* a wider target than the medallion, for a finger */}
+              <circle className="fg-hit" r={Math.max(22, r + 4)} />
+              <circle className="fg-back" cx={3.5} cy={-3.5} r={r} />
+              <circle className="fg-disc" r={r} />
+              <text className="fg-count" textAnchor="middle" dy="0.36em">{n}</text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+});
+/** the era a group keeps to, or the earliest and latest it reaches: "Medieval to Tudor & Stuart England" */
+export function eraSpan(layout: Layout, [lo, hi]: [number, number]): string {
+  const name = (i: number) => layout.bands[i]?.era.label ?? '';
+  return lo === hi ? name(lo) : `${name(hi)} to ${name(lo)}`;
+}
+/** whether a person is drawn only as another possible parent (every place they appear is a ghost) */
+function layoutGhost(data: Indexed, id: string) {
+  return data.people.get(id)?.reach === 'alternate';
+}
+
 
 const PersonNode = memo(function PersonNode(props: {
   node: LayoutNode;

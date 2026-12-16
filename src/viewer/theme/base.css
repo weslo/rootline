@@ -262,6 +262,26 @@ button { cursor: pointer; }
 }
 .lod-far .link { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
+/* far-zoom groups (Scene, groups.ts): where faces would overlap, the people gathered into a
+   group are hidden and their lines meet at its medallion, a small stack of them with the
+   count, drawn in screen pixels (--kinv) so it keeps its size as the view zooms */
+.person[data-grouped] { display: none; }
+.face-group { cursor: zoom-in; outline: none; }
+.face-group .fg-body { transform: scale(var(--kinv, 1)); }
+.fg-hit { fill: transparent; }
+.fg-back { fill: var(--medal); stroke: var(--medal-ring); stroke-width: 1.5px; }
+.fg-disc { fill: var(--medal); stroke: var(--face-mid); stroke-width: 2px; transition: stroke .15s; }
+.fg-count { font-family: var(--font-text); font-size: 14px; font-weight: 650; fill: var(--cut); font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (hover: hover) { .face-group:hover .fg-disc { stroke: var(--cut); stroke-width: 2.5px; } }
+.face-group:focus-visible .fg-disc { stroke: var(--cut); stroke-width: 3px; }
+/* only other possible parents in it: the dashed ring they wear as faces */
+.face-group.ghost .fg-disc, .face-group.ghost .fg-back { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
+/* under "documents" and "societies", a group with anyone marked wears the Ink ring; the rest recede */
+.face-group.marked .fg-disc { stroke: var(--ink); stroke-width: 2.5px; }
+.scene:is(.lens-documents, .lens-badges) .face-group:not(.marked):not(.in-path) { opacity: .5; }
+/* someone on the gold line inside it: the group wears the gold ring for them */
+.scene.scene .face-group.in-path .fg-disc { stroke: var(--gold); stroke-width: 2.5px; stroke-dasharray: none; }
+
 /* highlights. "How sure" shades the stone plates only: a ghost (a repeat appearance) keeps its
    see-through face and pale letters, which a pale fill would wash out */
 .lens-confidence .person:not(.ghost).tier-documented .card-bg { fill: #3a4147; }

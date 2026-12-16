@@ -12,7 +12,8 @@ import { safeStorage } from './lib/safeStorage';
 import { hasYear, matchReason, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
 import { Pane, TierLine } from './pane/Pane';
-import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
+import { eraSpan, FAR_K, type GroupHover, Scene, type SceneHandle } from './scene/Scene';
+import { familyWords } from './scene/groups';
 import { Guide, LineSample } from './pane/Guide';
 import { LIKELIEST, ParentsNote, ViewOptions } from './ViewOptions';
 
@@ -270,6 +271,28 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
   );
 }
 
+/** A far-zoom group's tooltip: how many, which families, when, a few of the names, and what
+ *  a highlight marks among them. */
+function GroupTip({ g, data, era, lens }: { g: GroupHover; data: Indexed; era: string; lens: string }) {
+  const people = g.members.map((id) => data.people.get(id)).filter((p): p is BundlePerson => !!p);
+  // recorded surnames only: "Edward III, King of England" has none, and is no England
+  const families = familyWords(people.map((p) => p.surname ?? ''));
+  const names = people.slice(0, 3).map((p) => p.name);
+  const more = people.length - names.length;
+  const docs = people.filter((p) => p.hasDocuments).length;
+  const members = people.filter((p) => p.tags.some((t) => data.b.meta.badges[t])).length;
+  return (
+    <>
+      <div className="t-name">{people.length} people</div>
+      <div className="t-sub">{[families && families.charAt(0).toUpperCase() + families.slice(1), era].filter(Boolean).join(' · ')}</div>
+      <div className="t-meta">{names.join(', ')}{more > 0 ? `, and ${more} more` : ''}</div>
+      {lens === 'documents' && docs > 0 && <div className="t-meta">{docs === 1 ? '1 has documents to see' : `${docs} have documents to see`}</div>}
+      {lens === 'badges' && members > 0 && <div className="t-meta">{members === 1 ? '1 society member' : `${members} society members`}</div>}
+      <div className="t-tap">Zoom in to see them</div>
+    </>
+  );
+}
+
 /** A line's tooltip: the line as the key draws it, its kind and what that means, and whom it joins. */
 function LineTip({ link, data }: { link: LayoutLink; data: Indexed }) {
   const parent = data.people.get(link.parent);
@@ -308,6 +331,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [likeliestOnly, setLikeliestOnly] = useState(() => safeStorage.sessionGet('likeliest-only') === 'on');
   const showAlternates = !likeliestOnly;
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
+  // far out, the group of people under the pointer (Scene's GroupLayer)
+  const [hoverGroup, setHoverGroup] = useState<GroupHover | undefined>();
   // the highlight lasts for the visit, as "Likeliest parents only" does
   const [lens, setLens] = useState(() => safeStorage.sessionGet('lens') ?? 'none');
   useEffect(() => safeStorage.sessionSet('lens', lens), [lens]);
@@ -815,6 +840,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             select(id);
           }}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
+          onHoverGroup={setHoverGroup}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
             // stone closes nothing; with a mouse it closes the panel
@@ -887,6 +913,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             </div>
           )}
           {tapped.current === hovered.id && <div className="t-tap">Tap again to open</div>}
+        </Tooltip>
+      )}
+      {hoverGroup && !hover.id && (
+        <Tooltip x={hoverGroup.x} top={hoverGroup.y - hoverGroup.r} below={hoverGroup.y + hoverGroup.r} prefer={tipSide} reach={hoverGroup.r} avoid={openBox}>
+          <GroupTip g={hoverGroup} data={data} era={eraSpan(layout, hoverGroup.eras)} lens={lens} />
         </Tooltip>
       )}
       {hover.link && !hover.id && (
