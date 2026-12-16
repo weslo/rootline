@@ -643,8 +643,37 @@ export function Scene(props: Props) {
     const cp = c ? pos.get(c) : undefined;
     pos.set(n.id, { x: motionValue(cp ? cp.x.get() : n.x), y: motionValue(cp ? cp.y.get() : n.y) });
   }
+  const laidOut = useRef(false);
   useEffect(() => {
     const anims: Array<{ stop: () => void; finished: Promise<unknown> }> = [];
+    // a new layout (other possible parents shown or hidden, a narrower plate) moves the
+    // plates: the view moves with the person open, or else the plate nearest the middle of
+    // the stone, so the reader keeps their place instead of finding it slid away
+    const cam0 = cameraRef.current;
+    if (laidOut.current && cam0) {
+      const t = cam0.current();
+      const area = openStone();
+      const cx = (area.w / 2 - t.x) / t.k;
+      const cy = (area.h / 2 - t.y) / t.k;
+      let anchor = props.selectedId && layout.byId.has(props.selectedId) ? props.selectedId : undefined;
+      if (!anchor) {
+        let best = Infinity;
+        for (const n of layout.nodes) {
+          const p = pos.get(n.id);
+          if (!p) continue;
+          const d = (p.x.get() - cx) ** 2 + (p.y.get() - cy) ** 2;
+          if (d < best) [best, anchor] = [d, n.id];
+        }
+      }
+      const n = anchor ? layout.byId.get(anchor) : undefined;
+      const p = anchor ? pos.get(anchor) : undefined;
+      if (n && p) {
+        const dx = (n.x - p.x.get()) * t.k;
+        const dy = (n.y - p.y.get()) * t.k;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) void cam0.panBy(-dx, -dy, reducedMotion ? 0 : 520);
+      }
+    }
+    laidOut.current = true;
     for (const n of layout.nodes) {
       const p = pos.get(n.id)!;
       if (reducedMotion) {
