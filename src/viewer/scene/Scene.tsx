@@ -1030,6 +1030,31 @@ export function Scene(props: Props) {
         className="scene-svg"
         role="group"
         aria-label="Family tree"
+        onClickCapture={(e) => {
+          // far out the faces are small: a tap that just misses one (on bare stone, or on one
+          // of the lines that leave it) opens the nearest within 22px, a 44px target, so a
+          // finger needn't land on a 12px face
+          if ((e.target as Element).closest?.('.person')) return;
+          const t = cameraRef.current?.current();
+          if (t && t.k <= FAR_K && svgRef.current) {
+            const box = svgRef.current.getBoundingClientRect();
+            const px = e.clientX - box.left;
+            const py = e.clientY - box.top;
+            let near: string | undefined;
+            let best = 22 * 22;
+            for (const n of layoutRef.current.nodes) {
+              const p = posRef.current.get(n.id);
+              const dx = (p ? p.x.get() : n.x) * t.k + t.x - px;
+              const dy = (p ? p.y.get() : n.y) * t.k + t.y - py;
+              const d = dx * dx + dy * dy;
+              if (d < best) [best, near] = [d, n.id];
+            }
+            if (near) {
+              e.stopPropagation();
+              props.onSelect(near);
+            }
+          }
+        }}
         onClick={(e) => {
           // bare stone: the strata cover the whole svg, so a tap there lands on them
           // (a drag never ends in a click: the zoom behaviour swallows it)
