@@ -245,10 +245,8 @@ button { cursor: pointer; }
 .lens-confidence .person:not(.ghost).tier-compiled .card-bg { fill: #1f2327; }
 .lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .card-bg { fill: color-mix(in srgb, var(--card) 50%, transparent); }
 .lens-confidence .link:not(.tier-documented):not(.tier-published) { opacity: .4; }
-.lens-documents .person.no-docs { opacity: .3; }
 .lens-documents .person.has-docs .card-bg { fill: #2f363c; }
 .lens-documents .link { opacity: .35; }
-.lens-badges .person.no-badges { opacity: .3; }
 .lens-badges .person.has-badges .card-bg { fill: #2f363c; }
 
 /* a note about what the pointer is on: dark stone like the plates, one size of words
@@ -443,7 +441,7 @@ button { cursor: pointer; }
   text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-align: left;
 }
 .pane .namebtn:focus-visible { outline-offset: -4px; }
-@media (hover: hover) { .namebtn:hover { text-decoration-color: var(--accent); } }
+@media (hover: hover) { .namebtn:hover { text-decoration-color: var(--ink); } }
 .family .who small { display: block; font-size: 15px; color: var(--ink-soft); }
 /* another possible parent, directly under the parent it would replace */
 .kin-alt { margin-top: 2px; }

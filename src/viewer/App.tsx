@@ -96,8 +96,8 @@ interface LensSeen {
 /**
  * While a highlight is on: what it shows, in plain words, how many people it marks
  * and how many of them are in view, a way to bring them into view, and a way to stop.
- * One row along the foot of the stone beside the key to the lines, where there is
- * room for it, so it covers as little of the tree as it can.
+ * One row along the foot of the stone, docked in its corner, so it covers as little
+ * of the tree as it can.
  */
 function LensKey({ lens, badges, seen, onShow, onStop }: {
   lens: string;
