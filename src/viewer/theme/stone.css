@@ -1,6 +1,6 @@
 /* Rootline: the stone itself (plates, era names, the marks on the slate).
-   Loaded after base.css and trace.css, so where specificity ties these rules win.
-   Gold Leaf appears here only on the traced line's plates and the opened person. */
+   Loaded after base.css and chrome.css, so where specificity ties these rules win.
+   Gold Leaf appears here only on the opened person and the nearest line from them. */
 
 /* ---------------------------------------------------------------- how a plate is known */
 /* People known only from family tradition, and from legend, fade toward the mist as
@@ -28,10 +28,10 @@
    How to read draws its key with these same classes. None of this touches the gold
    line, another possible parent's open dash or the gilding sweep, and a highlight
    still dims the lines by opacity (base.css). */
-.link.tier-documented:not(.in-path):not(.ghost):not(.glow) { stroke: var(--documented); stroke-width: 3.6; stroke-dasharray: none; }
-.link.tier-published:not(.in-path):not(.ghost):not(.glow) { stroke: var(--published); stroke-width: 2.4; stroke-dasharray: 14 4; }
+.link.tier-documented:not(.in-path):not(.ghost) { stroke: var(--documented); stroke-width: 3.6; stroke-dasharray: none; }
+.link.tier-published:not(.in-path):not(.ghost) { stroke: var(--published); stroke-width: 2.4; stroke-dasharray: 14 4; }
 /* far out, every line is a 2px hairline (base.css) */
-.lod-far .link:is(.tier-documented, .tier-published):not(.in-path):not(.ghost):not(.glow) { stroke-width: 2px; }
+.lod-far .link:is(.tier-documented, .tier-published):not(.in-path):not(.ghost) { stroke-width: 2px; }
 
 /* ---------------------------------------------------------------- the "how sure" highlight */
 /* The highlight's fills step only ~1.3:1 apart, so each plate's edge also takes its
@@ -69,10 +69,9 @@
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges).ghost:not(.selected):not(.in-path) :is(.card-name, .card-dates, .card-told) { fill: var(--cut-dim); }
 /* the highlight's key shows "No document yet" as such a plate */
 .lens-key .sw-faded { opacity: 1; background: color-mix(in srgb, var(--card) 50%, var(--slate-700)); border-color: color-mix(in srgb, var(--stone-edge) 45%, var(--slate-700)); }
-/* the opened person and the traced line never step back under a highlight, nor does
-   the gold line itself (base.css dims every line under "documents", and all but the
-   surest under "how sure") */
-.scene.scene .links .link.in-path, .scene.scene .path-glow .link.glow { opacity: 1; }
+/* the opened person and the gold line never step back under a highlight (base.css dims
+   every line under "documents", and all but the surest under "how sure") */
+.scene.scene .links .link.in-path { opacity: 1; }
 
 /* ---------------------------------------------------------------- gold: the line and the opened person */
 /* Written as `.scene.scene …` so the gold also holds under a highlight, whose rules

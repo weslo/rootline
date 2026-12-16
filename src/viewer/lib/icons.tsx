@@ -19,9 +19,6 @@ export const SearchIcon = (p: { size?: number }) => (
 export const BookIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z" /><path d="M12 5.5V19" /></Icon>
 );
-export const TraceIcon = (p: { size?: number }) => (
-  <Icon {...p}><circle cx="12" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><path d="M12 7v4c0 3-6 3-6 6" /></Icon>
-);
 export const PageIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></Icon>
 );

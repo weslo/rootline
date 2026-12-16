@@ -11,7 +11,6 @@ import { safeStorage } from './lib/safeStorage';
 import { hasYear, matchReason, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
-import { PathStrip } from './pane/PathStrip';
 import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
 import { Guide, LineSample } from './pane/Guide';
 
@@ -224,13 +223,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const selectedId = data.people.has(hash) ? hash : undefined;
   const [showAlternates, setShowAlternates] = useState(() => safeStorage.getJSON('alternates', true));
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
-  /** the traced line, in order: the person it was traced from (or the furthest it has been
-   *  carried back to), then each child down to the first person; the first person alone
-   *  when they start a line of their own */
-  const [path, setPath] = useState<string[]>([]);
-  const pathIds = useMemo(() => new Set(path), [path]);
-  const pathRef = useRef(path);
-  pathRef.current = path;
   const [lens, setLens] = useState('none');
   const [lensSeen, setLensSeen] = useState<LensSeen | undefined>();
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
@@ -258,17 +250,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     window.addEventListener('pointerdown', on, true);
     return () => window.removeEventListener('pointerdown', on, true);
   }, []);
-  /** the visit the viewer itself last asked for: any other change of person came from
-   *  the browser's Back or Forward (or a link) */
-  const ownVisit = useRef<string | null>(null);
   /** the person just opened from the tree itself: the view keeps the reader's zoom */
   const fromTree = useRef<string | null>(null);
-  /** the line each person was last open on this session, with the trace it belongs to */
-  const lineSeen = useRef(new Map<string, { line: string[]; token: number }>());
-  /** which trace the line belongs to; a new one for each Trace, kept as it is carried back */
-  const lineToken = useRef(0);
-  /** traces the reader put away with Hide the line: Back doesn't bring those back */
-  const putAway = useRef(new Set<number>());
 
   useEffect(() => safeStorage.set('alternates', JSON.stringify(showAlternates)), [showAlternates]);
 
@@ -295,22 +278,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     return m;
   }, [lineFrom, layout, data]);
 
-  // the gold line stays while the reader moves along it; opening someone off the
-  // line (or closing the panel) puts it away. Back or Forward to someone who was on a
-  // line (a visit the viewer didn't make itself) brings that line back, gold and
-  // strip, unless the reader put it away with Hide the line.
-  useEffect(() => {
-    const ours = ownVisit.current === (selectedId ?? '');
-    ownVisit.current = null;
-    if (selectedId && path.includes(selectedId)) return;
-    const seen = !ours && selectedId ? lineSeen.current.get(selectedId) : undefined;
-    if (seen && !putAway.current.has(seen.token) && seen.line.every((x) => data.people.has(x))) {
-      lineToken.current = seen.token;
-      setPath(seen.line);
-    } else if (path.length) setPath([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
-
   // select from the URL hash → fly there
   useEffect(() => {
     if (selectedId) {
@@ -324,13 +291,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         const t = setTimeout(() => sceneRef.current?.reveal(selectedId), 60);
         return () => clearTimeout(t);
       }
-      // after the first-view framing has run (it waits a frame), then land or fly;
-      // a step along a traced line frames that person and the line beneath them
-      const t = setTimeout(() => {
-        const line = pathRef.current;
-        if (line.length > 1 && line.includes(selectedId)) void sceneRef.current?.fit(line, { maxK: 0.95, anchor: selectedId });
-        else void sceneRef.current?.focus(selectedId, 1.05, instant);
-      }, instant ? 40 : 60);
+      // after the first-view framing has run (it waits a frame), then land or fly
+      const t = setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05, instant), instant ? 40 : 60);
       return () => clearTimeout(t);
     }
   }, [selectedId]);
@@ -398,47 +360,12 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     return () => window.removeEventListener('hashchange', check);
   }, [data]);
 
-  /** open someone (or close the panel, with ''), as the viewer's own visit */
-  const go = (id: string) => {
-    ownVisit.current = id;
-    setHash(id);
-  };
-  // opening someone on the traced line keeps the line; anyone else puts it away (see above)
+  /** open someone (or close the panel, with '') */
+  const go = (id: string) => setHash(id);
   const select = (id: string) => {
     // the tooltip belongs to the plate the pointer was on, not to where the view goes next
     setHover({});
     go(id);
-  };
-  // a line runs back from the person it was followed from, who alone starts it
-  const pathShown = !!selectedId && path.includes(selectedId);
-  // remember the line each person is open on, for Back and Forward (see above)
-  useEffect(() => {
-    if (pathShown && selectedId) lineSeen.current.set(selectedId, { line: path, token: lineToken.current });
-  }, [pathShown, selectedId, path]);
-  /** carry the line one generation further back, to a parent of its far end, and open them */
-  const extend = (id: string) => {
-    setPath((p) => (p.length && !p.includes(id) ? [id, ...p] : p));
-    select(id);
-  };
-  /** a parent of the line's far end, drawn on the stone: opening them carries the line on */
-  const nextBack = (id: string) =>
-    pathShown && !path.includes(id) && layout.byId.has(id) && (data.parentsOf.get(path[0]) ?? []).some((r) => r.a === id);
-  // from the tree or the panel, opening the next generation past the far end walks the line on
-  const open = (id: string) => (nextBack(id) ? extend(id) : select(id));
-  /** put the line away, and with a bottom sheet bring the person back above it
-   *  as it rises to its reading height */
-  const hideLine = () => {
-    putAway.current.add(lineToken.current);
-    setPath([]);
-    if (!sidePanel() && selectedId) window.setTimeout(() => void sceneRef.current?.focus(selectedId, 1.05), 80);
-  };
-  const showPath = (id: string) => {
-    // the Trace button is a toggle
-    if (id === selectedId && pathShown) return hideLine();
-    lineToken.current += 1;
-    setPath([id]);
-    // the line starts with them alone: frame them with their parents beneath, where it will go
-    window.setTimeout(() => void sceneRef.current?.focus(id, 1.05), 80);
   };
   // the people the highlight marks, and how many of them are in view as the view moves
   const marks = useMemo(() => {
@@ -704,7 +631,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           layout={layout}
           selectedId={selectedId}
           hoverId={hover.id}
-          pathIds={pathIds}
           previewIds={previewIds}
           kin={kin}
           lens={lens}
@@ -713,15 +639,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           cardH={CARD_H}
           onSelect={(id) => {
             fromTree.current = id;
-            open(id);
+            select(id);
           }}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
-            // stone closes nothing, and with a mouse it closes the panel but never while a
-            // line is traced (only Hide the line puts a line away)
+            // stone closes nothing; with a mouse it closes the panel
             const touch = lastPointer.current ? lastPointer.current !== 'mouse' : window.matchMedia('(pointer: coarse)').matches;
-            if (touch || pathShown || !selectedId) return;
+            if (touch || !selectedId) return;
             go('');
           }}
           handleRef={sceneRef}
@@ -732,21 +657,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             data={data}
             person={data.people.get(selectedId)!}
             era={eraOf(selectedId)}
-            pathShown={pathShown}
-            traceStrip={
-              <PathStrip
-                data={data}
-                path={path}
-                currentId={selectedId}
-                reducedMotion={reducedMotion}
-                onSelect={select}
-                onExtend={extend}
-                onHide={hideLine}
-              />
-            }
             onClose={() => go('')}
-            onSelect={open}
-            onShowPath={showPath}
+            onSelect={select}
             onOpenMedia={(id, region) => setMediaOpen({ id, region })}
           />
         )}

@@ -61,7 +61,8 @@ export default defineConfig({
 - **Look:** the family is cut into layered slate, one layer per era, with each
   person on a pale stone plate. Headings are set in Marcellus (bundled, OFL); names
   and reading text use the device's own sans for clarity. Gold marks the person
-  you opened, the line you are following, and how anyone else is related to them.
+  you opened, the nearest line from them to anyone you point at, and how that person
+  is related to them.
   Palette and era names come from the config.
 - **Layout:** ancestors grow down from the first person on a time axis. Line
   styles show how sure each link is. Other possible parents are drawn as faint,
@@ -71,8 +72,8 @@ export default defineConfig({
   in, name plates; closest, document thumbnails.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
-  "Follow a line back" from anyone, the nearest line and tie to whoever is open,
-  search, and highlights (how sure, documents, societies).
+  search, the nearest line and tie to whoever is open, a tooltip on every line
+  saying what kind it is, and highlights (how sure, documents, societies).
 - **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
   "Calm motion" switch.
 

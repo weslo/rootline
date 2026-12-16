@@ -121,16 +121,8 @@ export function Guide(props: {
           <ul className="guide-lead">
             <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
-            <li>Open a person and choose <strong>Follow a line back</strong> to walk back through their parents, one generation at a time, drawn in gold.</li>
             <li>With someone open, point at anyone else to see the nearest line between the two of them in gold, and how they are related.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h3>Following a line</h3>
-          <ul>
-            <li><strong>Up the line</strong> and <strong>Further back</strong> walk along it, one person at a time.</li>
-            <li><strong>Hide the line</strong> puts it away.</li>
+            <li>Point at a line to see what kind of line it is.</li>
             <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
         </section>
@@ -151,7 +143,7 @@ export function Guide(props: {
             </li>
             <li>
               <LineSample cls="link in-path" />
-              <span><strong>Gold.</strong> The person you opened, the line you are following, and the nearest line to anyone you point at.</span>
+              <span><strong>Gold.</strong> The person you opened, and the nearest line from them to anyone you point at.</span>
             </li>
           </ul>
           <h4>Plates</h4>

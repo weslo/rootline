@@ -1,8 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 
-/** Sheet heights as a share of the stage; they match base.css (.pane, .pane.tracing, .pane.expanded). */
+/** Sheet heights as a share of the stage; they match base.css (.pane, .pane.expanded). */
 const LOW = 0.64;
-const PEEK = 0.36;
 const HIGH = 0.94;
 
 interface Drag {
@@ -82,7 +81,7 @@ export function SheetGrabber({ expanded, onExpanded, onClose }: { expanded: bool
         }
         drag.current = {
           id: e.pointerId, y0: e.clientY, h0: sheet.getBoundingClientRect().height, stage: stage.clientHeight,
-          low: sheet.classList.contains('tracing') ? PEEK : LOW, moved: false, lastY: e.clientY, lastT: e.timeStamp, v: 0,
+          low: LOW, moved: false, lastY: e.clientY, lastT: e.timeStamp, v: 0,
         };
       }}
       onPointerMove={(e) => {

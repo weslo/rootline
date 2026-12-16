@@ -16,8 +16,7 @@ export interface SceneHandle {
   /** slide a person into the open stone by the least it takes, at the zoom the reader chose */
   reveal: (id: string) => void;
   /** animate the camera so all the given people fit on screen */
-  /** if the people don't fit at reading size, frame `anchor` and the next few ids after it instead */
-  fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number; anchor?: string }) => Promise<void>;
+  fit: (ids: string[], opts?: { duration?: number; maxK?: number; pad?: number }) => Promise<void>;
   /** a person's centre in client (viewport) coordinates, with the current zoom */
   screenPos: (id: string) => { x: number; y: number; k: number } | null;
   worldPos: (id: string) => { x: number; y: number } | null;
@@ -28,9 +27,7 @@ interface Props {
   layout: Layout;
   selectedId?: string;
   hoverId?: string;
-  pathIds: Set<string>;
-  /** with someone open, the nearest line from them to the person under the pointer:
-   *  drawn in gold as a traced line is, standing in for it while it shows */
+  /** with someone open, the nearest line from them to the person under the pointer, drawn in gold */
   previewIds: Set<string>;
   /** with someone open, how each person is related to them: "Juniper's grandmother" */
   kin: Map<string, string>;
@@ -91,9 +88,7 @@ function sizeDots(g: SVGGElement, k: number, cardH: number) {
   // the ring a hovered, focused or opened dot wears: 5px outside it at its hovered size
   g.style.setProperty('--rs', s(r * 1.5 + 5));
 }
-/** a traced line's bottom plate may sit this share of its height under the sheet's edge */
-const TUCK = 0.24;
-/** on narrow screens a traced run may overhang the sides by this share of a plate's width */
+/** on narrow screens a framing may let a plate overhang the sides by this share of its width */
 const SLACK = 0.18;
 /** when the reader last pressed Tab: only focus moved by Tab brings a plate into view,
  *  never focus a panel hands back to its opener when it closes */
@@ -287,7 +282,7 @@ export function Scene(props: Props) {
         let cx = clamp((g.x0 + g.x1) / 2);
         // names are read from the left: where an even crop would cut the first
         // letters of the leftmost name, its start shows instead and the rightmost
-        // name gives up its end, by no more than the slack a traced line allows
+        // name gives up its end, by no more than SLACK of a plate
         const cut = cx - half - g.x0 + 4 / k;
         if (cut > 0 && g.x1 - (cx - cut + half) <= SLACK * cw) cx = clamp(cx - cut);
         f = { ...f, k, cx };
@@ -314,8 +309,8 @@ export function Scene(props: Props) {
   const nBands = layout.bands.length;
   const stratumOf = (i: number) => (nBands <= 1 ? 0 : Math.round((i * 9) / (nBands - 1)));
 
-  // the gold line: a previewed one while it shows, else the traced one
-  const lit = props.previewIds.size > 1 ? props.previewIds : props.pathIds;
+  // the gold line: the nearest line between the person open and the one under the pointer
+  const lit = props.previewIds;
 
   /* ---- camera ---- */
   useLayoutEffect(() => {
@@ -547,9 +542,9 @@ export function Scene(props: Props) {
 
   /**
    * A highlight turned on after someone was framed: its key appears along the bottom
-   * of the stone and may cover the opened person or a plate of the traced line. The
-   * view slides up by just enough to clear them (no zoom change; instant under calm
-   * motion), never so far that the highest of them leaves the top.
+   * of the stone and may cover the opened person. The view slides up by just enough
+   * to clear them (no zoom change; instant under calm motion), never so far that they
+   * leave the top.
    */
   const prevLens = useRef(props.lens);
   const keyClearRef = useRef<() => void>(() => {});
@@ -565,7 +560,7 @@ export function Scene(props: Props) {
     const m = 8;
     let need = 0;
     let top = Infinity;
-    for (const id of new Set([props.selectedId, ...props.pathIds])) {
+    for (const id of [props.selectedId]) {
       const n = id ? L.byId.get(id) : undefined;
       if (!n) continue;
       const b = plateBox(n, t.k, t.x, t.y);
@@ -649,9 +644,8 @@ export function Scene(props: Props) {
   /**
    * The open stone: the part of the scene, in scene pixels, not covered by the
    * reading panel (wide screens) or the bottom sheet (narrow). The sheet is 64% of
-   * the stage, or a 36% peek while a line is traced (see .pane.tracing in base.css),
-   * or 94% when the reader has pulled it up; then the framing still sets the person
-   * at the top, ready for when the sheet comes back down.
+   * the stage, or 94% when the reader has pulled it up; then the framing still sets
+   * the person at the top, ready for when the sheet comes back down.
    */
   const openStone = () => {
     const svg = svgRef.current!;
@@ -664,7 +658,7 @@ export function Scene(props: Props) {
       const paneW = pane.offsetWidth || 440;
       return { w: w - paneW, h, paneW, sheetH: 0 };
     }
-    const share = pane.classList.contains('expanded') ? 0.94 : pane.classList.contains('tracing') ? 0.36 : 0.64;
+    const share = pane.classList.contains('expanded') ? 0.94 : 0.64;
     const sheetH = h * share;
     return { w, h: h - sheetH, paneW: 0, sheetH };
   };
@@ -738,8 +732,8 @@ export function Scene(props: Props) {
    * heads the sheet too). The person whole comes before their parents' dates and
    * plates; their parents' names come before the person's top margin. Across, the
    * parents' names are centred where the person stays whole, the leftmost name
-   * keeping its start where that costs the rightmost no more than a traced line's
-   * slack.
+   * keeping its start where that costs the rightmost no more than SLACK of a
+   * plate.
    */
   const sheetFrame = (n: LayoutNode, k: number, area: { w: number; h: number }) => {
     const { w: cw, h: ch } = cardRef.current;
@@ -860,7 +854,7 @@ export function Scene(props: Props) {
       const H = svg.clientHeight || window.innerHeight;
       const area = { ...openStone() };
       // a wide dock along the bottom (a highlight's key) is the open stone's lower
-      // edge for a line; the small corner key is stepped around below (clearDock)
+      // edge; a small one is stepped around below (clearDock)
       measureDock();
       const d = dockBox.current;
       if (d && d[1] < area.h && d[2] - d[0] > area.w * 0.3) area.h = Math.max(area.h / 2, d[1] - 8);
@@ -874,124 +868,11 @@ export function Scene(props: Props) {
       // the whole set, centred in the open stone with `pad` world units around it
       const pad = opts.pad ?? 120;
       const all = extent(nodesOf(ids));
-      let k = Math.min(maxK, area.w / (all.x1 - all.x0 + 2 * pad), area.h / (all.y1 - all.y0 + 2 * pad));
-      let cx = (all.x0 + all.x1) / 2;
-      let cy = (all.y0 + all.y1) / 2;
+      const k = Math.min(maxK, area.w / (all.x1 - all.x0 + 2 * pad), area.h / (all.y1 - all.y0 + 2 * pad));
+      const cx = (all.x0 + all.x1) / 2;
+      const cy = (all.y0 + all.y1) / 2;
       let fy = area.h / 2 / H;
-      const a = opts.anchor ? L.byId.get(opts.anchor) : undefined;
-      if (k < READABLE_K && a) {
-        // Too long to read whole: hold reading size and frame the person with the
-        // longest run of the line around them that fits. ids run from the oldest end
-        // (index 0, lowest on the stone) to the first person (highest). Among runs of
-        // equal length, prefer the one reaching back, so the person sits at the top
-        // with the line going on beneath them.
-        k = READABLE_K;
-        const i = Math.max(0, ids.indexOf(a.id));
-        const wide = sidePanel();
-        const side = wide ? 48 : 8;
-        // on a phone the run may overhang by a little: the rightmost plate loses some
-        // of its right edge, never the start of a name (names are set from the left)
-        const slack = wide ? 0 : SLACK * props.cardW * k;
-        const room = area.h - CLEAR_ABOVE - CLEAR_BELOW;
-        const reach = (area.w / 2 - side) / k;
-        const line = nodesOf(ids);
-        /**
-         * where a run sits: centred across; down, the spare room goes where the line
-         * goes on ('on'), or the run is set at the top or the bottom of the open stone
-         */
-        const place = (s: number, e: number, tucked: boolean, mode: 'on' | 'top' | 'bottom' = 'on') => {
-          const run = nodesOf(ids.slice(s, e + 1));
-          const ex = extent(run);
-          // across: centre the run; if it overhangs, let the rightmost plate take it
-          // (or the leftmost, when the rightmost is the person), never the person
-          let x = (ex.x0 + ex.x1) / 2;
-          if ((ex.x1 - ex.x0) * k > area.w - 2 * side) {
-            const rightmost = run.reduce((p, q) => (q.x > p.x ? q : p));
-            x = rightmost.id !== a.id ? ex.x0 + reach : ex.x1 - reach;
-          }
-          x = Math.min(a.x - props.cardW / 2 + reach, Math.max(a.x + props.cardW / 2 - reach, x));
-          let y = (ex.y0 + ex.y1) / 2;
-          let f = (CLEAR_ABOVE + area.h - CLEAR_BELOW) / 2 / H;
-          if (mode === 'top' || (mode === 'on' && (tucked || s > 0))) {
-            y = ex.y0;
-            f = CLEAR_ABOVE / H;
-          } else if (mode === 'bottom' || e < ids.length - 1) {
-            y = ex.y1;
-            f = (area.h - CLEAR_BELOW) / H;
-          }
-          // Every plate of the line in sight is whole across, or wholly out of sight:
-          // none is cut by a side edge (a phone's run may still let its rightmost plate
-          // overhang a little on the right, never on the left). Slide within the room
-          // the run leaves to the nearest such spot.
-          const cw = props.cardW / 2;
-          const allowR = wide ? 0 : slack;
-          const shown = line.filter((n) => {
-            const top = (n.y - props.cardH / 2 - y) * k + f * H;
-            return top < area.h && top + props.cardH * k > 0;
-          });
-          const sx = (wx: number, cx2: number) => (wx - cx2) * k + area.w / 2;
-          const cuts = (cx2: number) =>
-            shown.reduce((c, n) => {
-              const l = sx(n.x - cw, cx2);
-              const r = sx(n.x + cw, cx2);
-              return c + ((l < -0.5 && r > 0.5) || (l < area.w - 0.5 && r > area.w + allowR + 0.5) ? 1 : 0);
-            }, 0);
-          // the run stays wholly inside the side margins
-          const lo = ex.x1 - (area.w / 2 - side + allowR) / k;
-          const hi = ex.x0 + (area.w / 2 - side) / k;
-          if (lo <= hi) {
-            const half = area.w / 2 / k;
-            const xs = [x, lo, hi];
-            for (const n of shown) xs.push(n.x - cw + half, n.x + cw - half - allowR / k, n.x + cw + half, n.x - cw - half);
-            let bestX = x;
-            let bestCuts = cuts(x);
-            for (const c of xs) {
-              const cc = Math.min(hi, Math.max(lo, c));
-              const n = cuts(cc);
-              if (n < bestCuts || (n === bestCuts && Math.abs(cc - x) < Math.abs(bestX - x))) {
-                bestCuts = n;
-                bestX = cc;
-              }
-            }
-            x = bestX;
-          }
-          return { cx: x, cy: y, fy: f, cuts: cuts(x) };
-        };
-        // The longest run that fits, reaching back first, set so the spare room shows
-        // the line going on; but no plate of the line in sight may be cut by a side
-        // edge, so where that one is, the same run set at the top or the bottom of the
-        // open stone (the cut plate then out of sight), else the next shorter run;
-        // failing all, the longest run with the fewest cut.
-        let best: ReturnType<typeof place> | undefined;
-        let fallback: ReturnType<typeof place> | undefined;
-        for (let n = ids.length; n >= 1 && !best; n--) {
-          for (let s = Math.max(0, i - n + 1); s <= i && s + n <= ids.length && !best; s++) {
-            const pts = nodesOf(ids.slice(s, s + n));
-            if (pts.length < n) continue;
-            const ex = extent(pts);
-            if ((ex.x1 - ex.x0) * k > area.w - 2 * side + slack) continue;
-            const tall = (ex.y1 - ex.y0) * k;
-            const tries: Array<ReturnType<typeof place>> = [];
-            if (tall <= room) for (const mode of ['on', 'top', 'bottom'] as const) tries.push(place(s, s + n - 1, false, mode));
-            // or the bottom plate tucked a little under the sheet's edge, its name and
-            // dates still showing, as the line runs on beneath it
-            else if (area.sheetH && s !== i && tall - TUCK * props.cardH * k <= area.h - CLEAR_ABOVE) tries.push(place(s, s + n - 1, true));
-            for (const at of tries) {
-              if (!fallback || at.cuts < fallback.cuts) fallback = at;
-              if (!at.cuts) {
-                best = at;
-                break;
-              }
-            }
-          }
-        }
-        // nothing fits (the sheet pulled up): the person alone, set at the top
-        const chosen = best ?? fallback ?? place(i, i, true);
-        cx = chosen.cx;
-        cy = chosen.cy;
-        fy = chosen.fy;
-      }
-      // and clear of the corner dock (a highlight's key stays there while a line is traced)
+      // and clear of the corner dock (a highlight's key)
       {
         const shown = nodesOf(ids).filter((n) => {
           const top = (n.y - props.cardH / 2 - cy) * k + fy * H;
@@ -1112,16 +993,6 @@ export function Scene(props: Props) {
               <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={props.onHover} inPath={lit.has(l.child) && lit.has(l.parent)} />
             ))}
           </g>
-          {props.pathIds.size > 1 && (
-            // a preview hides the traced line's gilding (without replaying it after)
-            <g className={`path-glow${lit !== props.pathIds ? ' muted' : ''}`} aria-hidden="true">
-              {layout.links
-                .filter((l) => props.pathIds.has(l.child) && props.pathIds.has(l.parent))
-                .map((l) => (
-                  <LinkPath key={`g-${l.id}`} link={l} pos={pos} cardH={props.cardH} glow />
-                ))}
-            </g>
-          )}
           {/* the people, grouped by era for assistive tech: "The railway years, group" */}
           <g className="nodes" ref={nodesRef}>
             {layout.bands.map((b) => {
@@ -1262,7 +1133,6 @@ const LinkPath = memo(function LinkPath(props: {
   pos: Map<string, Pos>;
   cardH: number;
   inPath?: boolean;
-  glow?: boolean;
   onHover?: (id: string | undefined, link?: LayoutLink) => void;
 }) {
   const { link, pos } = props;
@@ -1279,12 +1149,11 @@ const LinkPath = memo(function LinkPath(props: {
     link.rel.status !== 'preferred' ? `status-${link.rel.status}` : '',
     link.rel.qualifier !== 'biological' ? `q-${link.rel.qualifier}` : '',
     props.inPath ? 'in-path' : '',
-    props.glow ? 'glow' : '',
   ].join(' ');
   return (
     <g className="link-wrap">
-      <motion.path d={d} className={cls} pathLength={props.glow ? 1 : undefined} />
-      {!props.glow && props.onHover && (
+      <motion.path d={d} className={cls} />
+      {props.onHover && (
         <motion.path d={d} className="link-hit" onPointerEnter={() => props.onHover!(undefined, link)} onPointerLeave={() => props.onHover!(undefined)} />
       )}
     </g>
@@ -1367,7 +1236,7 @@ const PersonNode = memo(function PersonNode(props: {
           <circle className="dot-ring" r={DOT_R} />
           <circle className="dot" r={DOT_R} />
           <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
-            {/* "you are here" on a traced line: a gold setting around the opened plate (stone.css) */}
+            {/* "you are here" on a gold line: a gold setting around the opened plate (stone.css) */}
             <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
             {/* keyboard focus: a Cut Stone ring outside the plate, clear of the gold edges */}
             <rect className="card-focus" x={-6} y={-6} width={w + 12} height={h + 12} rx={10} />

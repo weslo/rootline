@@ -1,8 +1,8 @@
-import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
 import { citedRegion, type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
-import { CloseIcon, DisagreeIcon, PageIcon, TraceIcon } from '../lib/icons';
+import { CloseIcon, DisagreeIcon, PageIcon } from '../lib/icons';
 import { SocietyMark, societyIndex } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
@@ -18,17 +18,13 @@ interface Props {
   data: Indexed;
   person: BundlePerson;
   era?: PaneEra;
-  pathShown: boolean;
-  /** the traced line, walkable step by step; shown under the Trace button while a line is drawn */
-  traceStrip?: ReactNode;
   onClose: () => void;
   onSelect: (id: string) => void;
-  onShowPath: (id: string) => void;
   onOpenMedia: (id: string, regionLabel?: string) => void;
 }
 
 /** The reading panel: who this person was, each fact with its source underneath. */
-export function Pane({ data, person: p, era, pathShown, traceStrip, onClose, onSelect, onShowPath, onOpenMedia }: Props) {
+export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: Props) {
   const [expanded, setExpanded] = useState(false);
   const paneRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -39,7 +35,7 @@ export function Pane({ data, person: p, era, pathShown, traceStrip, onClose, onS
   // when the panel closes, focus goes back to whatever opened it
   useEffect(() => () => giveFocusBack(opener.current), []);
   // a new person: start at the top and move focus to their name, unless focus is already in the
-  // panel and still there (a step along the traced line keeps its place)
+  // panel and still there (a relative opened from the panel keeps its place)
   useEffect(() => {
     const pane = paneRef.current;
     if (!pane) return;
@@ -111,7 +107,7 @@ export function Pane({ data, person: p, era, pathShown, traceStrip, onClose, onS
   );
 
   return (
-    <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${pathShown ? ' tracing' : ''}${titled ? ' titled' : ''}`} aria-label={p.name}>
+    <aside ref={paneRef} className={`pane${expanded ? ' expanded' : ''}${titled ? ' titled' : ''}`} aria-label={p.name}>
       {/* the band, handle and close stay at the top however far the panel is scrolled; once the
           name has scrolled up under the band, the band says it (the heading stays the one read out) */}
       <div className="pane-top">
@@ -151,17 +147,6 @@ export function Pane({ data, person: p, era, pathShown, traceStrip, onClose, onS
         <button className="pane-close close-btn" onClick={onClose} aria-label="Close">
           <CloseIcon />
         </button>
-        {/* anyone with parents recorded starts a line of their own; while it is drawn,
-            the strip carries its own Hide the line */}
-        {parentRels.length > 0 && !pathShown && (
-          <div className="pane-actions">
-            <button className="pbtn" onClick={() => onShowPath(p.id)} aria-pressed={false}>
-              <TraceIcon />
-              Follow a line back
-            </button>
-          </div>
-        )}
-        {pathShown && traceStrip}
 
         <section>
           <h3>Life</h3>
@@ -351,8 +336,8 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
     };
   }, [paneRef, headRef]);
   // a new person starts at the top, name in view; the panel may reset its scroll and come back
-  // down within one frame (a step along a traced line), which the observer would never see as a
-  // change, so it is asked to report afresh
+  // down within one frame, which the observer would never see as a change, so it is asked to
+  // report afresh
   useEffect(() => {
     setTitled(false);
     reobserve.current();
