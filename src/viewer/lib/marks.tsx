@@ -1,17 +1,17 @@
 /**
  * Society marks: each society (a badge in the bundle) draws as its own shape, so
  * members read apart without telling colours apart. The shape comes from the
- * society's order in `bundle.meta.badges`: a circle, a square, a diamond, a
+ * society's order in `bundle.meta.badges`: a circle, a square, a hexagon, a
  * triangle, and from the fifth on the same four inside a ring. Each is filled with
- * the society's configured colour and outlined in light stone, which keeps it clear
- * on a pale plate and on the slate alike.
+ * the society's configured colour and outlined in Cut Stone, which keeps it clear
+ * on the dark granite and on the slate alike. (No diamond: that is "sources disagree".)
  *
  *   <SocietyMark index={societyIndex(badges, tag)} color={badge.color} />   (HTML: an inline svg)
  *   <SocietyMarkShape index={i} color={c} size={14} />                       (inside an svg, centred on 0,0)
  */
 
 /** The shapes in order; a society's mark is SHAPES[index % 4], ringed from index 4 on. */
-export const SHAPES = ['circle', 'square', 'diamond', 'triangle'] as const;
+export const SHAPES = ['circle', 'square', 'hexagon', 'triangle'] as const;
 export type SocietyShape = (typeof SHAPES)[number];
 
 /** the societies in the order their marks are dealt: the order of `bundle.meta.badges` */
@@ -33,7 +33,7 @@ export function societyShape(index: number): { shape: SocietyShape; ring: boolea
 /** a society without a configured colour still draws, in Dim Cut */
 const FALLBACK = 'var(--cut-dim)';
 /** the light stone outline */
-const OUTLINE = 'var(--stone-hi)';
+const OUTLINE = 'var(--cut)';
 
 /** the shape's outline path, fitted in a box `s` wide centred on 0,0 (circles are drawn as circles) */
 function shapePath(shape: SocietyShape, s: number): string {
@@ -43,9 +43,13 @@ function shapePath(shape: SocietyShape, s: number): string {
     const a = r * 0.82;
     return `M${-a},${-a}H${a}V${a}H${-a}Z`;
   }
-  if (shape === 'diamond') {
-    const a = r * 1.08;
-    return `M0,${-a}L${a},0L0,${a}L${-a},0Z`;
+  if (shape === 'hexagon') {
+    const a = r * 1.02;
+    const pts = [0, 1, 2, 3, 4, 5].map((i) => {
+      const t = (Math.PI / 3) * i + Math.PI / 6;
+      return `${(a * Math.cos(t)).toFixed(2)},${(a * Math.sin(t)).toFixed(2)}`;
+    });
+    return `M${pts.join('L')}Z`;
   }
   // triangle, point up, its centre of area on 0,0 so it sits level with its neighbours
   const hgt = r * 1.85;
@@ -109,7 +113,7 @@ export function SocietyMark({ index, color, size = 14, outline, title, className
   title?: string;
   className?: string;
 }) {
-  // room for the outline, and for the diamond's points, past the nominal size
+  // room for the outline, and for the hexagon's points, past the nominal size
   const box = size * 1.24;
   return (
     <svg
