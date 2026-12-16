@@ -131,6 +131,8 @@ button { cursor: pointer; }
 .opts-on.off { visibility: hidden; } /* its room kept, so the header never shifts as it comes and goes */
 .opts-panel {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 6px;
+  /* never taller than the window below the header: on a short screen it scrolls, so Calm motion is always reachable */
+  max-height: calc(100dvh - var(--header-h) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--stone-edge) transparent;
   background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
   transform-origin: top right; animation: opts-in .18s var(--ease-out);
 }

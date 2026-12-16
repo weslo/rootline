@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_HELP, TIER_LABEL } from './lib/data';
@@ -21,16 +21,19 @@ import { LIKELIEST, ParentsNote, ViewOptions } from './ViewOptions';
  *  and taller (three lines of name), so more of the family fits an iPad at reading size. */
 const PLATE = { wide: { w: 260, h: 80 }, narrow: { w: 248, h: 96 } };
 
+/** whether a media query matches, kept current: one query list per query, read as an external
+ *  store, so a render between a resize and the query's change event can never lose it (an
+ *  iPad turned past 900px wide once kept its narrow plates) */
 function useMediaQuery(query: string) {
-  const q = typeof window !== 'undefined' ? window.matchMedia(query) : undefined;
-  const [v, setV] = useState(!!q?.matches);
-  useEffect(() => {
-    if (!q) return;
-    const on = () => setV(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
-  }, [q]);
-  return v;
+  const q = useMemo(() => (typeof window !== 'undefined' ? window.matchMedia(query) : undefined), [query]);
+  return useSyncExternalStore(
+    (on) => {
+      q?.addEventListener('change', on);
+      return () => q?.removeEventListener('change', on);
+    },
+    () => !!q?.matches,
+    () => false,
+  );
 }
 
 const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -219,6 +222,8 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
     const side = sidePanel();
     const W = panel && side ? panel.left : window.innerWidth;
     const H = panel && !side ? panel.top : window.innerHeight;
+    // nor the header: a note's top edge stays below it
+    const T = (document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0) + m;
     // nor the highlight's key, docked in the corner
     const dock = document.querySelector('.stage-dock');
     const d = dock?.childElementCount ? dock.getBoundingClientRect() : null;
@@ -228,11 +233,11 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
     const besideAt = (onRight: boolean): At | null => {
       const left = onRight ? x + reach + gap : x - reach - gap - w;
       if (left < m || left + w > W - m) return null;
-      return { left, top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
+      return { left, top: clamp((top + below) / 2 - h / 2, T, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
     };
-    const beside = (): At => besideAt(true) ?? besideAt(false) ?? { left: m, top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: 'right', cx: 0 };
+    const beside = (): At => besideAt(true) ?? besideAt(false) ?? { left: m, top: clamp((top + below) / 2 - h / 2, T, H - m - h), caret: 'right', cx: 0 };
     const centred = (where: 'above' | 'below'): At | null => {
-      if (where === 'above' ? top - gap - h < m : below + gap + h > H - m) return null;
+      if (where === 'above' ? top - gap - h < T : below + gap + h > H - m) return null;
       const left = clamp(x - w / 2, m, W - m - w);
       return { left, top: where === 'above' ? top - gap - h : below + gap, caret: where === 'above' ? 'down' : 'up', cx: clamp(x - left, 14, w - 14) };
     };
@@ -257,7 +262,7 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
       next = tries.find((n) => !onAvoid(n) && !onDock(n)) ?? tries.find((n) => !onAvoid(n)) ?? tries[0] ?? beside();
     }
     // and failing that, just clear of the key's top
-    if (d && onDock(next)) next = { ...next, top: Math.max(m, d.top - m - h) };
+    if (d && onDock(next)) next = { ...next, top: Math.max(T, d.top - m - h) };
     setAt((a) => (a && a.left === next.left && a.top === next.top && a.caret === next.caret && a.cx === next.cx ? a : next));
   });
   return (
@@ -794,10 +799,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             {/* the label opens the highlight's key above the sheet, which covers its corner */}
             <button className="lc-what lc-open" aria-expanded={chipKey} onClick={() => setChipKey(!chipKey)}>
               <span className="lc-long">Highlight: </span>
-              {LENS_WORD[lens]}
+              <span className="lc-word">{LENS_WORD[lens]}</span>
               <ChevronIcon size={14} />
             </button>
-            <button className="lc-stop" onClick={() => setLens('none')} aria-label={`Stop highlighting ${LENS_WORD[lens] ?? ''}`}>Stop</button>
+            {/* while the key is open it has its own Stop: one is enough */}
+            {!chipKey && <button className="lc-stop" onClick={() => setLens('none')} aria-label={`Stop highlighting ${LENS_WORD[lens] ?? ''}`}>Stop</button>}
           </div>
         )}
         {selectedId && !guideOpen && lens !== 'none' && chipKey && (

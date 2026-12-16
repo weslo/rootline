@@ -66,7 +66,9 @@ export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, calm
     };
   }, [open]);
   // set apart from how the tree first draws: a mark on the button, and its state in its name
+  // (Calm motion is said too, though the tree draws the same: the next reader may wonder)
   const state = stateWords(lens, likeliestOnly);
+  const spoken = [state, calm ? 'calm motion' : ''].filter(Boolean).join(', ');
   return (
     <div
       className="opts"
@@ -80,7 +82,7 @@ export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, calm
         className={`hbtn opts-btn${state ? ' changed' : ''}`}
         aria-expanded={open}
         aria-controls={id}
-        aria-label={state ? `Options, ${state}` : undefined}
+        aria-label={spoken ? `Options, ${spoken}` : undefined}
         onClick={() => setOpen(!open)}
       >
         <SlidersIcon /><span className="label">Options</span>

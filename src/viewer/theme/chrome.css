@@ -68,6 +68,10 @@
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
 }
+/* a short window (a laptop's small window, a phone on its side): the title goes, as on a phone */
+@media (max-height: 620px) {
+  .lens-key:not(.parents-key) .lk-title { display: none; }
+}
 /* a phone: as few rows as will hold it. The swatches are faces alone and say what is
    marked; Options says what is on */
 @media (max-width: 760px) {
@@ -119,11 +123,12 @@
   .stage:has(.pane.dragging) .lens-chip { visibility: hidden; }
   /* a phone: the word alone, capitalised, so the chip ends before the handle */
   .lens-chip .lc-long { display: none; }
-  .lens-chip .lc-what::first-letter { text-transform: uppercase; }
+  .lens-chip .lc-word { display: inline-block; }
+  .lens-chip :is(.lc-what, .lc-word)::first-letter { text-transform: uppercase; }
 }
 @media (min-width: 744px) and (max-width: 900px) and (min-height: 501px) {
   .lens-chip .lc-long { display: inline; }
-  .lens-chip .lc-what::first-letter { text-transform: none; }
+  .lens-chip :is(.lc-what, .lc-word)::first-letter { text-transform: none; }
 }
 
 /* ---------------------------------------------------------------- search */
