@@ -187,7 +187,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
  * window. `side` sets it beside the point instead, right of it where there is room:
  * a line's note sits off the line rather than on it.
  */
-function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 18, children }: {
+function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 18, avoid, children }: {
   x: number;
   top: number;
   below: number;
@@ -195,6 +195,8 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
   side?: boolean;
   /** how far either side of x the thing pointed at reaches, for a note set beside it */
   reach?: number;
+  /** a box on screen the note never covers: the plate of the person open */
+  avoid?: { left: number; top: number; right: number; bottom: number };
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -216,28 +218,37 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
     const d = dock?.childElementCount ? dock.getBoundingClientRect() : null;
     const onDock = (n: { left: number; top: number }) => !!d && d.width > 0 && n.left < d.right && n.left + w > d.left && n.top + h > d.top && n.top < d.bottom;
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-    const beside = () => {
-      const right = x + reach + gap;
-      const onRight = right + w <= W - m;
-      return { left: onRight ? right : Math.max(m, x - reach - gap - w), top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
+    type At = { left: number; top: number; caret: string; cx: number };
+    const besideAt = (onRight: boolean): At | null => {
+      const left = onRight ? x + reach + gap : x - reach - gap - w;
+      if (left < m || left + w > W - m) return null;
+      return { left, top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
     };
-    let next: { left: number; top: number; caret: string; cx: number };
+    const beside = (): At => besideAt(true) ?? besideAt(false) ?? { left: m, top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: 'right', cx: 0 };
+    const centred = (where: 'above' | 'below'): At | null => {
+      if (where === 'above' ? top - gap - h < m : below + gap + h > H - m) return null;
+      const left = clamp(x - w / 2, m, W - m - w);
+      return { left, top: where === 'above' ? top - gap - h : below + gap, caret: where === 'above' ? 'down' : 'up', cx: clamp(x - left, 14, w - 14) };
+    };
+    const onAvoid = (n: At) => !!avoid && n.left < avoid.right && n.left + w > avoid.left && n.top < avoid.bottom && n.top + h > avoid.top;
+    let next: At;
     if (besidePoint) next = beside();
     else {
-      const fitsAbove = top - gap - h >= m;
-      const fitsBelow = below + gap + h <= H - m;
-      const ok = prefer === 'above' ? fitsAbove : fitsBelow;
-      // the side asked for, else beside the plate, never over the line it would cover
-      if (!ok) next = beside();
-      else {
-        const left = clamp(x - w / 2, m, W - m - w);
-        next = { left, top: prefer === 'above' ? top - gap - h : below + gap, caret: prefer === 'above' ? 'down' : 'up', cx: clamp(x - left, 14, w - 14) };
+      // the side asked for (away from the person open), else beside the plate, else the other
+      // side: the first that covers neither the person open nor the key, else the first that
+      // spares the person open, else whatever fits
+      const tries = [centred(prefer), besideAt(true), besideAt(false), centred(prefer === 'above' ? 'below' : 'above')].filter((n): n is At => !!n);
+      // and, where the person open sits right next to this one, above or below but slid
+      // sideways clear of their plate, the caret still at the one pointed at
+      if (avoid) {
+        for (const n of [...tries]) {
+          if (n.caret !== 'down' && n.caret !== 'up') continue;
+          for (const left of [avoid.right + 8, avoid.left - 8 - w]) {
+            if (left >= m && left + w <= W - m) tries.push({ ...n, left, cx: clamp(x - left, 14, w - 14) });
+          }
+        }
       }
-      // over the key: above the plate instead, if there is room
-      if (onDock(next) && top - gap - h >= m) {
-        const left = clamp(x - w / 2, m, W - m - w);
-        next = { left, top: top - gap - h, caret: 'down', cx: clamp(x - left, 14, w - 14) };
-      }
+      next = tries.find((n) => !onAvoid(n) && !onDock(n)) ?? tries.find((n) => !onAvoid(n)) ?? tries[0] ?? beside();
     }
     // and failing that, just clear of the key's top
     if (d && onDock(next)) next = { ...next, top: Math.max(m, d.top - m - h) };
@@ -576,6 +587,12 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // with someone open, a person's note goes on the side away from them, off the gold line
   const sp = selectedId && hover.id && hover.id !== selectedId ? sceneRef.current?.screenPos(selectedId) : null;
   const tipSide: 'above' | 'below' = sp && hp && sp.y < hp.y ? 'below' : 'above';
+  // the person open's plate (or face, far out), which a note for anyone else never covers
+  const openBox = sp
+    ? sp.k <= FAR_K
+      ? { left: sp.x - 24, right: sp.x + 24, top: sp.y - 24, bottom: sp.y + 24 }
+      : { left: sp.x - (CARD_W / 2) * sp.k - 14 * sp.k, right: sp.x + (CARD_W / 2) * sp.k, top: sp.y - (CARD_H / 2) * sp.k, bottom: sp.y + (CARD_H / 2) * sp.k }
+    : undefined;
   // up close the plate already shows the face, name and dates: the note says only the rest
   const far = !!hp && hp.k <= FAR_K;
   const places = hovered ? [hovered.birth?.place && `born in ${hovered.birth.place}`, hovered.death?.place && `died in ${hovered.death.place}`].filter(Boolean).join(', ') : '';
@@ -811,7 +828,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>
 
       {hovered && hp && (
-        <Tooltip x={hp.x} top={hp.y - tipReach} below={hp.y + tipReach} prefer={tipSide} reach={far ? 18 : (CARD_W / 2) * hp.k}>
+        <Tooltip x={hp.x} top={hp.y - tipReach} below={hp.y + tipReach} prefer={tipSide} reach={far ? 18 : (CARD_W / 2) * hp.k} avoid={openBox}>
           {far ? (
             <div className="t-head">
               <Medal face={faceOf(hovered)} size={44} tier={hovered.tier} />
@@ -829,8 +846,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               the word (their facts, in the panel, each say how sure they are themselves) */}
           <div className="t-how">
             Place in the tree: <span className={`how tier-${hovered.tier}`}><TierLine />{TIER_LABEL[hovered.tier]}</span>
-            {' · '}{tierCount(sourcesOf(hovered))}
-            {hovered.conflicts ? <> · <span className="nowrap">sources disagree</span></> : ''}
+          </div>
+          {/* and, apart from it, what tells of them at all */}
+          <div className="t-meta">
+            Told by {tierCount(sourcesOf(hovered))}
+            {hovered.conflicts ? <> · <span className="nowrap">the sources disagree</span></> : ''}
           </div>
           {/* under "documents", what there is to see */}
           {lens === 'documents' && hovered.mediaIds.length > 0 && (
