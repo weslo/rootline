@@ -117,14 +117,34 @@ button { cursor: pointer; }
 @media (hover: hover) { .hbtn:hover { background: var(--slate-800); } }
 .hbtn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--cut) 50%, transparent); background: var(--slate-800); }
 .hbtn[aria-pressed="false"] { color: var(--cut-dim); }
-.hselect { position: relative; display: inline-flex; align-items: center; }
-.hselect select {
-  appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 32px 0 12px; border-radius: var(--radius);
-  background: transparent; border: 1px solid rgba(255, 255, 255, .16); color: var(--cut); font-size: 15px;
+
+/* the view's options: one button, and a panel dropped from it as the search drops its
+   results, on the reading surface */
+.opts { position: relative; }
+.opts-btn { gap: 6px; border-color: rgba(255, 255, 255, .16); }
+.opts-btn .icon:last-child { color: var(--cut-dim); transition: transform .2s var(--ease-out); }
+.opts-btn[aria-expanded="true"] { background: var(--slate-800); }
+.opts-btn[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
+/* set apart from how the tree first draws (a highlight on, or the likeliest parents only) */
+.opts-btn.changed { border-color: color-mix(in srgb, var(--cut) 60%, transparent); background: var(--slate-800); }
+.opts-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 6px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  transform-origin: top right; animation: opts-in .18s var(--ease-out);
 }
-@media (hover: hover) { .hselect select:hover { background: var(--slate-800); } }
-.hselect::after { content: ''; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid var(--cut-dim); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); pointer-events: none; }
-.hselect select option { color: var(--ink); background: var(--surface); }
+.opts-panel[hidden] { display: none; }
+@keyframes opts-in { from { opacity: 0; transform: translateY(-4px); } }
+.opts-group { margin: 0; padding: 0 0 6px; border: 0; border-bottom: 1px solid var(--rule); }
+.opts-group legend { padding: 8px 10px 2px; font-size: 15px; font-weight: 650; color: var(--ink-soft); }
+.opt { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px; border-radius: 4px; cursor: pointer; }
+.opt-check { margin-top: 6px; }
+@media (hover: hover) { .opt:hover { background: var(--raised); } }
+.opt input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
+.opt input:focus-visible { outline-color: var(--ink); }
+.opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opt-label { font-size: 16px; line-height: 1.3; }
+.opt-hint { font-size: 14px; line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
+.opt:has(input:checked) .opt-label { font-weight: 650; }
 
 /* ---------------------------------------------------------------- the stone */
 .stage { position: relative; flex: 1; min-height: 0; }
@@ -579,20 +599,20 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .lb-image { max-height: min(50vh, 520px); }
   .lb-text h3 { margin-right: 0; }
 }
-/* below 1100px the view settings live in "How to read", which keeps its words */
-@media (max-width: 1100px) {
-  .controls .wide-only { display: none; }
-}
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
   .search { order: 3; flex: 1 1 100%; max-width: none; margin-left: 0; }
   .controls { margin-left: auto; gap: 0; }
+  /* the options drop from the header's right edge, whichever row the button is on */
+  .opts { position: static; }
+  .opts-panel { top: calc(100% + 6px); right: 12px; }
 }
 @media (max-width: 760px) {
-  /* two rows: title and How to read; search beneath */
-  .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand guide" "search search"; align-items: center; }
+  /* two rows: title and How to read; search and Options beneath */
+  .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand guide" "search opts"; align-items: center; }
   .controls { display: contents; }
   .brand { grid-area: brand; gap: 8px; }
+  .opts { grid-area: opts; }
   .guide-btn { grid-area: guide; }
   .search { grid-area: search; }
   .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; text-wrap: balance; }

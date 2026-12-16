@@ -113,13 +113,6 @@
 }
 .skip-tree:not(:focus) { width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
 
-/* ---------------------------------------------------------------- header */
-/* "Other possible parents" needs room; below this width it lives in How to read with
-   the other view settings, as everything wide-only does below 1100px */
-@media (max-width: 1320px) {
-  .controls .alt-toggle { display: none; }
-}
-
 /* ---------------------------------------------------------------- load error */
 .boot-error { display: grid; justify-items: center; gap: 18px; max-width: 34rem; line-height: 1.5; }
 .boot-error p { margin: 0; text-wrap: balance; }

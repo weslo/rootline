@@ -14,6 +14,7 @@ import { Lightbox } from './pane/Lightbox';
 import { Pane, TierLine } from './pane/Pane';
 import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
 import { Guide, LineSample } from './pane/Guide';
+import { ViewOptions } from './ViewOptions';
 
 /** Name plates, a face at the left end: a pill on big screens; below 900px narrower
  *  and taller (three lines of name), so more of the family fits an iPad at reading size. */
@@ -256,7 +257,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
-  const [showAlternates, setShowAlternates] = useState(() => safeStorage.getJSON('alternates', true));
+  // every possible parent is drawn unless the reader asks for the likeliest only
+  const [likeliestOnly, setLikeliestOnly] = useState(() => safeStorage.get('likeliest-only') === 'on');
+  const showAlternates = !likeliestOnly;
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
   const [lens, setLens] = useState('none');
   const [lensSeen, setLensSeen] = useState<LensSeen | undefined>();
@@ -290,7 +293,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   /** the person just opened from the tree itself: the view keeps the reader's zoom */
   const fromTree = useRef<string | null>(null);
 
-  useEffect(() => safeStorage.set('alternates', JSON.stringify(showAlternates)), [showAlternates]);
+  useEffect(() => safeStorage.set('likeliest-only', likeliestOnly ? 'on' : 'off'), [likeliestOnly]);
 
   const layout = useMemo(
     () =>
@@ -646,17 +649,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
         </div>
         <div className="controls">
-          <button className="hbtn wide-only alt-toggle" aria-pressed={showAlternates} onClick={() => setShowAlternates(!showAlternates)} title="Show or hide other possible parents">
-            <span>Other possible parents</span>
-          </button>
-          <span className="hselect wide-only">
-            <select value={lens} onChange={(e) => setLens(e.target.value)} aria-label="Highlight">
-              <option value="none">Highlight: none</option>
-              <option value="confidence">Highlight: how sure</option>
-              <option value="documents">Highlight: documents</option>
-              <option value="badges">Highlight: societies</option>
-            </select>
-          </span>
+          <ViewOptions lens={lens} onLens={setLens} likeliestOnly={likeliestOnly} onLikeliestOnly={setLikeliestOnly} />
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
             <BookIcon /><span className="label">How to read</span>
           </button>
@@ -740,8 +733,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         {guideOpen && (
           <Guide
             data={data}
-            showAlternates={showAlternates}
-            onAlternates={setShowAlternates}
+            likeliestOnly={likeliestOnly}
+            onLikeliestOnly={setLikeliestOnly}
             lens={lens}
             onLens={setLens}
             calm={calm}

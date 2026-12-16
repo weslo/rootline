@@ -6,6 +6,7 @@ import { CloseIcon, DisagreeIcon } from '../lib/icons';
 import { SocietyMark, societyOrder } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
+import { LENSES, LIKELIEST } from '../ViewOptions';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 /** facts in the panel's order: born, died, married, … parents, then anything else */
@@ -50,8 +51,8 @@ function PlateSample({ kind, face = 'face-modern-U', name, dates }: { kind: stri
 /** How to read the tree, where it comes from, and the view settings. */
 export function Guide(props: {
   data: Indexed;
-  showAlternates: boolean;
-  onAlternates: (v: boolean) => void;
+  likeliestOnly: boolean;
+  onLikeliestOnly: (v: boolean) => void;
   lens: string;
   onLens: (v: string) => void;
   calm: boolean;
@@ -144,7 +145,7 @@ export function Guide(props: {
             ))}
             <li>
               <LineSample cls="link tier-compiled ghost" />
-              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>Other possible parents</strong> shows or hides them.</span>
+              <span><strong>Other version.</strong> A faint, dashed line leads to other possible parents. <strong>{LIKELIEST.label}</strong>, under Options, hides them.</span>
             </li>
             <li>
               <LineSample cls="link in-path" />
@@ -234,23 +235,20 @@ export function Guide(props: {
           </section>
         )}
 
-        {/* the same names as the header's controls; each setting is one row, all of it clickable */}
+        {/* the same names as the header's Options; each setting is one row, all of it clickable */}
         <section>
           <h3>Settings</h3>
           <div className="settings">
             <label className="setting">
-              <input type="checkbox" checked={props.showAlternates} onChange={(e) => props.onAlternates(e.target.checked)} />
+              <input type="checkbox" checked={props.likeliestOnly} onChange={(e) => props.onLikeliestOnly(e.target.checked)} />
               <span className="setting-text">
-                <strong>Other possible parents</strong>
-                Show the parents some sources give instead, drawn faint and dashed.
+                <strong>{LIKELIEST.label}</strong>
+                {LIKELIEST.hint}
               </span>
             </label>
             <label className="setting setting-pick">
               <select value={props.lens} onChange={(e) => props.onLens(e.target.value)} aria-label="Highlight">
-                <option value="none">Highlight: none</option>
-                <option value="confidence">Highlight: how sure</option>
-                <option value="documents">Highlight: documents</option>
-                <option value="badges">Highlight: societies</option>
+                {LENSES.map((l) => <option key={l.value} value={l.value}>Highlight: {l.label.toLowerCase()}</option>)}
               </select>
               <span className="setting-text">Mark people on the tree by how sure each one is, by who has documents to see, or by who belongs to a society.</span>
             </label>

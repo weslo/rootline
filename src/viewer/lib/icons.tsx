@@ -29,6 +29,13 @@ export const PageIcon = (p: { size?: number }) => (
 export const ZoomIcon = (p: { size?: number }) => (
   <Icon {...p}><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M8 10.5h5M10.5 8v5" /></Icon>
 );
+/** the view's options: two sliders */
+export const SlidersIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></Icon>
+);
+export const ChevronIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M7 10l5 5 5-5" /></Icon>
+);
 export const DisagreeIcon = (p: { size?: number; title?: string }) => (
   <Icon {...p}><path d="M12 3l9 9-9 9-9-9z" /><path d="M12 8v5M12 16.2v.1" /></Icon>
 );
