@@ -130,14 +130,34 @@ export function Guide(props: {
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
             <li>Point at or tap a line to see what kind of line it is.</li>
-            <li>Options, at the top, can highlight how sure each person's place in the tree is, who has documents to see, or who belongs to a society; a key in the corner says what is marked.</li>
-            <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
+        </section>
+
+        {/* the settings, early: Calm motion and the Options choices need not be hunted for */}
+        <section>
+          <h3>Settings</h3>
+          <div className="settings">
+            {/* the same choices as the header's Options, in the same order and words */}
+            <div className="settings-opts">
+              <OptionFields idBase="guide" lens={props.lens} onLens={props.onLens} likeliestOnly={props.likeliestOnly} onLikeliestOnly={props.onLikeliestOnly} />
+            </div>
+            <fieldset className="opts-group">
+              <legend>Motion</legend>
+              <label className="opt">
+                <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} aria-describedby="guide-calm" />
+                <span className="opt-text">
+                  <span className="opt-label">Calm motion</span>
+                  <span className="opt-hint" id="guide-calm">The view jumps instead of gliding, and names don't spring into place</span>
+                </span>
+              </label>
+            </fieldset>
+          </div>
         </section>
 
         <section id="guide-key">
           <h3>What the lines, plates and marks mean</h3>
           <h4>Lines</h4>
+          <p>The line from each person down to their parents shows how sure the link is; the line up to their child is how sure their place in the tree is, which is what How sure, under Options, highlights.</p>
           <ul className="key-list">
             {TIERS.map((t) => (
               <li key={t}>
@@ -237,25 +257,9 @@ export function Guide(props: {
           </section>
         )}
 
-        {/* the same names as the header's Options; each setting is one row, all of it clickable */}
         <section>
-          <h3>Settings</h3>
-          <div className="settings">
-            {/* the same choices as the header's Options, in the same order and words */}
-            <div className="settings-opts">
-              <OptionFields idBase="guide" lens={props.lens} onLens={props.onLens} likeliestOnly={props.likeliestOnly} onLikeliestOnly={props.onLikeliestOnly} />
-            </div>
-            <fieldset className="opts-group">
-              <legend>Motion</legend>
-              <label className="opt">
-                <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} aria-describedby="guide-calm" />
-                <span className="opt-text">
-                  <span className="opt-label">Calm motion</span>
-                  <span className="opt-hint" id="guide-calm">The view jumps instead of gliding, and names don't spring into place</span>
-                </span>
-              </label>
-            </fieldset>
-          </div>
+          <h3>With a keyboard</h3>
+          <p>Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. / goes to the search, and Escape closes what is open.</p>
         </section>
         <p className="small">Made with Rootline · updated {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       </div>
