@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T02:34:24.677936+00:00",
+  "generatedAt": "2026-12-16T19:58:00.928136+00:00",
   "title": "Design System: Rootline",
   "extensions": {
     "colorMeta": {
@@ -714,7 +714,7 @@
       },
       "select-edge": {
         "role": "neutral",
-        "displayName": "Select Edge",
+        "displayName": "Options Edge",
         "canonical": "rgba(255, 255, 255, .16)",
         "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
@@ -790,19 +790,19 @@
       },
       "control": {
         "displayName": "Control",
-        "purpose": "Panel buttons, transcription lines, settings text."
+        "purpose": "Panel buttons, transcription lines, option labels in Options and How to read (650 when chosen)."
       },
       "secondary": {
         "displayName": "Secondary",
-        "purpose": "Fact kinds, sources, notes, tooltip words, header controls, the highlight key."
+        "purpose": "Fact kinds, sources, notes, tooltip words, header controls, the corner dock, the sheet chip, Place in the tree in the panel head."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Highlight key title, text links, relation phrases."
+        "purpose": "Highlight key title and Show them or Show more, option group legends, text links, relation phrases."
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Era years, the Draft tag; the floor for reading text."
+        "purpose": "Era years, the Draft tag, option hints; the floor for reading text."
       }
     },
     "shadows": [
@@ -829,7 +829,7 @@
       {
         "name": "results",
         "value": "0 14px 34px rgba(0,0,0,.5)",
-        "purpose": "Search results list."
+        "purpose": "Search results list and the Options panel."
       },
       {
         "name": "tooltip",
@@ -839,7 +839,7 @@
       {
         "name": "dock",
         "value": "0 -4px 16px rgba(0, 0, 0, .22)",
-        "purpose": "Highlight key, cast upward onto the stone."
+        "purpose": "The corner dock (highlight key and parents note), cast upward onto the stone; where the two stack, only the upper one casts it."
       },
       {
         "name": "thumb",
@@ -849,7 +849,7 @@
       {
         "name": "marked-line",
         "value": "0 0 0 2px var(--surface), 0 0 0 100vmax color-mix(in srgb, var(--slate-950) 40%, transparent)",
-        "purpose": "Document viewer: the marked line, rest of page dimmed."
+        "purpose": "Document viewer: the marked region on the page, rest of page dimmed."
       }
     ],
     "motion": [
@@ -886,7 +886,22 @@
       {
         "name": "band-ride",
         "value": "bottom .3s ease-out",
-        "purpose": "The highlight chip rides the sheet edge through its heights."
+        "purpose": "The sheet chip rides the sheet edge through its heights."
+      },
+      {
+        "name": "opts-in",
+        "value": ".18s ease-out, from translateY(-4px) and opacity 0",
+        "purpose": "The Options panel dropping from its button, and the highlight's key opened from the sheet chip."
+      },
+      {
+        "name": "opts-chevron",
+        "value": "transform .2s ease-out, rotate(180deg)",
+        "purpose": "The Options chevron (and the sheet chip's) turning as it opens."
+      },
+      {
+        "name": "far-step",
+        "value": "none (one frame, data-sizing)",
+        "purpose": "A zoom step already far out resizes the faces at once; they ease (.3s) only as the zoom crosses into far."
       },
       {
         "name": "reduced",
@@ -895,14 +910,6 @@
       }
     ],
     "breakpoints": [
-      {
-        "name": "alt-toggle",
-        "value": "1320px"
-      },
-      {
-        "name": "header-compact",
-        "value": "1100px"
-      },
       {
         "name": "sheet",
         "value": "900px"
@@ -928,12 +935,12 @@
   },
   "components": [
     {
-      "name": "Header Button",
+      "name": "Header Controls",
       "kind": "button",
       "refersTo": "header-button",
-      "description": "Labelled header control on slate (Other possible parents, How to read).",
-      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\" aria-pressed=\"false\">Other possible parents</button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg>How to read</button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} .ds-hbtn[aria-pressed=false]{color:var(--cut-dim)} .ds-hbtn[aria-pressed=true]{background:var(--slate-800);border-color:color-mix(in srgb,var(--cut) 50%,transparent)} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-800)}"
+      "description": "Options (sliders, word, the 9px changed mark, chevron) dropping its panel of Highlight radios and the Likeliest parents only checkbox on the reading surface, beside How to read.",
+      "html": "<div class=\"ds-bar\"><div class=\"ds-opts\"><button class=\"ds-hbtn ds-optsbtn\" aria-expanded=\"true\" aria-label=\"Options, highlight: documents\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/></svg>Options<i class=\"ds-on\"></i><svg class=\"ds-chev\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button><div class=\"ds-panel\"><fieldset><legend>Highlight</legend><label class=\"ds-opt\"><input type=\"radio\" name=\"l\"><span class=\"ds-ot\"><span class=\"ds-ol\">None</span></span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"l\"><span class=\"ds-ot\"><span class=\"ds-ol\">How sure</span><span class=\"ds-hint\">How sure each person’s place in the tree is</span></span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"l\" checked><span class=\"ds-ot\"><span class=\"ds-ol\">Documents</span><span class=\"ds-hint\">Who has a document to see</span></span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"l\"><span class=\"ds-ot\"><span class=\"ds-ol\">Societies</span><span class=\"ds-hint\">Who belongs to a lineage society</span></span></label></fieldset><fieldset><legend>Parents</legend><label class=\"ds-opt\"><input type=\"checkbox\" name=\"p\"><span class=\"ds-ot\"><span class=\"ds-ol\">Likeliest parents only</span><span class=\"ds-hint\">Hide the parents some sources give instead, and the ancestors behind them</span></span></label></fieldset></div></div><button class=\"ds-hbtn\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg>How to read</button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;justify-content:flex-end;align-items:flex-start;gap:4px;padding:10px 20px 330px;background:var(--slate-950);font-family:var(--font-text)} .ds-opts{position:relative} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);white-space:nowrap;cursor:pointer} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn[aria-pressed=true]{background:var(--slate-800);border-color:color-mix(in srgb,var(--cut) 50%,transparent)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-800)} .ds-optsbtn{gap:6px;border-color:rgba(255,255,255,.16)} .ds-optsbtn[aria-expanded=true]{background:var(--slate-800)} .ds-chev{color:var(--cut-dim);transition:transform .2s var(--ease-out)} .ds-optsbtn[aria-expanded=true] .ds-chev{transform:rotate(180deg)} .ds-on{width:9px;height:9px;margin:0 1px 0 -1px;border-radius:50%;background:var(--cut);box-shadow:0 0 0 2px var(--slate-950)} .ds-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:1;width:320px;padding:6px;background:var(--surface);color:var(--ink);border:1px solid var(--stone-edge);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.5)} .ds-panel fieldset{margin:0;padding:0 0 6px;border:0} .ds-panel fieldset+fieldset{margin-top:6px;padding-top:2px;border-top:1px solid var(--rule)} .ds-panel legend{padding:8px 10px 2px;font-size:15px;font-weight:650;color:var(--ink-soft)} .ds-opt{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px;border-radius:4px;cursor:pointer} @media (hover:hover){.ds-opt:hover{background:var(--raised)}} .ds-opt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ink-soft)} .ds-opt input:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-ot{display:flex;flex-direction:column;gap:2px} .ds-ol{font-size:16px;line-height:1.3} .ds-hint{font-size:14px;line-height:1.4;color:var(--ink-soft)} .ds-opt:has(input:checked) .ds-ol{font-weight:650}"
     },
     {
       "name": "Search",
@@ -971,17 +978,17 @@
       "name": "Tooltip",
       "kind": "custom",
       "refersTo": "tooltip",
-      "description": "Raised Slate note with a caret: the relation in Accent led by a gold stroke, how sure, and on touch \"Tap again to open\".",
-      "html": "<div class=\"ds-stage\"><div class=\"ds-tip\"><div class=\"ds-sub\">1934 – 2011</div><div class=\"ds-kin\">Grandmother of Juniper</div><div class=\"ds-meta\">Born in Ashcombe</div><div class=\"ds-how\"><svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke=\"var(--ink-soft)\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Documented · 3 sources</div><div class=\"ds-tap\">Tap again to open</div></div></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stage{padding:24px 24px 36px;background:#323940} .ds-tip{position:relative;max-width:320px;padding:11px 14px;background:var(--slate-800);color:var(--ink);border:1px solid var(--stone-edge);border-radius:8px;font:15px/1.4 var(--font-text);box-shadow:0 12px 30px rgba(0,0,0,.5)} .ds-tip::after{content:'';position:absolute;left:40px;bottom:-6px;width:10px;height:10px;background:var(--slate-800);border:solid var(--stone-edge);border-width:0 1px 1px 0;transform:rotate(45deg)} .ds-sub,.ds-meta,.ds-how{color:var(--ink-soft)} .ds-kin{margin-top:10px;color:var(--accent);font-weight:650} .ds-kin::before{content:'';display:inline-block;width:16px;height:3px;margin-right:7px;vertical-align:.28em;border-radius:1px;background:var(--gold)} .ds-meta{margin-top:2px} .ds-how{display:flex;align-items:center;gap:7px;margin-top:6px} .ds-tap{margin-top:8px;padding-top:8px;border-top:1px solid var(--stone-edge);font-weight:650}"
+      "description": "Raised Slate note with a caret: the relation in Accent led by a gold stroke, Place in the tree with the tier line, Told by N sources, and on touch \"Tap again to open\".",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-tip\"><div class=\"ds-sub\">1934 – 2011</div><div class=\"ds-kin\">Grandmother of Juniper</div><div class=\"ds-meta\">Born in Ashcombe</div><div class=\"ds-how\">Place in the tree: <svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke=\"var(--ink-soft)\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Documented</div><div class=\"ds-meta\">Told by 3 sources · <span style=\"white-space:nowrap\">the sources disagree</span></div><div class=\"ds-tap\">Tap again to open</div></div></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stage{padding:24px 24px 36px;background:#323940} .ds-tip{position:relative;max-width:320px;padding:11px 14px;background:var(--slate-800);color:var(--ink);border:1px solid var(--stone-edge);border-radius:8px;font:15px/1.4 var(--font-text);box-shadow:0 12px 30px rgba(0,0,0,.5)} .ds-tip::after{content:'';position:absolute;left:40px;bottom:-6px;width:10px;height:10px;background:var(--slate-800);border:solid var(--stone-edge);border-width:0 1px 1px 0;transform:rotate(45deg)} .ds-sub,.ds-meta,.ds-how{color:var(--ink-soft)} .ds-kin{margin-top:10px;color:var(--accent);font-weight:650} .ds-kin::before{content:'';display:inline-block;width:16px;height:3px;margin-right:7px;vertical-align:.28em;border-radius:1px;background:var(--gold)} .ds-meta{margin-top:2px} .ds-how{display:flex;align-items:center;gap:7px;margin-top:6px} .ds-tap{margin-top:8px;padding-top:8px;border-top:1px solid var(--stone-edge);font-weight:650} .ds-how+.ds-meta{margin-top:0}"
     },
     {
       "name": "Panel Head",
       "kind": "custom",
       "refersTo": "panel-band",
-      "description": "The panel's stratum-tinted band with the era in Marcellus capitals, then the 68px face beside the name, life line and Read on Wikipedia.",
-      "html": "<div class=\"ds-pane\"><div class=\"ds-band\"><p class=\"ds-band-era\"><b>The Railway Years</b><span>1840 – 1900</span></p><button class=\"ds-close\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div><div class=\"ds-head\"><svg class=\"ds-face\" width=\"68\" height=\"68\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><div><h2>Hester Quayle</h2><div class=\"ds-life\">1858 – 1931</div></div></div><a class=\"ds-wiki\" href=\"#\">Read on Wikipedia<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></a></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-pane{width:440px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule);font-family:var(--font-text)} .ds-band{position:relative;height:54px;background:color-mix(in srgb,#373f46 70%,var(--surface));border-bottom:1px solid var(--rule)} .ds-band-era{position:absolute;left:24px;right:66px;top:0;height:100%;margin:0;display:flex;flex-direction:column;justify-content:center;color:var(--cut)} .ds-band-era b{font:400 15px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase} .ds-band-era span{font-size:14px;color:var(--cut-dim);letter-spacing:.02em} .ds-close{position:absolute;right:12px;top:5px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--cut);cursor:pointer} .ds-close::before{content:'';position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--slate-950) 60%,transparent)} .ds-close svg{position:relative} @media (hover:hover){.ds-close:hover::before{background:var(--slate-950)}} .ds-close:focus-visible{outline:3px solid var(--cut);outline-offset:-1px} .ds-head{display:flex;align-items:center;gap:16px;padding:18px 24px 0} .ds-head h2{margin:0;font:400 32px/1.1 var(--font-display);letter-spacing:.005em} .ds-life{margin-top:4px;font-size:17px} .ds-wiki{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:4px 24px 18px;color:var(--ink);font-size:15px;text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:4px;text-decoration-thickness:1.5px} .ds-wiki svg{color:var(--ink-soft)} @media (hover:hover){.ds-wiki:hover{text-decoration-color:var(--ink)}} .ds-wiki:focus-visible{outline:3px solid var(--ink);outline-offset:2px}"
+      "description": "The panel's stratum-tinted band with the era in Marcellus capitals, then the 68px face beside the name, life line, Place in the tree and Read on Wikipedia.",
+      "html": "<div class=\"ds-pane\"><div class=\"ds-band\"><p class=\"ds-band-era\"><b>The Railway Years</b><span>1840 – 1900</span></p><button class=\"ds-close\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div><div class=\"ds-head\"><svg class=\"ds-face\" width=\"68\" height=\"68\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><div><h2>Hester Quayle</h2><div class=\"ds-life\">1858 – 1931</div><div class=\"ds-place\">Place in the tree: <svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke=\"var(--ink-soft)\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Documented</div></div></div><a class=\"ds-wiki\" href=\"#\">Read on Wikipedia<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></a></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-pane{width:440px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule);font-family:var(--font-text)} .ds-band{position:relative;height:54px;background:color-mix(in srgb,#373f46 70%,var(--surface));border-bottom:1px solid var(--rule)} .ds-band-era{position:absolute;left:24px;right:66px;top:0;height:100%;margin:0;display:flex;flex-direction:column;justify-content:center;color:var(--cut)} .ds-band-era b{font:400 15px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase} .ds-band-era span{font-size:14px;color:var(--cut-dim);letter-spacing:.02em} .ds-close{position:absolute;right:12px;top:5px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--cut);cursor:pointer} .ds-close::before{content:'';position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--slate-950) 60%,transparent)} .ds-close svg{position:relative} @media (hover:hover){.ds-close:hover::before{background:var(--slate-950)}} .ds-close:focus-visible{outline:3px solid var(--cut);outline-offset:-1px} .ds-head{display:flex;align-items:center;gap:16px;padding:18px 24px 0} .ds-head h2{margin:0;font:400 32px/1.1 var(--font-display);letter-spacing:.005em} .ds-life{margin-top:4px;font-size:17px} .ds-wiki{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:4px 24px 18px;color:var(--ink);font-size:15px;text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:4px;text-decoration-thickness:1.5px} .ds-wiki svg{color:var(--ink-soft)} @media (hover:hover){.ds-wiki:hover{text-decoration-color:var(--ink)}} .ds-wiki:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-place{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:15px;color:var(--ink-soft)}"
     },
     {
       "name": "Fact Row",
@@ -1003,9 +1010,9 @@
       "name": "Highlight Key",
       "kind": "custom",
       "refersTo": "lens-key",
-      "description": "One row docked in the stage's bottom-left corner while a highlight is on.",
-      "html": "<div class=\"ds-dock\"><section class=\"ds-lens\"><b>People with documents</b><span class=\"ds-li\"><i class=\"ds-sw ds-on\"></i>Has documents</span><span class=\"ds-li\"><i class=\"ds-sw ds-off\"></i>None yet</span><span class=\"ds-count\">14 people · 6 in view</span><button class=\"ds-link ds-strong\">Show the others</button><button class=\"ds-link\">Stop highlighting</button></section></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-dock{display:flex;align-items:flex-end;min-height:120px;background:#2d3439} .ds-lens{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:48px;padding:2px 18px 2px 16px;background:var(--slate-950);color:var(--cut);font:15px/1.35 var(--font-text);border:1px solid rgba(255,255,255,.14);border-width:1px 1px 0 0;border-radius:0 6px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.22)} .ds-lens b{font-weight:650;padding:8px 0} .ds-li{display:flex;align-items:center;gap:8px;min-height:30px} .ds-sw{width:28px;height:17px;border-radius:4px;border:1px solid var(--stone-edge)} .ds-on{background:#2f363c;border:2.5px solid var(--ink);box-shadow:0 0 0 1px var(--stone-edge)} .ds-off{background:color-mix(in srgb,var(--card) 30%,transparent)} .ds-count{padding:8px 0;color:var(--cut-dim)} .ds-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--cut);font:15px var(--font-text);text-decoration:underline;text-decoration-color:rgba(230,226,216,.5);text-underline-offset:4px;cursor:pointer} .ds-strong{font-weight:650} @media (hover:hover){.ds-link:hover{text-decoration-color:var(--cut)}} .ds-link:focus-visible{outline:3px solid var(--cut);outline-offset:2px}"
+      "description": "The corner dock: the highlight key (tablet swatches, count, Show more, Stop highlighting) and the Likeliest parents only note stacked as one surface with a Rule between.",
+      "html": "<div class=\"ds-dock\"><div class=\"ds-stack\"><section class=\"ds-lens ds-top\"><b>Likeliest parents only</b><span class=\"ds-count\">3 people hidden</span><button class=\"ds-link ds-strong\">Show all</button></section><section class=\"ds-lens\"><b>People with documents</b><span class=\"ds-li\"><svg class=\"ds-swp ds-sw-marked\" width=\"52\" height=\"22\" viewBox=\"0 0 52 22\" aria-hidden=\"true\"><rect class=\"ds-r\" x=\"6\" y=\"4\" width=\"45\" height=\"15\" rx=\"2.5\"/><line class=\"ds-n\" x1=\"22\" x2=\"43\" y1=\"9\" y2=\"9\"/><line class=\"ds-d\" x1=\"22\" x2=\"34\" y1=\"14\" y2=\"14\"/><circle class=\"ds-ring\" cx=\"10\" cy=\"11\" r=\"8.5\"/><g class=\"ds-face\"><circle cx=\"10\" cy=\"9\" r=\"2.9\"/><path d=\"M5.2 17.6c.6-2.9 2.6-4.4 4.8-4.4s4.2 1.5 4.8 4.4a8.5 8.5 0 0 1-9.6 0z\"/></g></svg>Has documents</span><span class=\"ds-li\"><svg class=\"ds-swp ds-sw-faded\" width=\"52\" height=\"22\" viewBox=\"0 0 52 22\" aria-hidden=\"true\"><rect class=\"ds-r\" x=\"6\" y=\"4\" width=\"45\" height=\"15\" rx=\"2.5\"/><line class=\"ds-n\" x1=\"22\" x2=\"43\" y1=\"9\" y2=\"9\"/><line class=\"ds-d\" x1=\"22\" x2=\"34\" y1=\"14\" y2=\"14\"/><circle class=\"ds-ring\" cx=\"10\" cy=\"11\" r=\"8.5\"/><g class=\"ds-face\"><circle cx=\"10\" cy=\"9\" r=\"2.9\"/><path d=\"M5.2 17.6c.6-2.9 2.6-4.4 4.8-4.4s4.2 1.5 4.8 4.4a8.5 8.5 0 0 1-9.6 0z\"/></g></svg>None yet</span><span class=\"ds-count\">14 people · 6 in view</span><button class=\"ds-link ds-strong\">Show more</button><button class=\"ds-link\">Stop highlighting</button></section></div></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-dock{display:flex;align-items:flex-end;min-height:160px;background:#2d3439;font-family:var(--font-text)} .ds-stack{display:flex;flex-direction:column;max-width:100%} .ds-lens{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:48px;padding:2px 18px 2px 16px;background:var(--slate-950);color:var(--cut);font:15px/1.35 var(--font-text);border:1px solid rgba(255,255,255,.14);border-width:1px 1px 0 0;border-radius:0 6px 0 0} .ds-top{box-shadow:0 -4px 16px rgba(0,0,0,.22)} .ds-top+.ds-lens{border-top-color:var(--rule);border-top-right-radius:0} .ds-lens b{font-weight:650;padding:8px 0} .ds-li{display:flex;align-items:center;gap:8px;min-height:30px;white-space:nowrap} .ds-swp{flex:none;overflow:visible} .ds-r{stroke:var(--stone-edge);fill:var(--card)} .ds-ring{fill:var(--medal);stroke:var(--medal-ring);stroke-width:2.2} .ds-n{stroke:var(--card-ink);stroke-width:2.4;stroke-linecap:round} .ds-d{stroke:var(--ink-soft);stroke-width:1.6;stroke-linecap:round} .ds-face{fill:var(--face-rel)} .ds-sw-marked .ds-r{fill:#2f363c;stroke:var(--ink);stroke-width:2} .ds-sw-marked .ds-ring{stroke:var(--ink);stroke-width:2.5} .ds-sw-faded .ds-r{fill:color-mix(in srgb,var(--card) 30%,transparent);stroke:color-mix(in srgb,var(--stone-edge) 70%,transparent)} .ds-sw-faded .ds-n,.ds-sw-faded .ds-d{stroke:var(--cut-dim)} .ds-sw-faded .ds-face{opacity:.5} .ds-sw-faded .ds-ring{fill:color-mix(in srgb,var(--medal) 60%,transparent)} .ds-count{padding:8px 0;color:var(--cut-dim)} .ds-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--cut);font:15px var(--font-text);white-space:nowrap;text-decoration:underline;text-decoration-color:rgba(230,226,216,.5);text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer} .ds-strong{font-weight:650} @media (hover:hover){.ds-link:hover{text-decoration-color:var(--cut)}} .ds-link:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-link:active{text-decoration-color:var(--cut)}"
     }
   ],
   "narrative": {
@@ -1066,7 +1073,8 @@
       "**Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on face rings under \"how sure\", and keep the key in How to read in step with it.",
       "**Do** tell societies apart by shape as well as colour, through `lib/marks.tsx`.",
       "**Do** thin a highlight's unmarked plates toward the stone behind, keeping their letters at Dim Cut or brighter; never dim the opened person or the gold line.",
-      "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep How to read labelled.",
+      "**Do** give every control a 44px minimum target and a visible word; Options and How to read keep their words at every width (the words alone on phones).",
+      "**Do** mark a view that differs from how the tree first draws with the 9px Options mark and say what is on in the button's name, keeping the mark's room so the header never shifts; while other possible parents are hidden, always say how many and offer Show all.",
       "**Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.",
       "**Do** put hover styles under `@media (hover: hover)`, and on touch let the first tap preview what a pointer would show, so a tap never leaves a hover stuck or opens someone unasked.",
       "**Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.",
