@@ -25,10 +25,18 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /**
  * @param onMove called as the view starts to move: at the start of every flight,
  *   pan or jump, and when the reader starts a drag, pinch or wheel
- * @param onRest called when the reader's own drag, pinch or wheel comes to rest
+ * @param onRest called when the reader's own drag, pinch or wheel comes to rest, saying
+ *   whether it changed the zoom (a pinch or wheel) or only moved the view (a drag)
  */
-export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean, onMove?: () => void, onRest?: (t: ZoomTransform) => void): Camera {
+export function createCamera(
+  svg: SVGSVGElement,
+  onTransform: (t: ZoomTransform) => void,
+  reducedMotion: () => boolean,
+  onMove?: () => void,
+  onRest?: (t: ZoomTransform, zoomed: boolean) => void,
+): Camera {
   let current = zoomIdentity;
+  let startK = 1;
   let raf = 0;
   const watchers = new Set<(t: ZoomTransform) => void>();
   const behavior = d3zoom<SVGSVGElement, unknown>()
@@ -39,6 +47,7 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
       return (!e.ctrlKey || ev.type === 'wheel') && !e.button && ev.type !== 'dblclick';
     })
     .on('start', (ev: { sourceEvent?: Event }) => {
+      startK = current.k;
       if (ev.sourceEvent) onMove?.();
     })
     .on('zoom', (ev: { transform: ZoomTransform; sourceEvent?: Event }) => {
@@ -48,7 +57,7 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
       for (const fn of watchers) fn(current);
     })
     .on('end', (ev: { sourceEvent?: Event }) => {
-      if (ev.sourceEvent) onRest?.(current);
+      if (ev.sourceEvent) onRest?.(current, Math.abs(current.k - startK) > 1e-6);
     });
   const sel = select(svg);
   sel.call(behavior).on('dblclick.zoom', null);

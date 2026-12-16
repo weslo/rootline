@@ -151,6 +151,46 @@ export function Scene(props: Props) {
   const lodRef = useRef('');
   /** as far out as the view goes: where the whole tree fits */
   const floorK = useRef(0);
+  /** works out floorK again for the open stone as it is now (set where the layout is laid out) */
+  const floorRef = useRef<() => void>(() => {});
+  /** the open stone, less a wide key along its foot: what a view of the whole tree must fit */
+  const keyFreeStone = () => {
+    const area = { ...openStone() };
+    measureDock();
+    const d = dockBox.current;
+    if (d && d[1] < area.h && d[2] - d[0] > area.w * 0.3) area.h = Math.max(area.h / 2, d[1] - 8);
+    return area;
+  };
+  /** at the farthest zoom, ease the whole tree into the middle of the open stone */
+  const centreRef = useRef<(t: ZoomTransform) => void>(() => {});
+  centreRef.current = (t) => {
+    if (t.k > floorK.current * 1.04) return;
+    const L = layoutRef.current;
+    if (!L.nodes.length) return;
+    const xs = L.nodes.map((n) => n.x);
+    const ys = L.nodes.map((n) => n.y);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const area = keyFreeStone();
+    const dx = area.w / 2 - cx * t.k - t.x;
+    const dy = TOP + (area.h - TOP) / 2 - cy * t.k - t.y;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) void cameraRef.current?.panBy(dx, dy, 420);
+  };
+  // a panel or sheet opening or closing changes the open stone: the farthest zoom fits it
+  // again, the tree settles into it if it is that far out, and the era names find their places
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const cam = cameraRef.current;
+      if (!cam) return;
+      sizes.current.pane = undefined;
+      floorRef.current();
+      const t = cam.current();
+      centreRef.current(t);
+      positionEraLabels(t);
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.selectedId]);
   /** when the zoom level last changed */
   const lodAt = useRef(0);
   const lastK = useRef(1);
@@ -508,20 +548,10 @@ export function Scene(props: Props) {
         onHoverRef.current(undefined);
         onHoverGroupRef.current(undefined);
       },
-      // zoomed all the way out, the whole tree is in view: it settles into the middle of the
-      // open stone rather than staying wherever the zoom happened to leave it
-      (t) => {
-        if (t.k > floorK.current * 1.04) return;
-        const L = layoutRef.current;
-        if (!L.nodes.length) return;
-        const xs = L.nodes.map((n) => n.x);
-        const ys = L.nodes.map((n) => n.y);
-        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-        const area = openStone();
-        const dx = area.w / 2 - cx * t.k - t.x;
-        const dy = TOP + (area.h - TOP) / 2 - cy * t.k - t.y;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) void cameraRef.current?.panBy(dx, dy, 420);
+      // a zoom that comes to rest all the way out settles the tree into the middle of the
+      // open stone (a drag is the reader's own placing, and is left alone)
+      (t, zoomed) => {
+        if (zoomed) centreRef.current(t);
       },
     );
     const first = () => {
@@ -739,10 +769,13 @@ export function Scene(props: Props) {
       if (!svg || !layout.nodes.length) return;
       const ys = layout.nodes.map((n) => n.y);
       const tall = Math.max(...ys) - Math.min(...ys) + 2 * props.cardH;
-      const fit = Math.min((svg.clientWidth || window.innerWidth) / layout.width, (svg.clientHeight || window.innerHeight) / tall);
+      // the whole tree fits the open stone: beside a panel, above a sheet, over the corner key
+      const area = keyFreeStone();
+      const fit = Math.min(area.w / layout.width, (area.h - TOP) / tall);
       floorK.current = Math.max(0.02, Math.min(READABLE_K, fit * 0.9));
       cam.setMinZoom(floorK.current);
     };
+    floorRef.current = floor;
     floor();
     window.addEventListener('resize', floor);
     return () => {
