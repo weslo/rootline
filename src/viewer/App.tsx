@@ -278,22 +278,37 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
 
 /** A far-zoom group's tooltip: how many, which families, when, a few of the names, and what
  *  a highlight marks among them. */
-function GroupTip({ g, data, era, lens }: { g: GroupHover; data: Indexed; era: string; lens: string }) {
-  const people = g.members.map((id) => data.people.get(id)).filter((p): p is BundlePerson => !!p);
+function GroupTip({ g, data, era, lens, nearest }: {
+  g: GroupHover;
+  data: Indexed;
+  era: string;
+  lens: string;
+  /** with someone open: the one in the group nearest them, and how they are related */
+  nearest?: { id: string; kin: string };
+}) {
+  const all = g.members.map((id) => data.people.get(id)).filter((p): p is BundlePerson => !!p);
+  const isMarked = (p: BundlePerson) => (lens === 'documents' ? p.hasDocuments : lens === 'badges' ? p.tags.some((t) => data.b.meta.badges[t]) : false);
+  // the names worth reading first: the one on the gold line, then whoever a highlight marks
+  const people = [...all].sort((a, b) => Number(b.id === nearest?.id) - Number(a.id === nearest?.id) || Number(isMarked(b)) - Number(isMarked(a)));
   // recorded surnames only: "Edward III, King of England" has none, and is no England
-  const families = familyWords(people.map((p) => p.surname ?? ''));
+  const families = familyWords(all.map((p) => p.surname ?? ''));
   const names = people.slice(0, 3).map((p) => p.name);
   const more = people.length - names.length;
-  const docs = people.filter((p) => p.hasDocuments).length;
-  const members = people.filter((p) => p.tags.some((t) => data.b.meta.badges[t])).length;
+  const marked = all.filter(isMarked).length;
+  const tiers = (['documented', 'published', 'compiled', 'tradition', 'legend'] as const)
+    .map((t) => [t, all.filter((p) => p.tier === t).length] as const)
+    .filter(([, n]) => n);
   return (
     <>
-      <div className="t-name">{people.length} people</div>
+      <div className="t-name">
+        {all.length} people
+        {marked > 0 && <span className="t-of"> · {lens === 'documents' ? `${marked} with documents` : `${marked} in a society`}</span>}
+      </div>
       <div className="t-sub">{[families && families.charAt(0).toUpperCase() + families.slice(1), era].filter(Boolean).join(' · ')}</div>
+      {nearest && <div className="t-kin kinship">{nearest.kin}: {data.people.get(nearest.id)?.name}</div>}
       <div className="t-meta">{names.join(', ')}{more > 0 ? `, and ${more} more` : ''}</div>
-      {lens === 'documents' && docs > 0 && <div className="t-meta">{docs === 1 ? '1 has documents to see' : `${docs} have documents to see`}</div>}
-      {lens === 'badges' && members > 0 && <div className="t-meta">{members === 1 ? '1 society member' : `${members} society members`}</div>}
-      <div className="t-tap">Zoom in to see them</div>
+      {lens === 'confidence' && <div className="t-meta">{tiers.map(([t, n]) => `${n} ${TIER_LABEL[t].toLowerCase()}`).join(' · ')}</div>}
+      <div className="t-tap">{g.tapped ? 'Tap again to zoom in' : 'Zoom in to see them'}</div>
     </>
   );
 }
@@ -405,9 +420,20 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // with someone open, every nearest line from them: the pointer on anyone else draws
   // theirs in gold, and the tooltip, search and each plate's name say how they are related
   const lineFrom = useMemo(() => (selectedId ? linesFrom(layout, selectedId) : undefined), [layout, selectedId]);
+  // pointing at a group far out: the one in it nearest the person open (the fewest links)
+  const groupNearest = useMemo(() => {
+    if (!selectedId || !hoverGroup || !lineFrom) return undefined;
+    let best: { id: string; n: number } | undefined;
+    for (const m of hoverGroup.members) {
+      const l = lineFrom(m);
+      if (l && (!best || l.ids.length < best.n)) best = { id: m, n: l.ids.length };
+    }
+    return best?.id;
+  }, [selectedId, hoverGroup, lineFrom]);
+  const previewTo = hover.id ?? groupNearest;
   const previewIds = useMemo(
-    () => new Set(selectedId && hover.id && hover.id !== selectedId ? (lineFrom?.(hover.id)?.ids ?? []) : []),
-    [lineFrom, selectedId, hover.id],
+    () => new Set(selectedId && previewTo && previewTo !== selectedId ? (lineFrom?.(previewTo)?.ids ?? []) : []),
+    [lineFrom, selectedId, previewTo],
   );
   const kin = useMemo(() => {
     const m = new Map<string, string>();
@@ -517,7 +543,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   plate.current = { w: CARD_W, h: CARD_H };
   const inView = useCallback((id: string) => {
     const n = layoutRef.current.byId.get(id);
-    const at = n && !n.ghost ? sceneRef.current?.screenPos(id) : null;
+    const at = n && !n.ghost && !sceneRef.current?.grouped(id) ? sceneRef.current?.screenPos(id) : null;
     const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
     if (!at || !svg) return false;
     const pane = document.querySelector('.pane')?.getBoundingClientRect();
@@ -854,6 +880,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             // a tap on bare stone puts away a tapped preview, and nothing more
             tapped.current = null;
             setHover((h) => (h.id || h.link ? {} : h));
+            setHoverGroup(undefined);
             if (touch || !selectedId) return;
             go('');
           }}
@@ -923,7 +950,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       )}
       {hoverGroup && !hover.id && (
         <Tooltip x={hoverGroup.x} top={hoverGroup.y - hoverGroup.r} below={hoverGroup.y + hoverGroup.r} prefer={tipSide} reach={hoverGroup.r} avoid={openBox}>
-          <GroupTip g={hoverGroup} data={data} era={eraSpan(layout, hoverGroup.eras)} lens={lens} />
+          <GroupTip
+            g={hoverGroup}
+            data={data}
+            era={eraSpan(layout, hoverGroup.eras)}
+            lens={lens}
+            nearest={groupNearest && kin.get(groupNearest) ? { id: groupNearest, kin: kin.get(groupNearest)! } : undefined}
+          />
         </Tooltip>
       )}
       {hover.link && !hover.id && (

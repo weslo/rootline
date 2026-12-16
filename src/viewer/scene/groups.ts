@@ -174,7 +174,8 @@ function settle(items: Item[], k: number, kept: (it: Item) => boolean, faceR: nu
           for (let gy = cy - 1; gy <= cy + 1; gy++)
             for (const b of grid.get(`${gx}:${gy}`) ?? []) {
               if (b === a || gone.has(b) || kept(b)) continue;
-              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 2) {
+              // room for the count's pill below a group's medallion, and a little between
+              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 6) {
                 gone.add(b);
                 cur = merge(cur, b);
                 merged = true;

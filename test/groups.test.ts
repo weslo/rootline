@@ -23,9 +23,9 @@ describe('groupLevels', () => {
   });
 
   it('keeps to one era, crossing only where faces would still overlap', () => {
-    // 20px apart: close enough to gather within an era, not so close that faces touch
-    expect(groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 20)], 1, 1)[0].groups).toHaveLength(0);
-    expect(groupLevels([{ id: 'a', x: 0, y: 0, eraIndex: 0 }, { id: 'b', x: 0, y: 20, eraIndex: 0 }], 1, 1)[0].groups).toHaveLength(1);
+    // 24px apart: close enough to gather within an era, not so close that faces crowd
+    expect(groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 24)], 1, 1)[0].groups).toHaveLength(0);
+    expect(groupLevels([{ id: 'a', x: 0, y: 0, eraIndex: 0 }, { id: 'b', x: 0, y: 24, eraIndex: 0 }], 1, 1)[0].groups).toHaveLength(1);
     // 10px apart in two thin layers: the faces would overlap, so they gather, across the line
     const [thin] = groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 10)], 1, 1);
     expect(thin.groups).toHaveLength(1);
