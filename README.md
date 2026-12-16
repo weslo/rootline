@@ -59,8 +59,10 @@ export default defineConfig({
 ### The viewer
 
 - **Look:** the family is cut into layered slate, one layer per era, with each
-  person on a pale stone plate. Headings are set in Marcellus (bundled, OFL); names
-  and reading text use the device's own sans for clarity. Gold marks the person
+  person on a dark granite plate. Every surface is dark stone. Headings are set in
+  Marcellus (bundled, OFL); names and reading text use the device's own sans for
+  clarity. Each person wears a nonspecific cameo face for their period (seven, from
+  before 500 to 1900 on) and for man, woman or not recorded; none is a likeness. Gold marks the person
   you opened, the nearest line from them to anyone you point at, and how that person
   is related to them.
   Palette and era names come from the config.
@@ -68,12 +70,14 @@ export default defineConfig({
   styles show how sure each link is. Other possible parents are drawn as faint,
   dashed branches. Someone reached along two lines appears once, with a ×2 badge.
   Every ancestor is drawn, however far back.
-- **Zoom levels:** zoomed out every person is a dot (hover one for its name); closer
-  in, name plates; closest, document thumbnails.
+- **Zoom levels:** zoomed out the plates draw in to the faces (hover one for its
+  name), then to plain dots; closer in, name plates.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
-  search, the nearest line and tie to whoever is open, a tooltip on every line
-  saying what kind it is, and highlights (how sure, documents, societies).
+  search, the nearest line and tie to whoever is open (on a touch screen, tap once
+  to see it and again to open), a tooltip on every line saying what kind it is, and
+  highlights (how sure, documents, societies). A person with
+  `identifiers: { wikipedia: "Title" }` gets a "Read on Wikipedia" link.
 - **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
   "Calm motion" switch.
 

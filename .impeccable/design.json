@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T07:26:05.615045+00:00",
+  "generatedAt": "2026-12-16T02:34:24.677936+00:00",
   "title": "Design System: Rootline",
   "extensions": {
     "colorMeta": {
@@ -141,7 +141,7 @@
       },
       "stratum-5": {
         "role": "neutral",
-        "displayName": "Stratum 5: Brownstone",
+        "displayName": "Stratum 5: Upper Brownstone",
         "canonical": "#36322e",
         "tonalRamp": [
           "#0d0b08",
@@ -156,7 +156,7 @@
       },
       "stratum-6": {
         "role": "neutral",
-        "displayName": "Stratum 6: Dark Brownstone",
+        "displayName": "Stratum 6: Brownstone",
         "canonical": "#312e2b",
         "tonalRamp": [
           "#0d0b08",
@@ -171,7 +171,7 @@
       },
       "stratum-7": {
         "role": "neutral",
-        "displayName": "Stratum 7: Umber Stone",
+        "displayName": "Stratum 7: Deep Brownstone",
         "canonical": "#2b2a29",
         "tonalRamp": [
           "#0d0b08",
@@ -261,122 +261,152 @@
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Stone Paper",
-        "canonical": "#f4f2ec",
+        "displayName": "Surface",
+        "canonical": "#1a1d20",
         "tonalRamp": [
-          "#0c0b0a",
-          "#252523",
-          "#424240",
-          "#62615f",
-          "#83827f",
-          "#a6a5a1",
-          "#cbc9c4",
-          "#f0eee8"
+          "#242628",
+          "#394046",
+          "#505962",
+          "#67737f",
+          "#808c98",
+          "#9da6af",
+          "#c7ccd1",
+          "#f2f2f3"
         ]
       },
-      "card": {
+      "raised": {
         "role": "neutral",
-        "displayName": "Limestone Plate",
-        "canonical": "#ece8de",
+        "displayName": "Raised",
+        "canonical": "#23272b",
         "tonalRamp": [
-          "#0c0b09",
-          "#262522",
-          "#43423f",
-          "#63615d",
-          "#84827d",
-          "#a8a59e",
-          "#ccc9c0",
-          "#f2eee4"
+          "#242628",
+          "#394046",
+          "#505962",
+          "#67737f",
+          "#808c98",
+          "#9da6af",
+          "#c7ccd1",
+          "#f2f2f3"
         ]
       },
-      "stone-hi": {
+      "rule": {
         "role": "neutral",
-        "displayName": "Fresh Stone",
-        "canonical": "#f7f5ef",
+        "displayName": "Rule",
+        "canonical": "#2f353a",
         "tonalRamp": [
-          "#0c0b0a",
-          "#252523",
-          "#424240",
-          "#62615f",
-          "#83827f",
-          "#a6a5a1",
-          "#cbc9c4",
-          "#f0eee9"
+          "#242628",
+          "#394046",
+          "#505a63",
+          "#67747f",
+          "#808d98",
+          "#9ca7af",
+          "#c7ccd1",
+          "#f2f2f3"
         ]
       },
       "stone-edge": {
         "role": "neutral",
         "displayName": "Stone Edge",
-        "canonical": "#bdb6a6",
+        "canonical": "#4b5258",
         "tonalRamp": [
-          "#0d0b07",
-          "#272520",
-          "#45423b",
-          "#656157",
-          "#878276",
-          "#aba496",
-          "#cfc9b9",
-          "#f4eee1"
+          "#252628",
+          "#3b4045",
+          "#525a60",
+          "#6a737c",
+          "#838d95",
+          "#9fa6ad",
+          "#c8ccd0",
+          "#f2f2f3"
         ]
       },
-      "rule": {
+      "card": {
         "role": "neutral",
-        "displayName": "Paper Rule",
-        "canonical": "#d9d4c7",
+        "displayName": "Granite",
+        "canonical": "#16191c",
         "tonalRamp": [
-          "#0c0b08",
-          "#262522",
-          "#43423d",
-          "#63615b",
-          "#85827a",
-          "#a9a59b",
-          "#cec9bc",
-          "#f3eee2"
+          "#242629",
+          "#384047",
+          "#4f5964",
+          "#657381",
+          "#7e8c9a",
+          "#9ba6b0",
+          "#c6ccd2",
+          "#f1f2f3"
+        ]
+      },
+      "card-ink": {
+        "role": "neutral",
+        "displayName": "Plate Lettering",
+        "canonical": "#ece8de",
+        "tonalRamp": [
+          "#2c2921",
+          "#51472f",
+          "#716441",
+          "#928054",
+          "#ab996d",
+          "#beb08e",
+          "#dad2be",
+          "#f4f3f0"
+        ]
+      },
+      "plate-edge": {
+        "role": "neutral",
+        "displayName": "Plate Edge",
+        "canonical": "#6a737a",
+        "tonalRamp": [
+          "#252628",
+          "#3b4044",
+          "#535a60",
+          "#6b747b",
+          "#848d94",
+          "#9fa7ac",
+          "#c8ccd0",
+          "#f2f2f3"
         ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Slate Ink",
-        "canonical": "#1d2226",
+        "displayName": "Ink",
+        "canonical": "#e9e5dc",
         "tonalRamp": [
-          "#080c0f",
-          "#21262a",
-          "#3e4346",
-          "#5e6265",
-          "#7f8386",
-          "#a3a5a8",
-          "#c7c9cb",
-          "#eceff1"
+          "#2b2821",
+          "#4e4531",
+          "#6e6145",
+          "#8d7d59",
+          "#a69672",
+          "#baae91",
+          "#d8d0c0",
+          "#f4f3f1"
         ]
       },
       "ink-soft": {
         "role": "neutral",
         "displayName": "Soft Ink",
-        "canonical": "#4d555a",
+        "canonical": "#b1b8bc",
         "tonalRamp": [
-          "#080c0e",
-          "#202629",
-          "#3c4348",
-          "#5b6267",
-          "#7d8388",
-          "#a0a6aa",
-          "#c5cacd",
-          "#ebeff1"
+          "#252728",
+          "#3b4145",
+          "#525b60",
+          "#6a757b",
+          "#848f95",
+          "#9fa8ad",
+          "#c8cdd0",
+          "#f2f2f3"
         ]
       },
       "ink-faint": {
         "role": "neutral",
         "displayName": "Faint Ink",
-        "canonical": "#5e6569",
+        "canonical": "#8a9297",
         "tonalRamp": [
-          "#090c0d",
-          "#212628",
-          "#3d4346",
-          "#5b6266",
-          "#7d8387",
-          "#a0a6a9",
-          "#c5cacd",
-          "#ebeff1"
+          "#252727",
+          "#3c4144",
+          "#545a5e",
+          "#6c747a",
+          "#868e93",
+          "#a1a7ab",
+          "#c9cdcf",
+          "#f2f2f3"
         ]
       },
       "gold": {
@@ -396,32 +426,32 @@
       },
       "accent": {
         "role": "primary",
-        "displayName": "Gilt Ink",
-        "canonical": "#7f5d14",
+        "displayName": "Accent",
+        "canonical": "#dcb862",
         "tonalRamp": [
-          "#160700",
-          "#362000",
-          "#583c00",
-          "#7c5b12",
-          "#9c7d45",
-          "#bca172",
-          "#dcc69f",
-          "#feecce"
+          "#342c19",
+          "#685017",
+          "#927021",
+          "#bc912a",
+          "#d5aa43",
+          "#debd6d",
+          "#ecd9ac",
+          "#f7f4ee"
         ]
       },
       "accent-soft": {
         "role": "primary",
-        "displayName": "Gilt Wash",
-        "canonical": "#efe3c2",
+        "displayName": "Accent Wash",
+        "canonical": "#3a3427",
         "tonalRamp": [
-          "#0e0b05",
-          "#28251c",
-          "#454238",
-          "#666153",
-          "#89826f",
-          "#ada58d",
-          "#d3c9ac",
-          "#faeece"
+          "#2a2822",
+          "#4c4433",
+          "#6b6048",
+          "#897b5c",
+          "#a39576",
+          "#b7ac94",
+          "#d6d0c2",
+          "#f4f3f1"
         ]
       },
       "documented": {
@@ -499,233 +529,212 @@
           "#e8eff6"
         ]
       },
-      "tradition-face": {
-        "role": "neutral",
-        "displayName": "Tradition Face",
-        "canonical": "#dcdad3",
-        "tonalRamp": [
-          "#0c0b09",
-          "#262521",
-          "#43423d",
-          "#63615b",
-          "#84827c",
-          "#a6a5a0",
-          "#cac9c4",
-          "#f0eeea"
-        ]
-      },
-      "legend-face": {
-        "role": "neutral",
-        "displayName": "Legend Face",
-        "canonical": "#cfd0cb",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#252523",
-          "#42423f",
-          "#61625e",
-          "#82837e",
-          "#a5a5a2",
-          "#c9c9c6",
-          "#eeefec"
-        ]
-      },
       "sure-documented": {
-        "role": "tertiary",
-        "displayName": "Sure: Documented",
-        "canonical": "#f6f3ea",
+        "role": "neutral",
+        "displayName": "Sure Fill: Documented",
+        "canonical": "#3a4147",
         "tonalRamp": [
-          "#0c0b08",
-          "#262520",
-          "#44423c",
-          "#63615a",
-          "#85827b",
-          "#a7a59e",
-          "#cbc9c3",
-          "#f0eee9"
+          "#242628",
+          "#394046",
+          "#505a62",
+          "#67747e",
+          "#818d98",
+          "#9da6af",
+          "#c7ccd1",
+          "#f2f2f3"
         ]
       },
       "sure-published": {
-        "role": "tertiary",
-        "displayName": "Sure: Published",
-        "canonical": "#e4e1d8",
+        "role": "neutral",
+        "displayName": "Sure Fill: Published",
+        "canonical": "#2c3237",
         "tonalRamp": [
-          "#0c0b08",
-          "#262520",
-          "#44423c",
-          "#64615a",
-          "#85827b",
-          "#a7a59e",
-          "#cbc9c3",
-          "#f0eee9"
+          "#242629",
+          "#394047",
+          "#4f5a63",
+          "#667480",
+          "#808d99",
+          "#9ca7b0",
+          "#c6cdd2",
+          "#f1f2f3"
         ]
       },
       "sure-compiled": {
-        "role": "tertiary",
-        "displayName": "Sure: Compiled",
-        "canonical": "#c9c5ba",
+        "role": "neutral",
+        "displayName": "Sure Fill: Compiled",
+        "canonical": "#1f2327",
         "tonalRamp": [
-          "#0d0b07",
-          "#27251f",
-          "#45423a",
-          "#646158",
-          "#868279",
-          "#a8a59c",
-          "#ccc9c1",
-          "#f1eee8"
+          "#242629",
+          "#384047",
+          "#4f5963",
+          "#667380",
+          "#7f8c99",
+          "#9ca6b0",
+          "#c6ccd2",
+          "#f1f2f3"
         ]
       },
-      "sure-told": {
-        "role": "tertiary",
-        "displayName": "Sure: Tradition and Legend",
-        "canonical": "#aeaaa1",
+      "marked": {
+        "role": "neutral",
+        "displayName": "Marked",
+        "canonical": "#2f363c",
         "tonalRamp": [
-          "#0d0b08",
-          "#272520",
-          "#44423b",
-          "#646159",
-          "#86827a",
-          "#a8a59d",
-          "#ccc9c2",
-          "#f1eee9"
+          "#242629",
+          "#384047",
+          "#4e5a64",
+          "#657481",
+          "#7e8d9a",
+          "#9ba7b1",
+          "#c6ccd2",
+          "#f1f2f3"
+        ]
+      },
+      "medal": {
+        "role": "neutral",
+        "displayName": "Medal Well",
+        "canonical": "#0f1113",
+        "tonalRamp": [
+          "#242629",
+          "#384047",
+          "#4f5964",
+          "#657380",
+          "#7f8c9a",
+          "#9ba6b0",
+          "#c6ccd2",
+          "#f1f2f3"
+        ]
+      },
+      "medal-ring": {
+        "role": "neutral",
+        "displayName": "Medal Ring",
+        "canonical": "#5d666e",
+        "tonalRamp": [
+          "#242628",
+          "#3a4045",
+          "#525a61",
+          "#69737c",
+          "#838d96",
+          "#9ea6ad",
+          "#c8ccd0",
+          "#f2f2f3"
+        ]
+      },
+      "face-rel": {
+        "role": "neutral",
+        "displayName": "Relief",
+        "canonical": "#c9c2b5",
+        "tonalRamp": [
+          "#2a2723",
+          "#4a4336",
+          "#675d4b",
+          "#857861",
+          "#9e927a",
+          "#b4aa98",
+          "#d4cec4",
+          "#f3f3f1"
+        ]
+      },
+      "face-mid": {
+        "role": "neutral",
+        "displayName": "Mid Relief",
+        "canonical": "#918b80",
+        "tonalRamp": [
+          "#282725",
+          "#44413b",
+          "#605b53",
+          "#7b756b",
+          "#948f84",
+          "#aca89f",
+          "#d0cdc8",
+          "#f3f2f2"
+        ]
+      },
+      "face-dark": {
+        "role": "neutral",
+        "displayName": "Dark Relief",
+        "canonical": "#67635c",
+        "tonalRamp": [
+          "#272725",
+          "#43413c",
+          "#5e5b54",
+          "#79756c",
+          "#938e86",
+          "#aba7a1",
+          "#cfcdc9",
+          "#f3f2f2"
         ]
       },
       "seat": {
         "role": "neutral",
-        "displayName": "Plate Seat",
-        "canonical": "#0d1013",
-        "tonalRamp": [
-          "#0a0b0d",
-          "#232528",
-          "#3f4245",
-          "#5e6265",
-          "#7f8387",
-          "#a2a5a9",
-          "#c6c9cc",
-          "#eceff1"
-        ]
+        "displayName": "Seat",
+        "canonical": "#07090a",
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "white": {
         "role": "neutral",
         "displayName": "White",
         "canonical": "#ffffff",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "mask": {
         "role": "neutral",
-        "displayName": "Mask Black",
+        "displayName": "Mask",
         "canonical": "#000000",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "cleavage": {
         "role": "neutral",
         "displayName": "Cleavage",
         "canonical": "rgba(0, 0, 0, .5)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "stratum-lip": {
         "role": "neutral",
         "displayName": "Stratum Lip",
         "canonical": "rgba(255, 255, 255, .07)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
-      "dock-seam": {
+      "plate-light": {
         "role": "neutral",
-        "displayName": "Dock Seam",
-        "canonical": "rgba(255, 255, 255, .08)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "displayName": "Plate Light",
+        "canonical": "rgba(255, 255, 255, .09)",
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "field-edge": {
         "role": "neutral",
         "displayName": "Field Edge",
         "canonical": "rgba(255, 255, 255, .1)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "chrome-edge": {
         "role": "neutral",
         "displayName": "Chrome Edge",
         "canonical": "rgba(255, 255, 255, .14)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "select-edge": {
         "role": "neutral",
         "displayName": "Select Edge",
         "canonical": "rgba(255, 255, 255, .16)",
-        "note": "alpha tint or pure channel; no tonal ramp"
-      },
-      "pill-edge": {
-        "role": "neutral",
-        "displayName": "Pill Edge",
-        "canonical": "rgba(255, 255, 255, .28)",
-        "note": "alpha tint or pure channel; no tonal ramp"
-      },
-      "plate-light": {
-        "role": "neutral",
-        "displayName": "Plate Light",
-        "canonical": "rgba(255, 255, 255, .8)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "scrim": {
         "role": "neutral",
         "displayName": "Scrim",
         "canonical": "rgba(16, 19, 22, .88)",
-        "note": "alpha tint or pure channel; no tonal ramp"
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       },
       "dev-stale": {
         "role": "neutral",
-        "displayName": "Dev Stale (development server only)",
+        "displayName": "Dev Stale",
         "canonical": "#7a2e20",
-        "tonalRamp": [
-          "#1f0000",
-          "#43130b",
-          "#692d22",
-          "#92493a",
-          "#b76a5a",
-          "#d79082",
-          "#f6b8aa",
-          "#ffe0d5"
-        ]
+        "note": "alpha tint, pure channel or single-use value; no tonal ramp"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The opened person's name in the reading panel."
-      },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Reading-panel section heads."
-      },
-      "brand": {
-        "displayName": "Brand",
-        "purpose": "The site title in the header, uppercase."
-      },
-      "era": {
-        "displayName": "Era",
-        "purpose": "Era names at the left edge of each stratum, uppercase."
-      },
-      "plate-name": {
-        "displayName": "Plate Name",
-        "purpose": "Names on stone plates; one size for every plate."
-      },
-      "plate-dates": {
-        "displayName": "Plate Dates",
-        "purpose": "Life dates on plates."
-      },
-      "fact": {
-        "displayName": "Fact",
-        "purpose": "Fact values and family names in the panel."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Story text (32em measure, text-wrap pretty), guide prose, search input."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Fact kinds, family roles, highlight key title; regular weight for header controls, sources and the dock."
-      },
-      "small": {
-        "displayName": "Small",
-        "purpose": "Metadata, tier tags, captions; the reading floor."
+        "purpose": "The opened person's name in the reading panel, beside their face."
       },
       "display-compact": {
         "displayName": "Display Compact",
@@ -739,21 +748,61 @@
         "displayName": "Document Title",
         "purpose": "A document title in the viewer."
       },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel section heads (Facts, Family, Story, Documents)."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The site title in the header."
+      },
       "band-title": {
         "displayName": "Band Title",
-        "purpose": "The person's name in the panel band once the heading scrolls under it."
+        "purpose": "The person's name in the panel band once the heading has scrolled under it."
+      },
+      "era": {
+        "displayName": "Era",
+        "purpose": "Era names on each stratum."
+      },
+      "era-band": {
+        "displayName": "Era Band",
+        "purpose": "The era name in capitals in the panel's stratum-tinted band."
+      },
+      "plate-name": {
+        "displayName": "Plate Name",
+        "purpose": "Names on granite plates (tree units); one size for every plate."
+      },
+      "plate-dates": {
+        "displayName": "Plate Dates",
+        "purpose": "Life dates on plates (tree units), in Soft Ink."
       },
       "mark": {
         "displayName": "Mark",
-        "purpose": "Words on the stone at 16 tree units: x2, tradition, legend."
+        "purpose": "The \"×2\" pill."
       },
-      "life": {
-        "displayName": "Life",
-        "purpose": "The life line under the panel name."
+      "name": {
+        "displayName": "Name",
+        "purpose": "A name in the tooltip and search results; the line kind in a line tooltip."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Life line, fact values, family names, story, guide prose, search input."
       },
       "control": {
         "displayName": "Control",
-        "purpose": "Slate action buttons, line-strip steps and names, transcription lines."
+        "purpose": "Panel buttons, transcription lines, settings text."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Fact kinds, sources, notes, tooltip words, header controls, the highlight key."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Highlight key title, text links, relation phrases."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Era years, the Draft tag; the floor for reading text."
       }
     },
     "shadows": [
@@ -764,8 +813,8 @@
       },
       {
         "name": "plate-seat",
-        "value": "0 2px 0 rgba(13,16,19,.32), 0 3px 1px rgba(13,16,19,.22), inset 0 1.2px 0 rgba(255, 255, 255, .8)",
-        "purpose": "Seats a person plate (drawn as two stacked #0d1013 rects plus a top highlight line); tradition 70%, legend 40%, unlit highlight plates 45%."
+        "value": "0 2px 0 rgba(7,9,10,.4), 0 3px 1px rgba(7,9,10,.3), inset 0 1.2px 0 rgba(255,255,255,.09)",
+        "purpose": "Seats a granite plate (drawn as two stacked #07090a rects at 0.3 and 0.4 plus a top light line); tradition at half, legend and unmarked highlight plates none."
       },
       {
         "name": "panel",
@@ -779,23 +828,23 @@
       },
       {
         "name": "results",
-        "value": "0 14px 34px rgba(0,0,0,.4)",
-        "purpose": "Search results dropdown."
+        "value": "0 14px 34px rgba(0,0,0,.5)",
+        "purpose": "Search results list."
       },
       {
         "name": "tooltip",
-        "value": "0 10px 28px rgba(0,0,0,.45)",
-        "purpose": "Hover tooltip."
+        "value": "0 12px 30px rgba(0,0,0,.5)",
+        "purpose": "Tooltip for a person or a line."
       },
       {
         "name": "dock",
         "value": "0 -4px 16px rgba(0, 0, 0, .22)",
-        "purpose": "Corner key and highlight key, cast upward onto the stone."
+        "purpose": "Highlight key, cast upward onto the stone."
       },
       {
         "name": "thumb",
-        "value": "0 2px 6px rgba(0, 0, 0, .12)",
-        "purpose": "Document thumbnails on paper."
+        "value": "0 2px 8px rgba(0, 0, 0, .35)",
+        "purpose": "Document thumbnails in the panel."
       },
       {
         "name": "marked-line",
@@ -812,47 +861,37 @@
       {
         "name": "plate-lift",
         "value": "transform .25s ease-out, translateY(-2px)",
-        "purpose": "Plate hover."
+        "purpose": "Plate hover (pointer devices only)."
+      },
+      {
+        "name": "plate-fade",
+        "value": "opacity .25s ease-out (out .2s)",
+        "purpose": "The plate fades at far zoom (k <= 0.75) and returns on zoom in; the face moves to the centre over .3s."
       },
       {
         "name": "pane-in",
-        "value": ".35s ease-out, from translateX(24px) opacity 0",
-        "purpose": "Reading panel entrance (sheet: translateY(30px))."
+        "value": ".35s ease-out, from translateX(32px)",
+        "purpose": "Reading panel entrance (sheet: translateY(30px), opacity 0)."
       },
       {
         "name": "sheet-height",
         "value": "height .3s ease-out",
-        "purpose": "Sheet detents: 64%, 36% while a line is traced, 94% expanded; dragging disables it."
+        "purpose": "Sheet heights: 64%, 94% expanded; dragging disables it."
       },
       {
-        "name": "trace-fit",
-        "value": "flyTo at k >= READABLE_K 0.9, framing the opened person plus up to three next people along the path (48px margin), centred in the open stone",
-        "purpose": "Bring back a followed line (Back or Forward) when it cannot fit at reading size."
+        "name": "band-title",
+        "value": "opacity .2s, transform .3s ease-out from translateY(6px)",
+        "purpose": "The era gives way to the name in the panel band."
       },
       {
-        "name": "gild",
-        "value": "1.6s ease-out stroke-dashoffset 1 to 0",
-        "purpose": "Gold sweep along a newly traced line."
+        "name": "band-ride",
+        "value": "bottom .3s ease-out",
+        "purpose": "The highlight chip rides the sheet edge through its heights."
       },
       {
         "name": "reduced",
         "value": ".001ms",
         "purpose": "prefers-reduced-motion and the calm motion switch collapse all motion."
-      },
-      {
-        "name": "plate-stand",
-        "value": "translateY(-3px), seat stays",
-        "purpose": "The opened plate on a traced line stands proud."
-      },
-      {
-        "name": "band-title",
-        "value": "opacity .2s, transform .3s ease-out from translateY(6px)",
-        "purpose": "Name fades into the panel band."
-      },
-      {
-        "name": "band-ride",
-        "value": "bottom .3s ease-out",
-        "purpose": "Key and highlight chip ride the sheet edge through its detents."
       }
     ],
     "breakpoints": [
@@ -877,10 +916,6 @@
         "value": "744px"
       },
       {
-        "name": "dock-row",
-        "value": "600px"
-      },
-      {
         "name": "short",
         "value": "max-height 500px (side panel min(440px, 55vw))"
       }
@@ -897,102 +932,108 @@
       "kind": "button",
       "refersTo": "header-button",
       "description": "Labelled header control on slate (Other possible parents, How to read).",
-      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\" aria-pressed=\"false\"><span>Other possible parents</span></button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg><span>How to read</span></button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn[aria-pressed=\"true\"]{border-color:rgba(230,226,216,.5);background:var(--slate-800)} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-900)}"
+      "html": "<div class=\"ds-bar\"><button class=\"ds-hbtn\" aria-pressed=\"false\">Other possible parents</button><button class=\"ds-hbtn\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z\"/><path d=\"M12 5.5V19\"/></svg>How to read</button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{display:flex;gap:4px;padding:10px 20px;background:var(--slate-950)} .ds-hbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--cut);font:15px var(--font-text);cursor:pointer} .ds-hbtn[aria-pressed=false]{color:var(--cut-dim)} .ds-hbtn[aria-pressed=true]{background:var(--slate-800);border-color:color-mix(in srgb,var(--cut) 50%,transparent)} @media (hover:hover){.ds-hbtn:hover{background:var(--slate-800)}} .ds-hbtn:focus-visible{outline:3px solid var(--cut);outline-offset:2px} .ds-hbtn:active{background:var(--slate-800)}"
     },
     {
-      "name": "Search Field",
+      "name": "Search",
       "kind": "input",
       "refersTo": "search-field",
-      "description": "Header search on raised slate.",
-      "html": "<div class=\"ds-bar\"><label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg><input type=\"search\" placeholder=\"Find a person\"></label></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{padding:10px 20px;background:var(--slate-950)} .ds-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:6px;background:var(--slate-800);border:1px solid rgba(255,255,255,.1);color:var(--cut-dim);max-width:420px} .ds-search:focus-within{border-color:var(--cut);color:var(--cut)} .ds-search input{flex:1;height:100%;border:0;background:transparent;color:var(--cut);font:17px var(--font-text);outline:none} .ds-search input::placeholder{color:var(--cut-dim)}"
+      "description": "Header search on Raised Slate driving a dark-stone list of people, each with their face and, with someone open, the relation in Accent.",
+      "html": "<div class=\"ds-bar\"><label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg><input type=\"search\" value=\"Penrose\"></label><ul class=\"ds-results\"><li class=\"ds-opt ds-active\"><svg class=\"ds-face\" width=\"36\" height=\"36\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><span><b>Clara Penrose</b><small>1934 – 2011</small><em class=\"ds-kin\">Grandmother</em></span></li><li class=\"ds-opt\"><svg class=\"ds-face\" width=\"36\" height=\"36\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><span><b>Ezra Vey</b><small>1902 – 1977 · married a Penrose</small></span></li></ul></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-bar{padding:12px 20px 20px;background:var(--slate-950);max-width:420px} .ds-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:6px;background:var(--slate-800);border:1px solid rgba(255,255,255,.1);color:var(--cut-dim)} .ds-search:focus-within{border-color:var(--cut);color:var(--cut)} .ds-search input{flex:1;height:100%;border:0;background:transparent;color:var(--cut);font:17px var(--font-text);outline:none} .ds-results{margin:6px 0 0;padding:6px;list-style:none;background:var(--surface);color:var(--ink);border:1px solid var(--stone-edge);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.5)} .ds-opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-radius:6px;cursor:pointer;font-family:var(--font-text)} .ds-opt span{display:flex;flex-direction:column} .ds-opt b{font-weight:650;font-size:17px} .ds-opt small{font-size:15px;color:var(--ink-soft)} .ds-active{background:var(--raised);box-shadow:inset 0 0 0 2px var(--ink-soft)} @media (hover:hover){.ds-opt:hover{background:var(--raised)}} .ds-kin{font-style:normal;font-size:15px;font-weight:650;color:var(--accent)} .ds-kin::before{content:'';display:inline-block;width:16px;height:3px;margin-right:7px;vertical-align:.28em;border-radius:1px;background:var(--gold)}"
     },
     {
       "name": "Stone Plate",
       "kind": "card",
       "refersTo": "stone-plate",
-      "description": "A person plate seated in slate: plain, opened on a traced line (gold edge, tinted face, ring), and a legend plate.",
-      "html": "<div class=\"ds-stone\"><button class=\"ds-plate\"><b>Walter Ashdown</b><span>1899 – 1971</span><i class=\"ds-mark\"></i></button><button class=\"ds-plate ds-open\"><b>Hester Quayle</b><span>1903 – 1988</span></button><button class=\"ds-plate ds-legend\"><b>Ruth Calloway</b><span>c. 1600 <em>legend</em></span></button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:28px;padding:28px;background:#3d454d;flex-wrap:wrap} .ds-plate{position:relative;width:236px;height:92px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left;border-radius:6px;background:var(--card);border:1px solid var(--stone-edge);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.8),0 2px 0 rgba(13,16,19,.32),0 3px 1px rgba(13,16,19,.22);color:var(--ink);cursor:pointer;transition:transform .25s var(--ease-out)} .ds-plate b{font:650 20px/23px var(--font-text)} .ds-plate span{font:16.5px var(--font-text);color:var(--ink-soft);font-variant-numeric:tabular-nums} .ds-plate em{font:italic 16px var(--font-text);letter-spacing:.02em;margin-left:10px} @media (hover:hover){.ds-plate:hover{transform:translateY(-2px)}} .ds-plate:focus-visible{outline:3px solid var(--cut);outline-offset:5px;border-color:var(--ink)} .ds-plate:active{transform:none} .ds-open{border:4.5px solid var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--card));transform:translateY(-3px);outline:1.75px solid var(--gold);outline-offset:6px} .ds-legend{background:#cfd0cb;border-color:#8d97a0;box-shadow:0 2px 0 rgba(13,16,19,.13)} .ds-legend b{color:var(--ink-soft);font-weight:600} .ds-mark{position:absolute;right:10px;bottom:9px;width:12px;height:12px;transform:rotate(45deg) scale(.85);background:#5b6f86;outline:1.2px solid var(--stone-edge)}"
+      "description": "Black granite plates with the cameo face set proud of the left end: plain, opened (gold edge and face ring), legend (thinned toward the stratum, dotted ring) and another possible parent (see-through, dashed edge).",
+      "html": "<div class=\"ds-stone\"><button class=\"ds-plate\"><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><span class=\"ds-t\"><b>Tobias Penrose</b><span>1931 – 2004</span></span><i class=\"ds-mark\"></i></button><button class=\"ds-plate ds-open\"><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--gold)\" stroke-width=\"2.5\"/></svg><span class=\"ds-t\"><b>Juniper</b><span>born 1990</span></span></button><button class=\"ds-plate ds-legend\"><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--legend)\" stroke-width=\"2\" stroke-dasharray=\".5 8\" stroke-linecap=\"round\"/></svg><span class=\"ds-t\"><b>Hester Quayle</b><span>c. 1150 – ?</span></span></button><button class=\"ds-plate ds-ghost\"><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--cut-dim)\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/></svg><span class=\"ds-t\"><b>Ezra Vey</b><span>1902 – 1977</span></span></button></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stone{display:flex;gap:28px 40px;padding:28px 40px;background:#3d454d;flex-wrap:wrap} .ds-plate{position:relative;width:260px;height:80px;padding:0 14px 0 57px;display:flex;align-items:center;text-align:left;border-radius:12px;background:var(--card);border:1.5px solid var(--plate-edge);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.09),0 2px 0 rgba(7,9,10,.4),0 3px 1px rgba(7,9,10,.3);color:var(--card-ink);cursor:pointer;transition:transform .25s var(--ease-out),border-color .2s} .ds-plate .ds-face{position:absolute;left:-9px;top:50%;margin-top:-27px} .ds-t{display:flex;flex-direction:column;gap:2px} .ds-t b{font:650 20px/23px var(--font-text)} .ds-t span{font:17px var(--font-text);color:var(--ink-soft);font-variant-numeric:tabular-nums} @media (hover:hover){.ds-plate:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--plate-edge) 40%,var(--cut))}} .ds-plate:focus-visible{outline:3px solid var(--cut);outline-offset:6px;border-color:var(--cut)} .ds-plate:active{transform:none} .ds-open{border:3px solid var(--gold)} .ds-legend{background:color-mix(in srgb,var(--card) 50%,transparent);border-color:color-mix(in srgb,var(--plate-edge) 50%,transparent);box-shadow:none} .ds-ghost{background:color-mix(in srgb,var(--card) 35%,transparent);border:1.5px dashed var(--cut-dim);box-shadow:none} .ds-ghost .ds-t b{color:var(--cut)} .ds-ghost .ds-t span{color:var(--cut-dim)} .ds-mark{position:absolute;right:16px;bottom:11px;width:16px;height:16px;border-radius:50%;background:#5b6f86;box-shadow:0 0 0 1.5px var(--cut)}"
+    },
+    {
+      "name": "Cameo Face",
+      "kind": "custom",
+      "refersTo": "face-medallion",
+      "description": "A nonspecific cameo in a medallion: three relief tones on the dark well. Plain ring, opened (gold), tradition (dotted), and the 68px panel size; far out below 12px it becomes a plain pale dot.",
+      "html": "<div class=\"ds-row\"><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--gold)\" stroke-width=\"2.5\"/></svg><svg class=\"ds-face\" width=\"54\" height=\"54\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--tradition)\" stroke-width=\"2\" stroke-dasharray=\".5 4.5\" stroke-linecap=\"round\"/></svg><svg class=\"ds-face\" width=\"68\" height=\"68\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><span class=\"ds-dot\"></span></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-row{display:flex;align-items:center;gap:20px;padding:24px;background:#373f46} .ds-face{display:block;flex:none} .ds-dot{width:16px;height:16px;border-radius:50%;background:var(--face-rel)}"
     },
     {
       "name": "Era Label",
       "kind": "custom",
       "refersTo": "era",
       "description": "Era name in Marcellus capitals set straight on the stratum, with years.",
-      "html": "<div class=\"ds-stratum\"><span class=\"ds-era\">Colonial Era</span><span class=\"ds-years\">1620 – 1775</span></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stratum{padding:20px;background:#373f46} .ds-era,.ds-years{display:block;text-shadow:0 0 3px var(--slate-900),0 0 7px var(--slate-900),0 0 12px var(--slate-900)} .ds-era{font:16px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--cut)} .ds-years{margin-top:2px;font:14px var(--font-text);color:var(--cut-dim)}"
+      "html": "<div class=\"ds-stratum\"><span class=\"ds-era\">The Railway Years</span><span class=\"ds-years\">1840 – 1900</span></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stratum{padding:20px;background:#373f46} .ds-era,.ds-years{display:block;text-shadow:0 0 3px var(--slate-900),0 0 7px var(--slate-900),0 0 12px var(--slate-900)} .ds-era{font:16px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--cut)} .ds-years{margin-top:2px;font:14px var(--font-text);letter-spacing:.02em;color:var(--cut-dim)}"
     },
     {
-      "name": "Panel Button",
-      "kind": "button",
-      "refersTo": "panel-button",
-      "description": "Slate action on the reading panel; Trace on turns gold.",
-      "html": "<div class=\"ds-paper\"><button class=\"ds-pbtn\">Documents</button><button class=\"ds-pbtn\">Follow a line back</button></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{display:flex;gap:8px;padding:22px 24px;background:var(--surface)} .ds-pbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--slate-700);background:var(--slate-900);color:var(--cut);font:16px var(--font-text);cursor:pointer} .ds-pbtn:hover{background:var(--slate-950)} .ds-pbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-pbtn:active{background:var(--slate-800)} .ds-on{border-color:var(--gold);color:var(--gold)}"
+      "name": "Tooltip",
+      "kind": "custom",
+      "refersTo": "tooltip",
+      "description": "Raised Slate note with a caret: the relation in Accent led by a gold stroke, how sure, and on touch \"Tap again to open\".",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-tip\"><div class=\"ds-sub\">1934 – 2011</div><div class=\"ds-kin\">Grandmother of Juniper</div><div class=\"ds-meta\">Born in Ashcombe</div><div class=\"ds-how\"><svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke=\"var(--ink-soft)\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Documented · 3 sources</div><div class=\"ds-tap\">Tap again to open</div></div></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-stage{padding:24px 24px 36px;background:#323940} .ds-tip{position:relative;max-width:320px;padding:11px 14px;background:var(--slate-800);color:var(--ink);border:1px solid var(--stone-edge);border-radius:8px;font:15px/1.4 var(--font-text);box-shadow:0 12px 30px rgba(0,0,0,.5)} .ds-tip::after{content:'';position:absolute;left:40px;bottom:-6px;width:10px;height:10px;background:var(--slate-800);border:solid var(--stone-edge);border-width:0 1px 1px 0;transform:rotate(45deg)} .ds-sub,.ds-meta,.ds-how{color:var(--ink-soft)} .ds-kin{margin-top:10px;color:var(--accent);font-weight:650} .ds-kin::before{content:'';display:inline-block;width:16px;height:3px;margin-right:7px;vertical-align:.28em;border-radius:1px;background:var(--gold)} .ds-meta{margin-top:2px} .ds-how{display:flex;align-items:center;gap:7px;margin-top:6px} .ds-tap{margin-top:8px;padding-top:8px;border-top:1px solid var(--stone-edge);font-weight:650}"
+    },
+    {
+      "name": "Panel Head",
+      "kind": "custom",
+      "refersTo": "panel-band",
+      "description": "The panel's stratum-tinted band with the era in Marcellus capitals, then the 68px face beside the name, life line and Read on Wikipedia.",
+      "html": "<div class=\"ds-pane\"><div class=\"ds-band\"><p class=\"ds-band-era\"><b>The Railway Years</b><span>1840 – 1900</span></p><button class=\"ds-close\" aria-label=\"Close\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div><div class=\"ds-head\"><svg class=\"ds-face\" width=\"68\" height=\"68\" viewBox=\"-30 -30 60 60\" aria-hidden=\"true\"><circle r=\"28\" fill=\"var(--medal)\"/><g transform=\"scale(.56) translate(0 13) scale(1.5)\"><path fill=\"var(--face-dark)\" stroke=\"#4a4844\" stroke-width=\".9\" d=\"M-54,54 L-54,40 C-47,27 -31,20 -14,18 L14,18 C31,20 47,27 54,40 L54,54 Z\"/><path fill=\"var(--face-mid)\" d=\"M-6.5,2 L-6.5,20 C-3,23 3,23 6.5,20 L6.5,2 Z\"/><path fill=\"var(--face-mid)\" d=\"M0,-22 C8.5,-22 14.5,-15 14.5,-5 C14.5,6 8.5,14 0,14 C-8.5,14 -14.5,6 -14.5,-5 C-14.5,-15 -8.5,-22 0,-22 Z\"/></g><circle r=\"28\" fill=\"none\" stroke=\"var(--medal-ring)\" stroke-width=\"1.5\"/></svg><div><h2>Hester Quayle</h2><div class=\"ds-life\">1858 – 1931</div></div></div><a class=\"ds-wiki\" href=\"#\">Read on Wikipedia<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></a></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-pane{width:440px;max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule);font-family:var(--font-text)} .ds-band{position:relative;height:54px;background:color-mix(in srgb,#373f46 70%,var(--surface));border-bottom:1px solid var(--rule)} .ds-band-era{position:absolute;left:24px;right:66px;top:0;height:100%;margin:0;display:flex;flex-direction:column;justify-content:center;color:var(--cut)} .ds-band-era b{font:400 15px/1.2 var(--font-display);letter-spacing:.16em;text-transform:uppercase} .ds-band-era span{font-size:14px;color:var(--cut-dim);letter-spacing:.02em} .ds-close{position:absolute;right:12px;top:5px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--cut);cursor:pointer} .ds-close::before{content:'';position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--slate-950) 60%,transparent)} .ds-close svg{position:relative} @media (hover:hover){.ds-close:hover::before{background:var(--slate-950)}} .ds-close:focus-visible{outline:3px solid var(--cut);outline-offset:-1px} .ds-head{display:flex;align-items:center;gap:16px;padding:18px 24px 0} .ds-head h2{margin:0;font:400 32px/1.1 var(--font-display);letter-spacing:.005em} .ds-life{margin-top:4px;font-size:17px} .ds-wiki{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:4px 24px 18px;color:var(--ink);font-size:15px;text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:4px;text-decoration-thickness:1.5px} .ds-wiki svg{color:var(--ink-soft)} @media (hover:hover){.ds-wiki:hover{text-decoration-color:var(--ink)}} .ds-wiki:focus-visible{outline:3px solid var(--ink);outline-offset:2px}"
     },
     {
       "name": "Fact Row",
       "kind": "custom",
       "refersTo": "reading-panel",
-      "description": "A fact with its source written underneath in plain words.",
-      "html": "<div class=\"ds-paper\"><h3 class=\"ds-h3\">Facts</h3><div class=\"ds-fact\"><span class=\"ds-kind\">Born</span><span class=\"ds-what\">1821, Ashdown Parish</span></div><div class=\"ds-src\"><a href=\"#\" class=\"ds-s\">Parish register, baptisms</a> <span class=\"ds-how\">documented</span></div></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface);color:var(--ink);font:17px/1.5 var(--font-text)} .ds-h3{margin:0 0 10px;font:400 24px var(--font-display);letter-spacing:.01em} .ds-fact{display:grid;grid-template-columns:6.6em 1fr;gap:12px;align-items:baseline;padding-top:2px} .ds-kind{font-size:15px;font-weight:650;color:var(--ink-soft)} .ds-what{font-size:18px} .ds-src{margin:5px 0 0 calc(6.6em + 12px);font-size:15px} .ds-s{color:var(--ink);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:3px} .ds-s:hover{text-decoration-color:var(--accent)} .ds-s:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-how{margin-left:6px;font-size:14px;color:var(--ink-faint)}"
-    },
-    {
-      "name": "Badge Chip",
-      "kind": "chip",
-      "refersTo": "badge-chip",
-      "description": "Society badge in the panel head with its shape mark (lib/marks.tsx).",
-      "html": "<div class=\"ds-paper\"><span class=\"ds-badge\"><svg width=\"16\" height=\"16\" viewBox=\"-8 -8 16 16\" aria-hidden=\"true\"><path d=\"M0,-7.6L7.6,0L0,7.6L-7.6,0Z\" fill=\"#5b6f86\" stroke=\"#f7f5ef\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></svg>Founders society</span></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface)} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:14px var(--font-text);color:var(--ink);padding:4px 11px 4px 7px;border-radius:99px;background:var(--card);border:1px solid var(--rule)}"
+      "description": "A fact with a single record shown inline, a fact whose sources collapse to one line, and a disagreeing version under its fact.",
+      "html": "<div class=\"ds-pane\"><h3>Facts</h3><div class=\"ds-fact\"><span class=\"ds-kind\">Born</span><span class=\"ds-what\">1858, Ashcombe</span></div><button class=\"ds-src\"><span class=\"ds-how\"><svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke-width=\"3\"/></svg>Documented</span><span class=\"ds-s\">Parish register, baptisms</span></button><div class=\"ds-fact\"><span class=\"ds-kind\">Died</span><span class=\"ds-what\">1931, Ashcombe</span></div><button class=\"ds-src\" aria-expanded=\"false\"><span class=\"ds-how\"><svg width=\"32\" height=\"8\" aria-hidden=\"true\"><line x1=\"1.5\" x2=\"30.5\" y1=\"4\" y2=\"4\" stroke-dasharray=\"6 4.5\"/></svg>Compiled</span><span class=\"ds-s\">1 source</span></button><p class=\"ds-ver\"><svg width=\"18\" height=\"18\" viewBox=\"-11 -11 22 22\" fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\"><path d=\"M0,-10 L10,0 L0,10 L-10,0 Z\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M0,-4.5 V1.2 M0,4.6 V4.8\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>A family tree says 1932</p></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-pane{padding:22px 24px;background:var(--surface);color:var(--ink);font-family:var(--font-text);max-width:440px} .ds-pane h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--rule);font:400 21px var(--font-display);letter-spacing:.01em} .ds-fact{display:grid;grid-template-columns:7rem 1fr;gap:12px;padding:10px 0 0;align-items:baseline} .ds-kind{font-size:15px;color:var(--ink-soft)} .ds-what{font-size:17px} .ds-src{display:block;width:calc(100% - 7rem - 12px);margin-left:calc(7rem + 12px);min-height:44px;padding:10px 0 6px;border:0;background:none;text-align:left;font:15px/1.45 var(--font-text);color:var(--ink-soft);cursor:pointer} .ds-how{display:inline-flex;align-items:center;gap:7px;margin-right:8px;color:var(--ink-faint)} .ds-how line{stroke:var(--ink-soft);stroke-width:2.5;stroke-linecap:round} .ds-s{text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:3px;text-decoration-thickness:1.5px} @media (hover:hover){.ds-src:hover .ds-s{color:var(--ink);text-decoration-color:var(--ink-soft)}} .ds-src:focus-visible{outline:3px solid var(--ink);outline-offset:2px} .ds-ver{margin:6px 0 0 calc(7rem + 12px);font-size:17px;color:var(--ink-soft)} .ds-ver svg{display:inline-block;vertical-align:-3px;margin-right:6px}"
     },
     {
       "name": "Evidence Lines",
       "kind": "custom",
       "refersTo": "documented",
-      "description": "Line key: tier by weight and dash (documented 3.6 solid in Stone Paper, published 14/4), another possible parent as an open 3/8 dash, the traced line in gold leaf.",
-      "html": "<svg class=\"ds-lines\" viewBox=\"0 0 300 175\" width=\"300\" height=\"175\"><rect width=\"300\" height=\"175\" fill=\"#373f46\"/><line x1=\"20\" x2=\"280\" y1=\"20\" y2=\"20\" stroke=\"#f4f2ec\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"45\" y2=\"45\" stroke=\"#cfd4d6\" stroke-width=\"2.4\" stroke-dasharray=\"14 4\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"70\" y2=\"70\" stroke=\"#aab2b7\" stroke-width=\"2.4\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"95\" y2=\"95\" stroke=\"#9aa3a8\" stroke-width=\"2.8\" stroke-dasharray=\"1.5 7\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"115\" y2=\"115\" stroke=\"#86909a\" stroke-width=\"2.8\" stroke-dasharray=\"1 10\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"137\" y2=\"137\" stroke=\"#aab2b7\" stroke-width=\"2\" stroke-dasharray=\"3 8\" stroke-linecap=\"round\" opacity=\".8\"/><line x1=\"20\" x2=\"280\" y1=\"160\" y2=\"160\" stroke=\"#d4ae55\" stroke-width=\"3.6\" stroke-linecap=\"round\"/></svg>",
-      "css": ".ds-lines{display:block}"
-    },
-    {
-      "name": "Line Strip",
-      "kind": "nav",
-      "refersTo": "line-step",
-      "description": "The traced line in the panel: where you are, steps, the row of names.",
-      "html": "<div class=\"ds-paper\"><div class=\"ds-head\"><p>3 generations back from Juniper</p><button class=\"ds-hide\">Hide the line</button></div><div class=\"ds-steps\"><button class=\"ds-step\">Up the line</button><button class=\"ds-step\">Further back</button></div><ol class=\"ds-names\"><li><button>Juniper</button></li><li><button>Tobias</button></li><li><button>Edmund</button></li><li><button aria-current=\"true\">Walter</button></li></ol></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-paper{padding:22px 24px;background:var(--surface);color:var(--ink);font:16px var(--font-text)} .ds-head{display:flex;justify-content:space-between;align-items:center} .ds-head p{margin:0;font-size:15px;color:var(--ink-soft)} .ds-hide{min-height:44px;border:0;background:none;color:var(--ink-soft);font:15px var(--font-text);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:5px;cursor:pointer} .ds-steps{display:flex;gap:8px} .ds-step{min-height:44px;padding:0 14px 0 11px;border-radius:6px;border:1px solid var(--slate-700);background:var(--slate-900);color:var(--cut);font:16px var(--font-text);cursor:pointer} @media (hover:hover){.ds-step:hover{background:var(--slate-950)}} .ds-step:focus-visible,.ds-names button:focus-visible,.ds-hide:focus-visible{outline:3px solid var(--ink);outline-offset:-3px} .ds-step:active{background:var(--slate-800)} .ds-names{display:flex;align-items:center;margin:6px 0 0;padding:0;list-style:none} .ds-names li{display:flex;align-items:center} .ds-names li+li::before{content:\"\";width:10px;height:2px;border-radius:1px;background:var(--stone-edge)} .ds-names button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--ink-soft);font:16px var(--font-text);text-decoration:underline;text-decoration-color:var(--stone-edge);text-underline-offset:6px;cursor:pointer} .ds-names [aria-current]{color:var(--ink);font-weight:650;text-decoration-color:var(--accent);text-decoration-thickness:3px}"
+      "description": "Line key: tier by weight and dash, another possible parent as an open 3/8 dash, and the gold line to the person pointed at (a possible parent on it keeps its dash).",
+      "html": "<svg class=\"ds-lines\" viewBox=\"0 0 300 200\" width=\"300\" height=\"200\"><rect width=\"300\" height=\"200\" fill=\"#373f46\"/><line x1=\"20\" x2=\"280\" y1=\"20\" y2=\"20\" stroke=\"#f4f2ec\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"45\" y2=\"45\" stroke=\"#cfd4d6\" stroke-width=\"2.4\" stroke-dasharray=\"14 4\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"70\" y2=\"70\" stroke=\"#aab2b7\" stroke-width=\"2.4\" stroke-dasharray=\"8 6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"95\" y2=\"95\" stroke=\"#9aa3a8\" stroke-width=\"2.8\" stroke-dasharray=\"1.5 7\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"120\" y2=\"120\" stroke=\"#86909a\" stroke-width=\"2.8\" stroke-dasharray=\"1 10\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"145\" y2=\"145\" stroke=\"#aab2b7\" stroke-width=\"2\" stroke-dasharray=\"3 8\" stroke-linecap=\"round\" opacity=\".8\"/><line x1=\"20\" x2=\"280\" y1=\"170\" y2=\"170\" stroke=\"#d4ae55\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><line x1=\"20\" x2=\"280\" y1=\"190\" y2=\"190\" stroke=\"#d4ae55\" stroke-width=\"3\" stroke-dasharray=\"3 8\" stroke-linecap=\"round\"/></svg>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-lines{display:block;max-width:100%}"
     },
     {
       "name": "Highlight Key",
       "kind": "custom",
       "refersTo": "lens-key",
-      "description": "One row at the foot of the stone beside What the lines mean.",
-      "html": "<div class=\"ds-dock\"><button class=\"ds-key\">What the lines mean</button><section class=\"ds-lens\"><b>People with documents</b><span class=\"ds-sw ds-on\"></span>Has documents<span class=\"ds-sw\"></span>None yet<span class=\"ds-count\">14 people · 6 in view</span><button class=\"ds-link\">Show the others</button><button class=\"ds-link\">Stop highlighting</button></section></div>",
-      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#f4f2ec;--card:#ece8de;--stone-edge:#bdb6a6;--rule:#d9d4c7;--ink:#1d2226;--ink-soft:#4d555a;--ink-faint:#5e6569;--gold:#d4ae55;--accent:#7f5d14;--accent-soft:#efe3c2;--compiled:#aab2b7;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-dock{display:flex;align-items:flex-end;padding-top:24px;background:#2d3439} .ds-key,.ds-lens{min-height:48px;background:var(--slate-950);color:var(--cut);font:15px var(--font-text);border:1px solid rgba(255,255,255,.14);border-width:1px 1px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.22)} .ds-key{padding:0 18px 0 16px;border-right-color:rgba(255,255,255,.08);cursor:pointer} @media (hover:hover){.ds-key:hover{background:var(--slate-800)}} .ds-lens{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:2px 18px 2px 16px;border-radius:0 6px 0 0} .ds-sw{width:28px;height:17px;border-radius:4px;background:color-mix(in srgb,var(--card) 50%,var(--slate-700));border:1px solid color-mix(in srgb,var(--stone-edge) 45%,var(--slate-700))} .ds-on{background:var(--card);border:2.5px solid var(--ink)} .ds-count{color:var(--cut-dim)} .ds-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--cut);font:15px var(--font-text);text-decoration:underline;text-decoration-color:rgba(230,226,216,.5);text-underline-offset:4px;cursor:pointer} @media (hover:hover){.ds-link:hover{text-decoration-color:var(--cut)}} .ds-key:focus-visible,.ds-link:focus-visible{outline:3px solid var(--cut);outline-offset:-3px} .ds-link:active{color:var(--cut-dim)}"
+      "description": "One row docked in the stage's bottom-left corner while a highlight is on.",
+      "html": "<div class=\"ds-dock\"><section class=\"ds-lens\"><b>People with documents</b><span class=\"ds-li\"><i class=\"ds-sw ds-on\"></i>Has documents</span><span class=\"ds-li\"><i class=\"ds-sw ds-off\"></i>None yet</span><span class=\"ds-count\">14 people · 6 in view</span><button class=\"ds-link ds-strong\">Show the others</button><button class=\"ds-link\">Stop highlighting</button></section></div>",
+      "css": ":host{--slate-950:#1a1e22;--slate-900:#22272b;--slate-800:#2c3237;--slate-700:#3b434a;--cut:#e6e2d8;--cut-dim:#c2c8cb;--surface:#1a1d20;--raised:#23272b;--rule:#2f353a;--stone-edge:#4b5258;--card:#16191c;--card-ink:#ece8de;--plate-edge:#6a737a;--ink:#e9e5dc;--ink-soft:#b1b8bc;--ink-faint:#8a9297;--gold:#d4ae55;--accent:#dcb862;--accent-soft:#3a3427;--medal:#0f1113;--medal-ring:#5d666e;--face-rel:#c9c2b5;--face-mid:#918b80;--face-dark:#67635c;--documented:#f4f2ec;--published:#cfd4d6;--compiled:#aab2b7;--tradition:#9aa3a8;--legend:#86909a;--font-display:'Marcellus','Optima','Candara','Palatino',serif;--font-text:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1)} .ds-dock{display:flex;align-items:flex-end;min-height:120px;background:#2d3439} .ds-lens{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:48px;padding:2px 18px 2px 16px;background:var(--slate-950);color:var(--cut);font:15px/1.35 var(--font-text);border:1px solid rgba(255,255,255,.14);border-width:1px 1px 0 0;border-radius:0 6px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.22)} .ds-lens b{font-weight:650;padding:8px 0} .ds-li{display:flex;align-items:center;gap:8px;min-height:30px} .ds-sw{width:28px;height:17px;border-radius:4px;border:1px solid var(--stone-edge)} .ds-on{background:#2f363c;border:2.5px solid var(--ink);box-shadow:0 0 0 1px var(--stone-edge)} .ds-off{background:color-mix(in srgb,var(--card) 30%,transparent)} .ds-count{padding:8px 0;color:var(--cut-dim)} .ds-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--cut);font:15px var(--font-text);text-decoration:underline;text-decoration-color:rgba(230,226,216,.5);text-underline-offset:4px;cursor:pointer} .ds-strong{font-weight:650} @media (hover:hover){.ds-link:hover{text-decoration-color:var(--cut)}} .ds-link:focus-visible{outline:3px solid var(--cut);outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "Slate, Made Clear",
-    "overview": "**Creative North Star: \"Slate, Made Clear\"**\n\nThe family is cut into layered slate, and each person is a clear, pale stone plate set into it. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.\n\nThere are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks the person opened, the line being followed, and how anyone else is related to that person. No one person is privileged: every tie is told from whoever is open. Reading happens on pale stone paper (the reading panel, document viewer and How to read), with each fact's source written underneath in plain words. The look rejects the genealogy-site default (white page, green leaves, avatar circles) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.\n\nRootline is an open-source engine: every colour token below is the default palette (`DEFAULT_PALETTE` in `src/schema/config.ts`), emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). A family override replaces values, never roles; the rules in this file hold for any palette.",
+    "overview": "**Creative North Star: \"Slate, Made Clear\"**\n\nThe family is cut into layered slate, and each person is a black granite tablet set into it, with a cameo face at its left end and the name lettered pale. The tree carries the dignity of a carved New England stone and the plain legibility of an ordinary family-tree site: inscriptional Roman capitals for headings and era names, a clear platform sans for every name, date and fact. The vertical axis is time, so the slate darkens by era from blue-grey at the top through brownstone and granite into a weathered mist at the legendary bottom. Chrome recedes; the tree leads from the first viewport.\n\nEvery surface is dark stone; there is no pale paper anywhere. The reading panel, search results, tooltips and the document viewer are polished dark stone lettered pale, so reading never leaves the slate world. There are three inks: slate, pale stone, and gold. Gold leaf is scarce and meaningful; it marks the person opened and the nearest line from them to whoever is pointed at or tapped, with how that person is related. No one person is privileged: every tie is told from whoever is open. Each fact's source is written underneath it in plain words. The look rejects the genealogy-site default (white page, green leaves) and antique costume (parchment, sepia, scrolls), and it must never read as a software dashboard.\n\nRootline is an open-source engine: the palette roles (`DEFAULT_PALETTE` in `src/schema/config.ts`: surface, ink, ink-soft, accent, accent-soft, gold, card, card-ink, the strata, mist and the five line colours) are emitted as CSS custom properties by `themeCss` and overridable per family through `theme.palette` in config (fonts through `theme.fonts`). The slate chrome, edges, rules and face tones are fixed in `theme/base.css`. A family override replaces values, never roles; the rules in this file hold for any palette.",
     "keyCharacteristics": [
       "Slate strata that darken with time, with fine cleavage lines in the stone.",
-      "Pale limestone plates carrying names in a 650-weight sans at reading size.",
-      "Marcellus capitals, letterspaced and set straight on the stone, for the title and era names.",
+      "Black granite plates with a cameo face set proud of the left end and the name in a pale 650-weight sans at reading size.",
+      "Faces that say only when someone lived and whether they were a man or a woman, never who they were.",
+      "Marcellus capitals, letterspaced and set straight on the stone, for the title, era names and the panel's era band.",
       "Lines drawn as grooves whose weight and dash say how sure the evidence is.",
-      "Gold for the followed line and the opened person only.",
+      "Gold for the opened person and the nearest line to the person pointed at or tapped, only.",
       "Large touch targets (44px minimum) and calm, reducible motion."
     ],
     "rules": [
       {
         "name": "The Gold Leaf Rule",
-        "body": "Gold Leaf (#d4ae55) marks only the person opened and the lines and ties to them: the line being followed, the nearest line to the person under the pointer, and the stroke before a relation phrase. With no one open, gold appears nowhere; if gold appears anywhere a relative is not following or reading someone, it is wrong.",
+        "body": "Gold Leaf (#d4ae55) marks only the person opened (gold edge and gold face ring) and the nearest line from them to the person pointed at or tapped (gold line, gold face rings along it, and the stroke before the relation phrase). With no one open, gold appears nowhere; if gold appears anywhere a relative is not reading someone, it is wrong.",
         "section": "colors"
       },
       {
         "name": "The Three Inks Rule",
-        "body": "Every surface is slate, pale stone, or gold; a new colour enters only as a family's configured badge colour or a palette override of an existing role.",
+        "body": "Every surface is dark stone, every letter and line is pale stone, and gold is the one accent; a new colour enters only as a family's configured society colour or a palette override of an existing role.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Paper Rule",
+        "body": "Nothing is pale paper. Reading surfaces are dark stone (Surface #1a1d20) lettered in Ink; a pale fill belongs only to a line, a letter or a face's relief.",
         "section": "colors"
       },
       {
@@ -1007,40 +1048,42 @@
       },
       {
         "name": "The One Plate Size Rule",
-        "body": "Every plate name is set at 20px and every date at 16.5px; a long name wraps or shortens on its last line, it never shrinks.",
+        "body": "Every plate name is set at 20 units and every date at 17; a long name wraps or shortens on its last line, it never shrinks.",
         "section": "typography"
       },
       {
         "name": "The Seated Stone Rule",
-        "body": "A plate lifts 2px on hover (the opened plate on a traced line stands 3px proud over its seat) and is seated by its own soft shadow; nothing else on the stone casts a shadow.",
+        "body": "A plate lifts 2px on hover and is seated by its own soft shadow; nothing else on the stone casts a shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep Gold Leaf (#d4ae55) to the opened person and the lines and ties to them; use Gilt Ink (#7f5d14) for gold-family text on paper.",
-      "**Do** set every plate name at 20px 650 and dates at 16.5px, and keep the zoom floor at 0.9 so names stay at reading size, including while tracing a line: frame fewer people along the path rather than zoom out.",
-      "**Do** set Marcellus capitals straight on the slate on their stratum patch with the slate halo; Marcellus is for the title, era names, the band name and panel headings only.",
-      "**Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on plate edges under \"how sure\", and keep the key in How to read in step with it.",
+      "**Do** keep Gold Leaf (#d4ae55) to the opened person (edge and face ring) and the nearest line to the person pointed at or tapped (the line, the face rings along it, and the stroke before the relation phrase); use Accent (#dcb862) for gold words on dark stone.",
+      "**Do** keep every surface dark stone: the panel, search results and document viewer on Surface (#1a1d20), tooltips on Raised Slate (#2c3237).",
+      "**Do** set every plate name at 20 units 650 and dates at 17, and keep the zoom floor at 0.9 so names stay at reading size: frame fewer people rather than zoom out.",
+      "**Do** give every person a cameo face chosen by period (birth year plus 25) and by man, woman or not recorded, and keep faces nonspecific: a head's outline with the period's hair, headwear and collar, and no features.",
+      "**Do** set Marcellus capitals straight on the slate on their stratum patch with the slate halo; Marcellus is for the title, era names, the panel band and panel headings only.",
+      "**Do** encode evidence tier in every line's weight, brightness and dash, mirror the same dashes on face rings under \"how sure\", and keep the key in How to read in step with it.",
       "**Do** tell societies apart by shape as well as colour, through `lib/marks.tsx`.",
-      "**Do** step a highlight's unmarked plates back by their face and seat, keeping their letters at 4.5:1 or better; never dim the opened person or the traced line.",
+      "**Do** thin a highlight's unmarked plates toward the stone behind, keeping their letters at Dim Cut or brighter; never dim the opened person or the gold line.",
       "**Do** give every control a 44px minimum target and a visible word where space allows; below 1100px keep How to read labelled.",
       "**Do** keep secondary text on slate at Dim Cut (#c2c8cb) or brighter so it holds 4.5:1 on every stratum.",
-      "**Do** put hover styles under `@media (hover: hover)`, so a tap never leaves one stuck.",
+      "**Do** put hover styles under `@media (hover: hover)`, and on touch let the first tap preview what a pointer would show, so a tap never leaves a hover stuck or opens someone unasked.",
       "**Do** honour `prefers-reduced-motion` and the calm motion switch, which collapse every animation and transition.",
       "**Do** treat palette values as defaults: a family overrides them through `theme.palette`, keeping each role's contrast."
     ],
     "donts": [
-      "**Don't** use a white page, green leaves or avatar circles (the genealogy-site default).",
+      "**Don't** use a white page, green leaves or pale paper surfaces (the genealogy-site default).",
       "**Don't** use parchment, sepia, scrolls or aged-paper textures (antique costume).",
+      "**Don't** make a face a likeness or specific to anyone: no features, no photographs, no face drawn or chosen for one person. A face says only when someone lived and whether they were a man or a woman.",
       "**Don't** fake carving with bevels, inset shadows or embossed text.",
       "**Don't** let a plate name shrink to fit; wrap it or shorten its last line.",
-      "**Don't** put letters or labels inside society marks; a society's name belongs in the reading panel and the key.",
-      "**Don't** fade a plate, or another possible parent's line, by opacity alone; step a face back or open a dash.",
-      "**Don't** put gold on hover, focus, badges or decoration. The one gold a hover brings is a line: with someone open, the nearest line from them to the person under the pointer.",
+      "**Don't** put letters or labels inside society marks, or print tier words on a plate; those belong in the tooltip, the reading panel and the key.",
+      "**Don't** fade a plate, or another possible parent's line, by opacity alone; thin the granite toward the stone or open a dash.",
+      "**Don't** put gold on focus, badges or decoration. The one gold a hover or first tap brings is the nearest line from the person open to the one under the pointer.",
       "**Don't** single out one person: no control, label or relation is worded from a fixed person. Ties are told from whoever is open, and with no one open, none are claimed.",
       "**Don't** add shadows to anything on the stone besides plates, or use SVG filters per plate.",
       "**Don't** set reading text below 14px.",
-      "**Don't** show portraits or invented imagery for people; none exist.",
       "**Don't** add small labels above headings, glyph icons, or a system face for display text."
     ]
   }
