@@ -155,10 +155,10 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
       )}
       {seen && seen.total > 0 && seen.inView < seen.total && (
         <button className="lk-show" onClick={onShow}>
-          {seen.inView ? 'Show the others' : 'Show them'}
+          {seen.inView ? `Show the other ${seen.total - seen.inView}` : 'Show them'}
         </button>
       )}
-      <button className="lens-stop" onClick={onStop}>Stop highlighting</button>
+      <button className="lens-stop" onClick={onStop}>Stop<span className="lk-wide"> highlighting</span></button>
     </section>
   );
 }
@@ -169,7 +169,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
  * window. `side` sets it beside the point instead, right of it where there is room:
  * a line's note sits off the line rather than on it.
  */
-function Tooltip({ x, top, below, prefer = 'above', side, reach = 18, children }: {
+function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 18, children }: {
   x: number;
   top: number;
   below: number;
@@ -188,10 +188,15 @@ function Tooltip({ x, top, below, prefer = 'above', side, reach = 18, children }
     const gap = 12;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    // the open stone: left of a side panel, which a note never covers
-    const pane = sidePanel() ? document.querySelector('.pane')?.getBoundingClientRect() : undefined;
-    const W = pane ? pane.left : window.innerWidth;
-    const H = window.innerHeight;
+    // the open stone: left of a side panel or above a sheet, which a note never covers
+    const panel = document.querySelector('.pane')?.getBoundingClientRect();
+    const side = sidePanel();
+    const W = panel && side ? panel.left : window.innerWidth;
+    const H = panel && !side ? panel.top : window.innerHeight;
+    // nor the highlight's key, docked in the corner
+    const dock = document.querySelector('.stage-dock');
+    const d = dock?.childElementCount ? dock.getBoundingClientRect() : null;
+    const onDock = (n: { left: number; top: number }) => !!d && d.width > 0 && n.left < d.right && n.left + w > d.left && n.top + h > d.top && n.top < d.bottom;
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
     const beside = () => {
       const right = x + reach + gap;
@@ -199,7 +204,7 @@ function Tooltip({ x, top, below, prefer = 'above', side, reach = 18, children }
       return { left: onRight ? right : Math.max(m, x - reach - gap - w), top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
     };
     let next: { left: number; top: number; caret: string; cx: number };
-    if (side) next = beside();
+    if (besidePoint) next = beside();
     else {
       const fitsAbove = top - gap - h >= m;
       const fitsBelow = below + gap + h <= H - m;
@@ -210,7 +215,14 @@ function Tooltip({ x, top, below, prefer = 'above', side, reach = 18, children }
         const left = clamp(x - w / 2, m, W - m - w);
         next = { left, top: prefer === 'above' ? top - gap - h : below + gap, caret: prefer === 'above' ? 'down' : 'up', cx: clamp(x - left, 14, w - 14) };
       }
+      // over the key: above the plate instead, if there is room
+      if (onDock(next) && top - gap - h >= m) {
+        const left = clamp(x - w / 2, m, W - m - w);
+        next = { left, top: top - gap - h, caret: 'down', cx: clamp(x - left, 14, w - 14) };
+      }
     }
+    // and failing that, just clear of the key's top
+    if (d && onDock(next)) next = { ...next, top: Math.max(m, d.top - m - h) };
     setAt((a) => (a && a.left === next.left && a.top === next.top && a.caret === next.caret && a.cx === next.cx ? a : next));
   });
   return (

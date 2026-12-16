@@ -517,14 +517,17 @@ export function Scene(props: Props) {
           }
         }
       }
-      // nowhere clear: the narrowest form where it covers least, rather than no name at all
+      // nowhere clear: the narrowest form where it covers least, rather than no name at all,
+      // but never under the key in the corner, which would hide it
       if (!spot) {
         const v = ERA_FIT.length - 1;
         const [, w, h] = fits[v];
+        const dk = dockBox.current;
         let best = Infinity;
         for (const side of ['left', 'right'] as const) {
           const x = xFor(v, side);
           for (let y = lo; y <= hi - h; y += 4) {
+            if (dk && x < dk[2] + 4 && x + w > dk[0] - 4 && y < dk[3] + 4 && y + h > dk[1] - 4) continue;
             const cover = obstacles.reduce((s, [a, bb, c, d]) => s + Math.max(0, Math.min(c, x + w) - Math.max(a, x)) * Math.max(0, Math.min(d, y + h) - Math.max(bb, y)), 0);
             if (cover < best) {
               best = cover;

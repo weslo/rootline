@@ -51,6 +51,12 @@
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
 }
+/* a phone: two rows at most. The swatches say what is marked; Options says what is on */
+@media (max-width: 760px) {
+  .lens-key { gap: 0 14px; padding: 2px 14px 2px 12px; }
+  .lens-key-documents .lk-title, .lens-key-badges .lk-title { display: none; }
+  .lens-key .lk-wide { display: none; }
+}
 
 /* ---------------------------------------------------------------- the highlight chip */
 /* On a bottom sheet, with someone open and a highlight on: one line on the sheet's band,
