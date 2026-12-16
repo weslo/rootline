@@ -161,32 +161,59 @@ export function Scene(props: Props) {
     if (d && d[1] < area.h && d[2] - d[0] > area.w * 0.3) area.h = Math.max(area.h / 2, d[1] - 8);
     return area;
   };
-  /** at the farthest zoom, ease the whole tree into the middle of the open stone */
-  const centreRef = useRef<(t: ZoomTransform) => void>(() => {});
-  centreRef.current = (t) => {
-    if (t.k > floorK.current * 1.04) return;
+  /** the middle of the whole tree, in layout units */
+  const treeMiddle = () => {
     const L = layoutRef.current;
-    if (!L.nodes.length) return;
     const xs = L.nodes.map((n) => n.x);
     const ys = L.nodes.map((n) => n.y);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  };
+  /** the whole tree, at the farthest zoom, in the middle of the open stone */
+  const fitWhole = (duration?: number) => {
+    const cam = cameraRef.current;
+    const svg = svgRef.current;
+    if (!cam || !svg || !layoutRef.current.nodes.length) return Promise.resolve();
+    const c = treeMiddle();
     const area = keyFreeStone();
-    const dx = area.w / 2 - cx * t.k - t.x;
-    const dy = TOP + (area.h - TOP) / 2 - cy * t.k - t.y;
+    return cam.flyTo(c.x, c.y, floorK.current, { duration, fx: area.w / 2 / (svg.clientWidth || 1), fy: (TOP + (area.h - TOP) / 2) / (svg.clientHeight || 1) });
+  };
+  /** at the farthest zoom (or past it, where the open stone has grown), the whole tree in the
+   *  middle of the open stone */
+  const centreRef = useRef<(t: ZoomTransform) => void>(() => {});
+  centreRef.current = (t) => {
+    if (t.k > floorK.current * 1.04 || !layoutRef.current.nodes.length) return;
+    if (t.k < floorK.current * 0.995) {
+      void fitWhole();
+      return;
+    }
+    const c = treeMiddle();
+    const area = keyFreeStone();
+    const dx = area.w / 2 - c.x * t.k - t.x;
+    const dy = TOP + (area.h - TOP) / 2 - c.y * t.k - t.y;
     if (Math.abs(dx) > 2 || Math.abs(dy) > 2) void cameraRef.current?.panBy(dx, dy, 420);
   };
-  // a panel or sheet opening or closing changes the open stone: the farthest zoom fits it
-  // again, the tree settles into it if it is that far out, and the era names find their places
+  /** the open stone has changed size (a panel, a sheet, the key, the window): the farthest zoom
+   *  fits it again, and a view that was all the way out stays all the way out, refitted */
+  const refit = () => {
+    const cam = cameraRef.current;
+    if (!cam) return;
+    const wasOut = cam.current().k <= floorK.current * 1.04;
+    const before = floorK.current;
+    floorRef.current();
+    const t = cam.current();
+    // only when the limit itself moved (or the view is past it): a key's count changing as the
+    // reader drags must never pull the view back to the middle
+    const moved = Math.abs(floorK.current - before) > before * 0.005;
+    if (t.k < floorK.current * 0.995 || (wasOut && moved)) void fitWhole();
+    positionEraLabels(t);
+  };
+  const refitRef = useRef(refit);
+  refitRef.current = refit;
+  // a panel or sheet opening or closing changes the open stone
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      const cam = cameraRef.current;
-      if (!cam) return;
       sizes.current.pane = undefined;
-      floorRef.current();
-      const t = cam.current();
-      centreRef.current(t);
-      positionEraLabels(t);
+      refitRef.current();
     });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -570,6 +597,8 @@ export function Scene(props: Props) {
       labelSize.current.clear();
       measureDock();
       if (cameraRef.current) positionEraLabels(cameraRef.current.current());
+      // a view all the way out stays all the way out, fitted to the stone as it now is
+      refitRef.current();
     };
     const ro = dock && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
     if (dock) ro?.observe(dock);
