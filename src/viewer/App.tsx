@@ -163,17 +163,22 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
         )}
       </ul>
       {seen && (
-        <p className="lk-count" role="status">
-          {seen.total
-            ? `${people(seen.total)} · ${where}`
-            : lens === 'documents'
-              ? 'No one has a document to see yet'
-              : 'No one is marked as a society member yet'}
+        <p className="lk-count">
+          {/* read out once, as the highlight comes on; how many are in view changes with every
+              step of a pan, and is there to see, not to be heard each time */}
+          <span role="status">
+            {seen.total
+              ? people(seen.total)
+              : lens === 'documents'
+                ? 'No one has a document to see yet'
+                : 'No one is marked as a society member yet'}
+          </span>
+          {seen.total ? <span aria-hidden="true"> · {where}</span> : null}
         </p>
       )}
       {seen && seen.total > 0 && seen.inView < seen.total && (
         <button className="lk-show" onClick={onShow}>
-          {seen.inView ? (seen.total - seen.inView === 1 ? 'Show the other one' : `Show the other ${seen.total - seen.inView}`) : 'Show them'}
+          {seen.inView ? 'Show more' : 'Show them'}
         </button>
       )}
       <button className="lens-stop" onClick={onStop}>Stop<span className="lk-wide"> highlighting</span></button>
@@ -335,6 +340,18 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     };
     window.addEventListener('pointerdown', on, true);
     return () => window.removeEventListener('pointerdown', on, true);
+  }, []);
+  // "/" from anywhere but a field goes to the search, as on most sites with one
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    document.addEventListener('keydown', on);
+    return () => document.removeEventListener('keydown', on);
   }, []);
   /** the person a finger last tapped to preview (see onSelect on the Scene) */
   const tapped = useRef<string | null>(null);
@@ -675,7 +692,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                   <span className="r-text">
                     <span className="r-name">{p.name}</span>
                     {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
-                    <span className="r-meta">{[shortSpan(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
+                    <span className="r-meta">{[shortSpan(p), matchReason(p, query), layout.byId.has(p.id) ? '' : 'not drawn just now'].filter(Boolean).join(' · ')}</span>
                     {kin.get(p.id) && <span className="r-kin kinship">{kin.get(p.id)}</span>}
                   </span>
                 </li>
