@@ -4,7 +4,7 @@ import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './lay
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_HELP, TIER_LABEL } from './lib/data';
 import { eraYear, faceId, Medal } from './lib/faces';
 import { kinship } from './lib/kin';
-import { BookIcon, OakMark, SearchIcon } from './lib/icons';
+import { BookIcon, ChevronIcon, OakMark, SearchIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { SocietyMark, societyIndex } from './lib/marks';
 import { setHash, useHash } from './lib/router';
@@ -99,7 +99,8 @@ interface LensSeen {
  *  to their faces, the face alone (chrome.css). */
 function Swatch({ kind }: { kind: string }) {
   return (
-    <svg className={`sw-plate sw-${kind}`} width="52" height="22" viewBox="0 0 52 22" aria-hidden="true">
+    // narrowed to its face (chrome.css), it keeps its scale and its left end: the face
+    <svg className={`sw-plate sw-${kind}`} width="52" height="22" viewBox="0 0 52 22" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
       <rect className="sw-r" x="6" y="4" width="45" height="15" rx="2.5" />
       {/* the name and the dates */}
       <line className="sw-name" x1="22" x2="43" y1="9" y2="9" />
@@ -291,7 +292,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [likeliestOnly, setLikeliestOnly] = useState(() => safeStorage.sessionGet('likeliest-only') === 'on');
   const showAlternates = !likeliestOnly;
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
-  const [lens, setLens] = useState('none');
+  // the highlight lasts for the visit, as "Likeliest parents only" does
+  const [lens, setLens] = useState(() => safeStorage.sessionGet('lens') ?? 'none');
+  useEffect(() => safeStorage.sessionSet('lens', lens), [lens]);
+  // on a sheet, the highlight's key opened from the chip on its band (closed again with a new
+  // highlight or a new person)
+  const [chipKey, setChipKey] = useState(false);
+  useEffect(() => setChipKey(false), [lens, selectedId]);
   const [lensSeen, setLensSeen] = useState<LensSeen | undefined>();
   const [mediaOpen, setMediaOpen] = useState<{ id: string; region?: string } | null>(null);
   const [query, setQuery] = useState('');
@@ -714,11 +721,18 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             underlined word acts, so a tap on the label never undoes anything */}
         {selectedId && !guideOpen && lens !== 'none' && (
           <div className="lens-chip">
-            <span className="lc-what">
+            {/* the label opens the highlight's key above the sheet, which covers its corner */}
+            <button className="lc-what lc-open" aria-expanded={chipKey} onClick={() => setChipKey(!chipKey)}>
               <span className="lc-long">Highlight: </span>
               {LENS_WORD[lens]}
-            </span>
+              <ChevronIcon size={14} />
+            </button>
             <button className="lc-stop" onClick={() => setLens('none')} aria-label={`Stop highlighting ${LENS_WORD[lens] ?? ''}`}>Stop</button>
+          </div>
+        )}
+        {selectedId && !guideOpen && lens !== 'none' && chipKey && (
+          <div className="chip-key">
+            <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />
           </div>
         )}
         {selectedId && !guideOpen && lens === 'none' && likeliestOnly && alternateCount > 0 && (

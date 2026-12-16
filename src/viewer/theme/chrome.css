@@ -56,17 +56,27 @@
 .lens-key .sw-faded :is(.sw-name, .sw-dates) { stroke: var(--cut-dim); }
 .lens-key .sw-faded .sw-face { opacity: .5; }
 .lens-key .sw-faded .sw-ring { fill: color-mix(in srgb, var(--medal) 60%, transparent); }
-/* far out the plates have drawn in to their faces: so have the swatches */
+/* far out the plates have drawn in to their faces: so have the swatches, each the width of
+   its face, beside its own word */
 .stage:has(.scene.lod-far) .lens-key :is(.sw-r, .sw-name, .sw-dates) { display: none; }
+.stage:has(.scene.lod-far) .lens-key .sw-plate { width: 21px; overflow: hidden; }
+/* and the rings take the three dashes the stone draws far out (stone.css) */
+.stage:has(.scene.lod-far) .lens-key .sw-published .sw-ring { stroke-dasharray: none; stroke-width: 1.8; }
+.stage:has(.scene.lod-far) .lens-key .sw-compiled .sw-ring { stroke-dasharray: 4 2.5; }
+.stage:has(.scene.lod-far) .lens-key :is(.sw-tradition, .sw-legend) .sw-ring { stroke-dasharray: .5 3.5; }
 @media (max-width: 900px) and (min-height: 501px) {
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
 }
-/* a phone: two rows at most. The swatches say what is marked; Options says what is on */
+/* a phone: as few rows as will hold it. The swatches are faces alone and say what is
+   marked; Options says what is on */
 @media (max-width: 760px) {
-  .lens-key { gap: 0 14px; padding: 2px 14px 2px 12px; }
-  .lens-key-documents .lk-title, .lens-key-badges .lk-title { display: none; }
+  .lens-key { gap: 0 12px; padding: 2px 12px 2px 10px; }
+  .lens-key .lk-title { display: none; }
+  .parents-key .lk-title { display: block; }
   .lens-key .lk-wide { display: none; }
+  .lens-key :is(.sw-r, .sw-name, .sw-dates) { display: none; }
+  .lens-key .sw-plate { width: 21px; overflow: hidden; }
 }
 
 /* ---------------------------------------------------------------- the highlight chip */
@@ -74,16 +84,16 @@
    left of the handle, saying what is highlighted, and a 44px
    tap to stop it. "Highlight: documents · Stop" where there is room, "Documents · Stop" on
    a phone. Elsewhere the highlight's own key is in view in the corner. */
-.lens-chip { display: none; }
+.lens-chip, .chip-key { display: none; }
 @media (max-width: 900px) and (min-height: 501px) {
   /* left of the handle, never over its target (narrowed while a chip is up, below) */
   .lens-chip {
     position: absolute; left: 4px; bottom: 64%; transform: translateY(100%); z-index: 11;
-    display: inline-flex; align-items: center; gap: 0; min-height: 44px; max-width: calc(50% - 50px); padding: 0 0 0 10px;
+    display: inline-flex; align-items: center; gap: 0; min-height: 44px; max-width: calc(50% - 38px); padding: 0 0 0 10px;
     color: var(--cut); font-size: 15px; white-space: nowrap;
     transition: bottom .3s var(--ease-out); animation: sheet-in .35s var(--ease-out);
   }
-  .stage:has(.lens-chip) .pane .sheet-grabber { width: 88px; }
+  .stage:has(.lens-chip) .pane .sheet-grabber { width: 64px; }
   .lens-chip .lc-stop {
     flex: none; min-height: 44px; padding: 0 10px 0 0; border: 0; background: none; color: var(--cut); font-size: inherit; cursor: pointer;
   }
@@ -95,6 +105,14 @@
   }
   .lens-chip .lc-stop:focus-visible { outline-offset: -2px; border-radius: 99px; }
   .lens-chip .lc-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lens-chip .lc-open { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; white-space: nowrap; cursor: pointer; }
+  .lens-chip .lc-open .icon { flex: none; color: var(--cut-dim); transform: rotate(180deg); transition: transform .2s var(--ease-out); }
+  .lens-chip .lc-open[aria-expanded="true"] .icon { transform: none; }
+  .lens-chip .lc-open:focus-visible { outline-offset: -2px; border-radius: 99px; }
+  /* the key, opened from the chip, sits on the sheet's top edge, over the corner it docks in elsewhere */
+  .chip-key { display: block; position: absolute; left: 0; bottom: 64%; z-index: 11; max-width: calc(100% - 12px); animation: opts-in .18s var(--ease-out); }
+  .stage:has(.pane.expanded) .chip-key { bottom: 94%; }
+  .stage:has(.pane.dragging) .chip-key { visibility: hidden; }
   .lens-chip .lc-stop::before { content: '·'; margin: 0 5px; color: var(--cut-dim); text-decoration: none; display: inline-block; }
   .lens-chip .lc-stop { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cut) 55%, transparent); text-underline-offset: 4px; }
   .stage:has(.pane.expanded) .lens-chip { bottom: 94%; }

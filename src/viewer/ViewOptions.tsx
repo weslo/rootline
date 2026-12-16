@@ -149,7 +149,10 @@ export function ParentsNote({ hidden, onShowAll }: { hidden: number; onShowAll: 
   return (
     <section className="lens-key parents-key" aria-label="Likeliest parents only">
       <p className="lk-title">{LIKELIEST.label}</p>
-      <p className="lk-count">{hidden === 1 ? '1 person hidden' : `${hidden} people hidden`}</p>
+      <p className="lk-count">
+        {hidden}
+        <span className="lk-wide">{hidden === 1 ? ' person' : ' people'}</span> hidden
+      </p>
       <button className="lk-show" onClick={onShowAll}>Show all</button>
     </section>
   );
