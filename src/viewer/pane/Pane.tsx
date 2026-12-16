@@ -139,10 +139,11 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia, onS
                   {era && <span className="era-inline">{lifeSpan(p) ? ' · ' : ''}{era.label}</span>}
                 </div>
               )}
-              {/* what "How sure" grades them by, said where touch can read it: the plate's own line */}
-              <div className="place">
+              {/* what "How sure" grades them by, said where touch can read it: the plate's own
+                  line (not for someone left off the tree just now, who has no place drawn) */}
+              {!onShowHidden && <div className="place">
                 Place in the tree: <span className={`how tier-${p.tier}`}><TierLine />{TIER_LABEL[p.tier]}</span>
-              </div>
+              </div>}
               {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
               {told && <div className="aka">{told}</div>}
               {p.living && (

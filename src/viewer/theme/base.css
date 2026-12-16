@@ -579,7 +579,8 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
     top: auto; left: 0; height: 64%; width: 100%; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .45);
     animation: sheet-in .35s var(--ease-out); transition: height .3s var(--ease-out);
   }
-  @keyframes sheet-in { from { transform: translateY(30px); opacity: 0; } }
+  /* an opaque sheet slides up; nothing shows through it on the way */
+  @keyframes sheet-in { from { transform: translateY(30px); } }
   .pane.expanded { height: 94%; }
   /* a slim slate band on the sheet, just tall enough for the handle and ×: the reading starts sooner */
   .pane { --pane-sticky-h: 44px; --close-top: 0px; --close-right: 8px; }
