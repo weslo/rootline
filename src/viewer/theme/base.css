@@ -1,17 +1,17 @@
 /* Rootline: "Slate, made clear".
-   The family is cut into layered slate; each person is a pale stone plate set in a
-   clear sans; headings are cut letters; gold leaf marks only the line being
-   followed and the person opened. Palette tokens arrive from the bundle
-   (<style id=rootline-theme>); these are fallbacks. */
+   The family is cut into layered slate; each person is a black granite plate with a
+   cameo face, lettered pale in a clear sans; headings are cut letters; gold leaf marks
+   only the person opened and the line to them. Every surface is stone: no paper.
+   Palette tokens arrive from the bundle (<style id=rootline-theme>); these are fallbacks. */
 :root {
-  --surface: #f4f2ec;
-  --ink: #1d2226;
-  --ink-soft: #4d555a;
-  --accent: #7f5d14;
-  --accent-soft: #efe3c2;
+  --surface: #1a1d20;
+  --ink: #e9e5dc;
+  --ink-soft: #b1b8bc;
+  --accent: #dcb862;
+  --accent-soft: #3a3427;
   --gold: #d4ae55;
-  --card: #ece8de;
-  --card-ink: #1d2226;
+  --card: #16191c;
+  --card-ink: #ece8de;
   --mist: #8d97a0;
   --documented: #f4f2ec;
   --published: #cfd4d6;
@@ -27,10 +27,17 @@
   --slate-700: #3b434a;
   --cut: #e6e2d8;          /* letters cut into slate */
   --cut-dim: #c2c8cb;      /* secondary cut text: at least 4.5:1 on every layer */
-  --stone-hi: #f7f5ef;
-  --stone-edge: #bdb6a6;
-  --ink-faint: #5e6569;
-  --rule: #d9d4c7;
+  --stone-edge: #4b5258;   /* fine edges and rules on the reading surfaces */
+  --plate-edge: #6a737a;   /* a plate's rim: it holds against the darkest layers */
+  --ink-faint: #8a9297;
+  --rule: #2f353a;         /* dividers on the reading surfaces */
+  --raised: #23272b;       /* a raised panel on a reading surface: a source's details, a badge */
+  /* the cameo faces (lib/faces.tsx): a dark ground, the relief in three tones of stone */
+  --medal: #0f1113;        /* a well cut into the granite */
+  --medal-ring: #5d666e;
+  --face-rel: #c9c2b5;
+  --face-mid: #918b80;
+  --face-dark: #67635c;
 
   --font-display: 'Marcellus', 'Optima', 'Candara', 'Palatino', serif;
   --font-text: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -38,7 +45,7 @@
   --pane-w: 440px;
   --radius: 6px;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -89,15 +96,18 @@ button { cursor: pointer; }
 .search input::-webkit-search-cancel-button { filter: grayscale(1) invert(.8); } /* no tint: gold is for the line */
 .results {
   position: absolute; top: 50px; left: 0; right: 0; margin: 0; padding: 6px; list-style: none; z-index: 30; max-height: min(70vh, 520px); overflow-y: auto;
-  background: var(--surface); color: var(--ink); border-radius: var(--radius); box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  scrollbar-color: var(--stone-edge) transparent;
 }
 .results button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: 4px; min-height: 52px; }
 .results button:focus-visible { background: var(--accent-soft); outline-offset: -3px; }
 /* hover only where there is a pointer that hovers: on touch, a tap would leave it stuck */
 @media (hover: hover) { .results button:hover { background: var(--accent-soft); } }
+.results .r-text { display: flex; flex-direction: column; min-width: 0; }
+.results .r-face { flex: none; }
 .results .r-name { font-weight: 650; font-size: 17px; }
-.results .r-meta { font-size: 14px; color: var(--ink-soft); }
-.results .r-kin { font-size: 14px; }
+.results .r-meta { font-size: 15px; color: var(--ink-soft); }
+.results .r-kin { font-size: 15px; }
 .results .r-none { padding: 10px 12px; color: var(--ink-soft); font-size: 15px; }
 .controls { display: flex; align-items: center; gap: 4px; flex: none; }
 .hbtn {
@@ -145,100 +155,141 @@ button { cursor: pointer; }
 .link.ghost { opacity: .8; stroke-width: 2; stroke-dasharray: 3 8; }
 .link.extra { opacity: .45; }
 .link.in-path { stroke: var(--gold); opacity: 1; stroke-width: 3.6; stroke-dasharray: none; }
+/* a possible parent on the gold line is still only possible: its open dash stays */
+.link.in-path.ghost { stroke-width: 3; stroke-dasharray: 3 8; }
 .link-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: help; pointer-events: stroke; }
+/* the line under the pointer lifts out of the stone, so its tooltip plainly belongs to it */
+@media (hover: hover) {
+  .link-wrap:hover .link:not(.in-path) { stroke: var(--cut); opacity: 1; stroke-width: 4; }
+  .lod-far .link-wrap:hover .link:not(.in-path) { stroke-width: 3px; }
+}
 
-/* people: pale stone plates */
+/* people: black granite plates, a cameo face at the left end, lettered pale */
 .person { cursor: pointer; outline: none; }
 .person .lift { transition: transform .25s var(--ease-out); }
 .person.hovered .lift { transform: translateY(-2px); }
 @media (hover: hover) { .person:hover .lift { transform: translateY(-2px); } }
-.person:focus-visible .card-bg { stroke: var(--ink); stroke-width: 3; }
-.card-shadow { fill: #0d1013; }
-.card-bg { fill: var(--card); stroke: var(--stone-edge); stroke-width: 1; }
-.card-hi { stroke: rgba(255, 255, 255, .8); stroke-width: 1.2; }
+.card-shadow { fill: #07090a; }
+.card-bg { fill: var(--card); stroke: var(--plate-edge); stroke-width: 1.5; transition: stroke .2s; }
+.person.hovered .card-bg { stroke: color-mix(in srgb, var(--plate-edge) 40%, var(--cut)); }
+@media (hover: hover) { .person:hover .card-bg { stroke: color-mix(in srgb, var(--plate-edge) 40%, var(--cut)); } }
+.person:focus-visible .card-bg { stroke: var(--cut); stroke-width: 2; }
 .card-name { font-family: var(--font-text); font-weight: 650; fill: var(--card-ink); }
-.card-dates { font-family: var(--font-text); font-size: 16.5px; fill: var(--ink-soft); }
-.person.living .card-bg { fill: var(--stone-hi); }
+.card-hi { stroke: rgba(255, 255, 255, .09); stroke-width: 1.2; }
+.person.ghost .card-hi { display: none; }
+.card-dates { font-family: var(--font-text); font-size: 17px; fill: var(--ink-soft); }
 .person.placeholder .card-name { font-style: italic; font-weight: 500; fill: var(--ink-soft); }
-.person.ghost .card-bg { fill: color-mix(in srgb, var(--card) 10%, transparent); stroke: var(--cut-dim); stroke-dasharray: 5 4; }
-.person.ghost .card-shadow, .person.ghost .card-hi { display: none; }
-.person.ghost .card-name { fill: var(--cut); font-weight: 550; }
+/* another possible parent: see-through, with an open dashed edge */
+.person.ghost .card-bg { fill: color-mix(in srgb, var(--card) 35%, transparent); stroke: var(--cut-dim); stroke-dasharray: 5 4; }
+.person.ghost .card-shadow { display: none; }
+.person.ghost .card-name { fill: var(--cut); }
 .person.ghost .card-dates { fill: var(--cut-dim); }
-.person.selected .card-bg { stroke: var(--gold); stroke-width: 4; }
-.person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; }
+.person.selected .card-bg { stroke: var(--gold); stroke-width: 3; }
 .person.clamped .card-dates { font-style: italic; }
-.badge-multi rect { fill: var(--slate-950); stroke: color-mix(in srgb, var(--cut) 45%, transparent); stroke-width: 1.2; }
-.badge-multi text { font-family: var(--font-text); font-size: 14px; font-weight: 700; fill: var(--cut); }
-/* sources disagree: a quiet mark cut into the face of the plate */
+.badge-multi rect { fill: var(--slate-950); stroke: var(--stone-edge); stroke-width: 1.2; }
+.badge-multi text { font-family: var(--font-text); font-size: 16px; font-weight: 700; fill: var(--cut); }
+/* sources disagree: a quiet mark in the corner of the plate */
 .badge-conflict .bg { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-linejoin: round; }
 .badge-conflict .mark { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
 .person.ghost .badge-conflict .bg, .person.ghost .badge-conflict .mark { stroke: var(--cut-dim); }
-.badge-tag circle { stroke: var(--stone-edge); stroke-width: 1; }
-.card-thumb { display: none; }
-.card-thumb rect { fill: var(--stone-hi); stroke: var(--stone-edge); }
-.lod-near .card-thumb { display: block; }
+.badge-tag circle { stroke: var(--cut); stroke-width: 1.5; }
+
+/* the face: a cameo in a medallion at the plate's left end (Scene sets --mx, its place).
+   Far out the plate goes and the face moves to the person's centre, kept one size on
+   screen (--ds): the plate draws in to the face. */
+.medal { transform: translate(var(--mx, 0px), 0px); transition: transform .3s var(--ease-out); }
+.medal-bg { fill: var(--medal); }
+.medal-ring { fill: none; stroke: var(--medal-ring); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.f-rel { fill: var(--face-rel); }
+.f-mid { fill: var(--face-mid); }
+.f-dark { fill: var(--face-dark); stroke: color-mix(in srgb, var(--face-mid) 55%, var(--medal)); stroke-width: .9; stroke-linejoin: round; }
+.f-cut { fill: none; stroke: var(--medal); stroke-width: 1.3; stroke-linecap: round; }
+.person.selected .medal-ring, .person.in-path .medal-ring { stroke: var(--gold); stroke-width: 2.5px; }
+.person.ghost .medal-bg { fill: color-mix(in srgb, var(--medal) 50%, transparent); }
+.person.ghost .medal-ring { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 
 .alt-note rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-dasharray: 3 3; }
-.alt-note text { font-family: var(--font-text); font-size: 14px; fill: var(--cut); }
+.alt-note text { font-family: var(--font-text); font-size: 16px; fill: var(--cut); }
 .lod-far .alt-note { display: none; }
 
 /* semantic zoom */
-.lod-far .card { display: none; }
+/* the plate fades as the face takes over, and comes back as the reader zooms in */
+.card { transition: opacity .25s var(--ease-out), visibility 0s; }
+.lod-far .card { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease-out), visibility 0s .2s; }
 
-/* far zoom: each person is a dot of one size on screen, with no names; the tooltip
-   names it. Scene sets the scales on the people's group: --ds the dot, --hs its
-   pointer target, --rs the ring a hovered, focused or opened dot wears. */
-.dot, .dot-hit, .dot-ring { display: none; transform: scale(var(--ds, 1)); }
-.lod-far :is(.dot, .dot-hit, .dot-ring) { display: block; }
-.dot { fill: var(--card); stroke: var(--slate-950); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: transform .15s var(--ease-out), fill .15s; }
+/* far zoom: each person is their face alone, one size on screen, with no names; the
+   tooltip names it. Scene sets the scales on the people's group: --ds the face, --hs its
+   pointer target, --rs the ring a hovered, focused or opened face wears. */
+.dot-hit, .dot-ring { display: none; transform: scale(var(--ds, 1)); }
+/* too small for a face to read (Scene sets .faces-small): a plain stone dot */
+.faces-small .medal use { display: none; }
+.lod-far .faces-small .medal-bg { fill: var(--face-rel); }
+.lod-far .faces-small .person.ghost .medal-bg { fill: var(--slate-900); }
+.lod-far :is(.dot-hit, .dot-ring) { display: block; }
+.lod-far .medal { transform: scale(var(--ds, 1)); }
+.lod-far .person.hovered .medal { transform: scale(calc(var(--ds, 1) * 1.35)); }
 .dot-hit { fill: transparent; transform: scale(var(--hs, 1)); }
-.dot-ring { fill: none; stroke: var(--documented); stroke-width: 2.5px; vector-effect: non-scaling-stroke; transform: scale(var(--rs, 1)); opacity: 0; pointer-events: none; transition: opacity .15s; }
-.person.ghost .dot { fill: var(--slate-900); stroke: var(--cut); stroke-dasharray: 3 3; }
-.person.in-path .dot { fill: var(--gold); }
-.person.selected .dot { fill: var(--gold); }
+.dot-ring { fill: none; stroke: var(--cut); stroke-width: 2.5px; vector-effect: non-scaling-stroke; transform: scale(var(--rs, 1)); opacity: 0; pointer-events: none; transition: opacity .15s; }
 .person.selected .dot-ring { opacity: 1; stroke: var(--gold); }
-.person.hovered .dot { transform: scale(calc(var(--ds, 1) * 1.5)); fill: var(--documented); stroke-dasharray: none; }
 .person.hovered .dot-ring, .person:focus-visible .dot-ring { opacity: 1; }
 @media (hover: hover) {
-  .person:hover .dot { transform: scale(calc(var(--ds, 1) * 1.5)); fill: var(--documented); stroke-dasharray: none; }
+  .lod-far .person:hover .medal { transform: scale(calc(var(--ds, 1) * 1.35)); }
   .person:hover .dot-ring { opacity: 1; }
 }
 .lod-far .link { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
 /* highlights. "How sure" shades the stone plates only: a ghost (a repeat appearance) keeps its
    see-through face and pale letters, which a pale fill would wash out */
-.lens-confidence .person:not(.ghost).tier-documented .card-bg { fill: #f6f3ea; stroke: var(--ink); stroke-width: 2.5; }
-.lens-confidence .person:not(.ghost).tier-published .card-bg { fill: #e4e1d8; }
-.lens-confidence .person:not(.ghost).tier-compiled .card-bg { fill: #c9c5ba; }
-.lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .card-bg { fill: #aeaaa1; }
-/* on the darker fills, dates and placeholder names move to full ink to stay at 4.5:1 or better */
-.lens-confidence .person:not(.ghost):is(.tier-compiled, .tier-tradition, .tier-legend) :is(.card-dates, .card-name) { fill: var(--ink); }
+.lens-confidence .person:not(.ghost).tier-documented .card-bg { fill: #3a4147; }
+.lens-confidence .person:not(.ghost).tier-published .card-bg { fill: #2c3237; }
+.lens-confidence .person:not(.ghost).tier-compiled .card-bg { fill: #1f2327; }
+.lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .card-bg { fill: color-mix(in srgb, var(--card) 50%, transparent); }
 .lens-confidence .link:not(.tier-documented):not(.tier-published) { opacity: .4; }
 .lens-documents .person.no-docs { opacity: .3; }
-.lens-documents .person.has-docs .card-bg { stroke: var(--ink); stroke-width: 3.5; }
+.lens-documents .person.has-docs .card-bg { fill: #2f363c; }
 .lens-documents .link { opacity: .35; }
 .lens-badges .person.no-badges { opacity: .3; }
-.lens-badges .person.has-badges .card-bg { stroke: var(--ink); stroke-width: 3.5; }
+.lens-badges .person.has-badges .card-bg { fill: #2f363c; }
 
+/* a note about what the pointer is on: dark stone like the plates, one size of words
+   (15px) with the name a step up */
 .tooltip {
   position: fixed; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; z-index: 40; max-width: 320px;
-  background: var(--surface); color: var(--ink); padding: 10px 13px; border-radius: var(--radius); font-size: 15px; line-height: 1.4;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  background: var(--slate-800); color: var(--ink); padding: 11px 14px; border: 1px solid var(--stone-edge); border-radius: 8px; font-size: 15px; line-height: 1.4;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
 }
-.tooltip .t-name { font-weight: 650; font-size: 16px; }
-.tooltip .t-meta { color: var(--ink-soft); }
-.tooltip .t-how { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
+/* a small point toward what the note is about (App.tsx sets the side, and --cx along it) */
+.tooltip::after {
+  content: ''; position: absolute; width: 10px; height: 10px; background: var(--slate-800);
+  border: solid var(--stone-edge); border-width: 0 1px 1px 0;
+}
+.tooltip.caret-down::after { left: calc(var(--cx) - 5px); bottom: -6px; transform: rotate(45deg); }
+.tooltip.caret-up::after { left: calc(var(--cx) - 5px); top: -6px; transform: rotate(-135deg); }
+.tooltip.caret-left::after { left: -6px; top: calc(50% - 5px); transform: rotate(135deg); }
+.tooltip.caret-right::after { right: -6px; top: calc(50% - 5px); transform: rotate(-45deg); }
+.tooltip .t-tap { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--stone-edge); color: var(--ink); font-weight: 650; }
+.nowrap { white-space: nowrap; }
+.tooltip .t-head { display: flex; align-items: center; gap: 12px; }
+.tooltip > :first-child { margin-top: 0; }
+.tooltip .t-name { font-weight: 650; font-size: 17px; line-height: 1.25; }
+.tooltip :is(.t-sub, .t-meta, .t-how, .t-joins) { color: var(--ink-soft); }
+.tooltip .t-kin { margin-top: 10px; }
+.tooltip .t-meta { margin-top: 6px; }
+.tooltip .t-kin + .t-meta { margin-top: 2px; }
+.tooltip .t-how { margin-top: 6px; }
 /* a line's tooltip: the line as How to read draws it, its kind, what that means, whom it joins */
-.tooltip .t-line { display: flex; align-items: center; gap: 10px; }
-.tooltip .t-line-kind { font-weight: 650; font-size: 16px; }
-.tooltip .t-help, .tooltip .t-joins { margin: 4px 0 0; }
-.tooltip .t-joins { color: var(--ink-soft); font-size: 14px; }
+.tooltip .t-line { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.tooltip .t-joins { color: var(--ink); }
+.tooltip .t-line .key-swatch rect { fill: var(--stratum-3); }
+.tooltip .t-line-kind { font-weight: 650; font-size: 17px; }
+.tooltip .t-help, .tooltip .t-joins { margin: 6px 0 0; }
+.tooltip .t-help { color: var(--ink-soft); }
 /* how someone is related to the person open: gold, as the line between them is drawn,
    led by a short stroke of that line */
 .kinship { color: var(--accent); font-weight: 650; }
 .kinship::before {
   content: ''; display: inline-block; width: 16px; height: 3px; margin-right: 7px; vertical-align: .28em;
-  border-radius: 2px; background: var(--gold);
+  border-radius: 1px; background: var(--gold);
 }
 
 /* ---------------------------------------------------------------- reading panel */
@@ -246,21 +297,32 @@ button { cursor: pointer; }
   --kind-w: 7rem; /* the label column: fact kinds, family roles, and each source's tier word */
   /* the slate band that stays at the top as the panel scrolls (with the handle and ×); anything
      scrolled into view inside the panel keeps this much clear above it */
-  --pane-sticky-h: 64px;
-  --pane-pad-top: 22px;
+  --pane-sticky-h: 54px;
+  --pane-pad-top: 18px;
   --pane-pad-x: 24px;
-  --close-top: 10px;
+  --close-top: 7px;
   --close-right: 12px;
   position: absolute; top: 0; right: 0; bottom: 0; width: var(--pane-w); z-index: 10; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); color: var(--ink); box-shadow: -14px 0 40px rgba(0, 0, 0, .35);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); box-shadow: -14px 0 40px rgba(0, 0, 0, .35);
   animation: pane-in .35s var(--ease-out);
   scrollbar-color: var(--stone-edge) transparent;
 }
 .pane.guide { z-index: 12; }
-@keyframes pane-in { from { transform: translateX(24px); opacity: 0; } }
+/* an opaque surface slides in; nothing shows through it on the way */
+@keyframes pane-in { from { transform: translateX(32px); } }
 .pane-top { position: sticky; top: 0; z-index: 3; height: var(--pane-sticky-h); }
-.pane-band { position: relative; height: 100%; overflow: hidden; background: var(--slate-800); }
-.pane-band svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the band: the reading surface tinted with the person's layer of stone */
+.pane-band { position: relative; height: 100%; overflow: hidden; background: color-mix(in srgb, var(--band, var(--stratum-2)) 70%, var(--surface)); border-bottom: 1px solid var(--rule); }
+/* the era the person lived in, cut into the band as the era names are into the stone;
+   it gives way to the person's name once that has scrolled up under the band */
+.pane-band .band-era {
+  position: absolute; left: var(--pane-pad-x); right: 66px; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: center;
+  font-family: var(--font-display); text-transform: uppercase; color: var(--cut); white-space: nowrap; overflow: hidden;
+  transition: opacity .2s var(--ease-out);
+}
+.pane-band .band-era b { font-weight: 400; font-size: 15px; letter-spacing: .16em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.pane-band .band-era span { font-family: var(--font-text); text-transform: none; font-size: 14px; color: var(--cut-dim); letter-spacing: .02em; }
+.pane.titled .pane-band .band-era { opacity: 0; }
 /* the person's name, small, in the band once their heading has scrolled up under it (Pane.tsx
    measures --title-l and --title-r to keep it between what sits on the band's left and the close).
    One line, cut short with an ellipsis, never wrapped */
@@ -296,69 +358,82 @@ button { cursor: pointer; }
 .pane-head h2:focus { outline: none; }
 .pane-head h2 { scroll-margin-top: var(--pane-sticky-h); }
 .pane section { scroll-margin-top: calc(var(--pane-sticky-h) + 12px); }
-.pane-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 1.08; letter-spacing: .005em; text-wrap: balance; }
+.pane-head .head-row { display: flex; align-items: center; gap: 16px; }
+.pane-head .head-medal { flex: none; }
+.medal-icon { display: block; overflow: visible; cursor: inherit; }
+.pane-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: .005em; text-wrap: balance; }
 .pane-head h2.placeholder { font-style: italic; color: var(--ink-soft); }
-.pane-head .aka { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
-.pane-head .life { margin-top: 8px; font-size: 19px; }
-.pane-head .era-note { color: var(--ink-soft); }
-.pane-head .living-note { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
+.pane-head .life { margin-top: 4px; font-size: 17px; }
+.pane-head .era-inline { display: none; color: var(--ink-soft); }
+.pane-head :is(.aka, .living-note) { margin-top: 4px; font-size: 15px; color: var(--ink-soft); }
+/* a person with an article: one quiet link under their name */
+.wiki-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; color: var(--ink); font-size: 15px;
+  text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+}
+.wiki-link .icon { color: var(--ink-soft); }
+@media (hover: hover) { .wiki-link:hover { text-decoration-color: var(--ink); } }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-.badge { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; padding: 4px 11px 4px 7px; border-radius: 99px; background: var(--card); border: 1px solid var(--rule); }
-.pane-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; padding: 4px 12px 4px 8px; border-radius: 99px; background: var(--raised); border: 1px solid var(--rule); }
 .pbtn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: var(--radius);
-  border: 1px solid var(--slate-700); background: var(--slate-900); color: var(--cut); font-size: 16px;
+  border: 1px solid var(--stone-edge); background: var(--slate-800); color: var(--cut); font-size: 16px;
 }
-@media (hover: hover) { .pbtn:hover { background: var(--slate-950); } }
-.pane section { margin-top: 34px; }
-.pane h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: .01em; }
+@media (hover: hover) { .pbtn:hover { background: var(--slate-700); } }
+.pane section { margin-top: 32px; }
+.pane h3 { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--font-display); font-weight: 400; font-size: 21px; letter-spacing: .01em; text-wrap: balance; }
 .pane .lede { margin: -4px 0 8px; color: var(--ink-soft); font-size: 15px; }
 .facts { list-style: none; margin: 0; padding: 0; }
 .shared-sources { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 .shared-sources .lede { margin: -4px 0 4px; }
 .shared-sources .sources { margin-top: 0; }
-.fact { padding: 12px 0; border-top: 1px solid var(--rule); }
-.fact:first-child { border-top: 0; padding-top: 2px; }
+.fact { padding: 10px 0 8px; }
+.fact:first-child { padding-top: 2px; }
 .fact-line { display: grid; grid-template-columns: var(--kind-w) 1fr; gap: 12px; align-items: baseline; }
-.fact-kind { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
-.fact-what { font-size: 18px; }
+.fact-kind { font-size: 15px; color: var(--ink-soft); }
+.fact-what { font-size: 17px; }
 .fact-note { margin: 4px 0 0 calc(var(--kind-w) + 12px); font-size: 15px; color: var(--ink-soft); }
-/* each source under its fact: how sure (line and word) in the label column, then the source
-   itself. The whole row is the button, at least 44px tall, so a finger can't miss it or hit the
-   next one; it still reads as a line of text with an underlined title */
-.sources { list-style: none; margin: 0; padding: 0; }
-.source-btn, .no-source { display: grid; grid-template-columns: var(--kind-w) 1fr; column-gap: 12px; align-items: baseline; align-content: center; }
-.source-btn { width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
-.no-source { padding: 6px 0; }
-.source > .source-detail { margin-left: calc(var(--kind-w) + 12px); }
-.source-btn .s-title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-soft); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-@media (hover: hover) { .source-btn:hover .s-title { text-decoration-color: var(--accent); } }
+/* each source under its fact, beneath the fact's words: how sure (the line and the word), then
+   the source. The whole row is the button, at least 44px tall, so a finger can't miss it or
+   hit the next one; it still reads as a quiet line of text with an underlined title */
+.sources { list-style: none; margin: 0 0 0 calc(var(--kind-w) + 12px); padding: 0; }
+.shared-sources .sources { margin-left: 0; }
+/* the line and word run on into the title, which wraps beneath them like a sentence */
+.source-btn, .no-source { display: block; }
+.source-btn .how, .no-source .how { margin-right: 8px; vertical-align: baseline; }
+.source-btn { width: 100%; min-height: 44px; padding: 10px 0 6px; border: 0; background: none; text-align: left; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
+.no-source { padding: 4px 0; }
+.source-btn .s-title { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+@media (hover: hover) { .source-btn:hover .s-title { color: var(--ink); text-decoration-color: var(--ink-soft); } }
 .source-btn .s-loc { color: var(--ink-soft); }
-.how { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
-.how svg line { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
-.how.tier-documented svg line { stroke-width: 2.6; }
-.how.tier-published svg line { stroke-dasharray: 7 2; }
-.how.tier-compiled svg line { stroke-dasharray: 4 3; }
-.how.tier-tradition svg line { stroke-dasharray: 1 4; }
-.how.tier-legend svg line { stroke-dasharray: 1 6; }
-.source-detail { margin: 0 0 8px; padding: 10px 12px; background: var(--card); border-radius: 4px; font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
+/* the tier word steps back from the title it introduces */
+.source-btn .how, .no-source .how { color: var(--ink-faint); }
+.how { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 15px; white-space: nowrap; }
+.how svg line { stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; }
+.how.tier-documented svg line { stroke-width: 3; }
+.how.tier-published svg line { stroke-dasharray: 10 3; }
+.how.tier-compiled svg line { stroke-dasharray: 6 4.5; }
+.how.tier-tradition svg line { stroke-dasharray: .5 5; }
+.how.tier-legend svg line { stroke-dasharray: .5 8.5; }
+.source-detail { margin: 0 0 8px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--rule); border-radius: var(--radius); font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
 .source-detail q { font-style: italic; }
-.uncited { font-size: 14px; color: var(--ink-faint); font-style: italic; }
+.uncited { font-size: 15px; color: var(--ink-faint); font-style: italic; }
 .linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .disagree .fact-what { color: var(--ink-soft); }
 /* a disagreeing version, directly under the fact it contests */
 .versions { margin-top: 12px; }
-.versions-lede, .version-what, .version .fact-note { margin-left: calc(var(--kind-w) + 12px); }
-.versions-lede { display: flex; gap: 8px; align-items: center; margin-top: 0; margin-bottom: 0; font-size: 15px; color: var(--ink-soft); }
-.versions-lede .icon { color: var(--ink-soft); }
+.version-what, .version .fact-note { margin-left: calc(var(--kind-w) + 12px); }
+.version-what .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--ink-soft); }
+.version .sources { margin-left: calc(var(--kind-w) + 12px); }
 .version { margin-top: 6px; }
 .version-what { margin-top: 0; margin-bottom: 0; font-size: 17px; color: var(--ink-soft); }
+.kin .sources, .kin-alt .sources { margin-left: calc(var(--kind-w) + 12px); }
 .family { list-style: none; padding: 0; margin: 0; }
 /* rows 44px apart, so each name's 44px target meets the next without overlapping it */
-.family > li { padding: 8px 0; border-top: 1px solid var(--rule); }
-.family > li:first-child { border-top: 0; padding-top: 0; }
-.family .role { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
-.family .who { font-size: 18px; }
+.family > li { padding: 6px 0; }
+.family > li:first-child { padding-top: 0; }
+.family .role { font-size: 15px; color: var(--ink-soft); }
+.family .who { font-size: 17px; }
 /* a name to open: underlined text in the line, its target grown to 44px tall by padding that a
    matching negative margin takes back, so the line keeps its own height and rhythm */
 .namebtn {
@@ -369,20 +444,21 @@ button { cursor: pointer; }
 }
 .pane .namebtn:focus-visible { outline-offset: -4px; }
 @media (hover: hover) { .namebtn:hover { text-decoration-color: var(--accent); } }
-.family .who small { display: block; font-size: 14px; color: var(--ink-soft); }
+.family .who small { display: block; font-size: 15px; color: var(--ink-soft); }
 /* another possible parent, directly under the parent it would replace */
 .kin-alt { margin-top: 2px; }
 .kin-alt-what { margin: 0 0 0 calc(var(--kind-w) + 12px); font-size: 17px; color: var(--ink-soft); }
-.kin-alt-what small { display: block; font-size: 14px; }
+.kin-alt-what .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--cut); }
+.kin-alt-what small { display: block; font-size: 15px; }
 .family li.alt .namebtn, .kin-alt .namebtn { color: var(--ink-soft); }
-.story h4 { margin: 14px 0 4px; font-size: 18px; font-weight: 650; }
+.story h4 { margin: 14px 0 4px; font-size: 17px; font-weight: 650; }
 /* about 70 characters a line (ch measures a "0", which runs wide for prose) */
 .story p { margin: 0 0 10px; font-size: 17px; max-width: 32em; }
-.story .by { font-size: 14px; color: var(--ink-soft); }
+.story .by { font-size: 15px; color: var(--ink-soft); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
-.thumb { display: grid; gap: 6px; padding: 0; background: none; border: 0; text-align: left; font-size: 14px; line-height: 1.35; color: var(--ink); }
-.thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
-@media (hover: hover) { .thumb:hover img { border-color: var(--accent); } }
+.thumb { display: grid; gap: 6px; padding: 0; background: none; border: 0; text-align: left; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+@media (hover: hover) { .thumb:hover img { border-color: var(--ink-soft); } }
 .muted { color: var(--ink-soft); }
 /* no word left alone on a last line in the panel and guide */
 .pane p, .pane li, .setting-text { text-wrap: pretty; }
@@ -414,7 +490,7 @@ button { cursor: pointer; }
 .lb-text h3 { margin: 0 52px 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 27px; line-height: 1.15; }
 .lb-text p { font-size: 16px; }
 .toggle { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; margin: 4px 0; cursor: pointer; }
-.toggle input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--slate-700); }
+.toggle input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--ink-soft); }
 .transcription { margin-top: 14px; padding: 12px 14px; background: var(--card); border-radius: 4px; }
 .tx-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 8px; font-size: 15px; }
 .tx-title { font-weight: 650; }
@@ -436,7 +512,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide ul { padding-left: 20px; margin: 0; }
 .guide li { margin: 7px 0; }
 .guide .key-list { list-style: none; padding: 0; }
-.guide .key-list li { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: baseline; }
+.guide .key-list li { display: grid; grid-template-columns: 124px 1fr; gap: 12px; align-items: baseline; }
 .guide .key-list li svg { align-self: center; }
 /* the key's three groups: lines, plates, marks */
 .guide h4 { margin: 22px 0 4px; font-size: 17px; font-weight: 650; }
@@ -449,7 +525,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .guide .key-list.plates li { align-items: center; margin: 6px 0; }
 /* the marks found on and beside the plates, drawn as they appear */
 .key-mark { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); }
-.key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); color: var(--cut); font-size: 14px; font-weight: 650; white-space: nowrap; }
+.key-mark.pill { padding: 2px 9px; border-radius: 99px; background: var(--slate-950); border: 1px solid var(--stone-edge); color: var(--cut); font-size: 15px; font-weight: 650; white-space: nowrap; }
 .key-mark.society { gap: 5px; padding: 0 3px; }
 .society-name .society-mark-icon { display: inline-block; vertical-align: -1px; }
 .society-name .nowrap { white-space: nowrap; }
@@ -457,7 +533,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 /* a setting is a row of its own, the whole of it a target: box (or menu), its name, what it does */
 .settings { border-top: 1px solid var(--rule); }
 .setting { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; align-items: start; min-height: 44px; padding: 14px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
-.setting input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--slate-700); cursor: pointer; }
+.setting input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
 .setting-text { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
 .setting-text strong { display: block; font-size: 17px; font-weight: 650; color: var(--ink); }
 .setting-pick { grid-template-columns: 1fr; row-gap: 8px; }
@@ -495,6 +571,8 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .pane.titled .sheet-grabber::before { transform: translateY(-19px); }
   .pane .pane-title { top: 6px; height: auto; line-height: 36px; }
   .sheet-grabber:active { cursor: grabbing; }
+  .pane-band .band-era { display: none; }
+  .pane-head .era-inline { display: inline; }
   .pane.dragging { transition: none; }
   .lightbox-inner { grid-template-columns: 1fr; }
   /* the page and its tools stay pinned at the top while the words scroll beneath */
@@ -527,14 +605,13 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .brand .oak-mark { width: 26px; height: 26px; }
   .hbtn { padding: 0 10px; }
   .guide-btn .icon { display: none; }
-  .pane-head h2 { font-size: 31px; }
+  .pane-head h2 { font-size: 28px; }
   .pane { --pane-pad-top: 18px; --pane-pad-x: 18px; }
   .pane-body { padding-bottom: 48px; }
   .fact-line { grid-template-columns: 1fr; gap: 0; }
-  .fact-note, .versions-lede, .version-what, .version .fact-note, .kin-alt-what { margin-left: 0; }
-  /* one column: how sure (line and word) on a line of its own, the source beneath */
-  .source-btn, .no-source { grid-template-columns: 1fr; row-gap: 1px; padding: 4px 0; }
-  .source > .source-detail { margin-left: 0; }
+  .fact-note, .version-what, .version .fact-note, .kin-alt-what { margin-left: 0; }
+  /* one column: the sources sit flush under the fact */
+  .sources, .version .sources, .kin .sources, .kin-alt .sources { margin-left: 0; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 14px; }
@@ -552,7 +629,7 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .search { order: 0; flex: 1 1 220px; min-width: 150px; max-width: 420px; margin-left: auto; }
   .controls { display: flex; margin-left: 0; gap: 0; }
   .pane { --pane-sticky-h: 56px; --close-top: 6px; --pane-pad-top: 16px; }
-  .pane-head h2 { font-size: 31px; }
+  .pane-head h2 { font-size: 28px; }
   /* the document keeps its page beside the words and the whole page fits the dialog's height;
      the words scroll on their own, so the page and the close stay in view */
   .lightbox-inner { overflow: hidden; }

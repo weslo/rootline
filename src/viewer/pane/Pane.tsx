@@ -1,9 +1,12 @@
-import { type ReactElement, type RefObject, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactElement, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BundleCitation, BundleClaim, BundlePerson, BundleRelationship } from '../../schema/bundle';
 import type { Tier } from '../../schema/records';
 import { citedRegion, type Indexed, KIND_LABEL, lifeSpan, TIER_HELP, TIER_LABEL, TIER_RANK } from '../lib/data';
-import { CloseIcon, DisagreeIcon, PageIcon } from '../lib/icons';
+import { eraYears } from '../scene/Scene';
+import { eraYear, faceId, Medal } from '../lib/faces';
+import { CloseIcon, DisagreeIcon, ExternalIcon, PageIcon } from '../lib/icons';
 import { SocietyMark, societyIndex } from '../lib/marks';
+import { wikipediaLink } from '../lib/wiki';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
 
@@ -102,6 +105,11 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: P
   const role = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Mother' : data.people.get(id)?.sex === 'M' ? 'Father' : 'Parent');
   const spouseRole = (id: string) => (data.people.get(id)?.sex === 'F' ? 'Wife' : data.people.get(id)?.sex === 'M' ? 'Husband' : 'Spouse');
   const parents = parentRows(parentRels, role);
+  const wiki = wikipediaLink(p.identifiers);
+  // how the person is known, when it is less than a record or a tree: the plate's dotted ring, in words
+  const toldWord = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'family tradition' : '';
+  // said once: not when the era is already called that ("Legend")
+  const told = toldWord && !era?.label.toLowerCase().includes(p.tier) ? `Known only from ${toldWord}` : '';
   const name = (id: string) => (
     <button className="namebtn" onClick={() => onSelect(id)}>{data.people.get(id)?.name ?? id}</button>
   );
@@ -117,19 +125,33 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: P
       </div>
       <div className="pane-body">
         <header className="pane-head">
-          <h2 ref={headRef} tabIndex={-1} className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
-          {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
-          {(lifeSpan(p) || era) && (
-            <div className="life">
-              {lifeSpan(p)}
-              {era && <span className="era-note">{lifeSpan(p) ? ' · ' : ''}{era.label}</span>}
+          <div className="head-row">
+            {/* the face from the plate, larger: the same person at a glance */}
+            <Medal face={faceId(p, era ? eraYear(era.from, era.to) : undefined)} size={68} tier={p.tier} className="head-medal" />
+            <div className="head-text">
+              <h2 ref={headRef} tabIndex={-1} className={p.placeholder ? 'placeholder' : ''}>{p.name}</h2>
+              {/* the era is in the band above; on a sheet, where the band is the handle, here */}
+              {(lifeSpan(p) || era) && (
+                <div className="life">
+                  {lifeSpan(p)}
+                  {era && <span className="era-inline">{lifeSpan(p) ? ' · ' : ''}{era.label}</span>}
+                </div>
+              )}
+              {p.otherNames.length > 0 && <div className="aka">Also written {p.otherNames.join(', ')}</div>}
+              {told && <div className="aka">{told}</div>}
+              {p.living && (
+                <div className="living-note">
+                  Living: only the year of birth is shown.
+                  {data.b.meta.audience === 'family' ? ' Only family can see this.' : ''}
+                </div>
+              )}
             </div>
-          )}
-          {p.living && (
-            <div className="living-note">
-              Living, so dates show only the year and the birthplace is left out.
-              {data.b.meta.audience === 'family' ? ' Only family can see this.' : ''}
-            </div>
+          </div>
+          {wiki && (
+            <a className="wiki-link" href={wiki.url} target="_blank" rel="noopener noreferrer" title={wiki.title} aria-label={`${wiki.title}, on Wikipedia (opens in a new tab)`}>
+              Read on Wikipedia
+              <ExternalIcon size={18} />
+            </a>
           )}
           {badges.length > 0 && (
             <div className="badges">
@@ -153,7 +175,10 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: P
           {preferred.length === 0 && <p className="muted">No dates or places are recorded for this person yet.</p>}
           {shared.length > 0 && (
             <div className="shared-sources">
-              <p className="lede">Every fact below is in {shared.length === 1 ? 'this source' : 'these sources'}:</p>
+              <p className="lede">
+                Every fact below is in {shared.length === 1 ? 'this source' : 'these sources'}
+                {preferred.some((c) => ownCites(c).length) ? ', and some in others too' : ''}:
+              </p>
               <ul className="sources">
                 {shared.map((id) => (
                   <Source key={id} cit={{ sourceId: id }} tier={data.sources.get(id)?.tier ?? preferred[0].tier} data={data} onOpenMedia={onOpenMedia} personId={p.id} />
@@ -199,6 +224,7 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: P
                 {others.map((o) => (
                   <div key={o.id} className="kin-alt">
                     <p className="kin-alt-what">
+                      <DisagreeIcon size={18} />
                       or possibly: {name(o.a)}
                       {o.status === 'disputed' && ' (disputed)'}
                       {o.qualifier !== 'biological' && <small>{o.qualifier}</small>}
@@ -337,8 +363,8 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
   }, [paneRef, headRef]);
   // a new person starts at the top, name in view; the panel may reset its scroll and come back
   // down within one frame, which the observer would never see as a change, so it is asked to
-  // report afresh
-  useEffect(() => {
+  // report afresh. Before paint, so the band never shows the last person's name over this one's
+  useLayoutEffect(() => {
     setTitled(false);
     reobserve.current();
   }, [personId]);
@@ -349,17 +375,17 @@ function useBandTitle(paneRef: RefObject<HTMLElement | null>, headRef: RefObject
   return titled;
 }
 
-/** The head of the panel: a plain sample of the person's layer of stone. */
+/** The head of the panel: the person's layer of stone, and its name cut into it. */
 function EraBand({ era }: { era?: PaneEra }) {
+  const years = era ? eraYears(era.from, era.to) : '';
   return (
-    <div className="pane-band" style={{ background: era ? `var(--stratum-${era.stratum})` : undefined }}>
-      <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 440 84">
-        <path d="M0,18 C120,14 260,24 440,17" stroke="#fff" strokeOpacity=".06" fill="none" />
-        <path d="M0,47 C160,52 300,41 440,48" stroke="#fff" strokeOpacity=".045" fill="none" />
-        <path d="M60,70 C200,67 330,74 440,69" stroke="#fff" strokeOpacity=".05" fill="none" />
-        <rect width="440" height="84" fill="url(#face-grad)" />
-        <line x1="0" x2="440" y1="83.5" y2="83.5" stroke="#000" strokeOpacity=".35" />
-      </svg>
+    <div className="pane-band" style={era ? ({ '--band': `var(--stratum-${era.stratum})` } as CSSProperties) : undefined}>
+      {era && (
+        <p className="band-era" aria-hidden="true">
+          <b>{era.label}</b>
+          {years && <span>{years}</span>}
+        </p>
+      )}
     </div>
   );
 }
@@ -397,33 +423,69 @@ function RelEvidence({ rel, data, personId, onOpenMedia }: { rel: BundleRelation
     .map((id) => data.claims.get(id))
     .filter((c): c is BundleClaim => !!c)
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier]);
-  const cites = claims.flatMap((c) => c.citations.map((x) => ({ c, x })));
+  const cites = claims.flatMap((c) => c.citations.map((x) => ({ x, tier: c.tier })));
   const notes = claims.flatMap((c) => [c.qualifierNote, c.note]).filter(Boolean);
   return (
     <>
       {notes.length > 0 && <div className="fact-note">{notes.join(' ')}</div>}
-      <ul className="sources">
-        {cites.map(({ c, x }, i) => (
-          <Source key={i} cit={x} tier={c.tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
-        ))}
-        {!cites.length && <NoSource tier={rel.tier} />}
-      </ul>
+      <Sources cites={cites} data={data} onOpenMedia={onOpenMedia} personId={personId} fallbackTier={rel.tier} />
     </>
   );
 }
 
-function TierLine() {
+export function TierLine() {
   return (
-    <svg width="22" height="8" aria-hidden="true">
-      <line x1="1" x2="21" y1="4" y2="4" />
+    <svg width="32" height="8" aria-hidden="true">
+      <line x1="1.5" x2="30.5" y1="4" y2="4" />
     </svg>
+  );
+}
+
+/**
+ * A fact's sources, quietly: one source is its own line; several are one line, the
+ * surest tier and how many, that opens to the list. A fact told only by sources that
+ * disagree with it or are less sure keeps them all in view.
+ */
+function Sources({ cites, data, onOpenMedia, personId, fallbackTier }: {
+  cites: Cite[];
+  data: Indexed;
+  onOpenMedia: (id: string, region?: string) => void;
+  personId: string;
+  fallbackTier: Tier;
+}) {
+  const [open, setOpen] = useState(false);
+  // a record, a publication or a page to see is worth its line; a family tree's file, said
+  // under every fact, is not: it waits one tap down with the rest
+  const worth = (c: Cite) => c.tier === 'documented' || c.tier === 'published' || !!c.x.mediaId || !!data.sources.get(c.x.sourceId)?.media?.length;
+  if (cites.length > 0 && !open && (cites.length > 1 || !worth(cites[0]))) {
+    const best = cites.reduce((a, c) => (TIER_RANK[c.tier] < TIER_RANK[a.tier] ? c : a)).tier;
+    return (
+      <ul className="sources">
+        <li className="source">
+          <button className="source-btn" onClick={() => setOpen(true)} aria-expanded={false}>
+            <TierTag tier={best} />
+            <span className="s-text">
+              <span className="s-title">{cites.length === 1 ? '1 source' : `${cites.length} sources`}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    );
+  }
+  return (
+    <ul className="sources">
+      {cites.map(({ x, tier }, i) => (
+        <Source key={i} cit={x} tier={tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
+      ))}
+      {!cites.length && <NoSource tier={fallbackTier} />}
+    </ul>
   );
 }
 
 /** How sure a source is: the line it would draw on the stone, and the word. */
 function TierTag({ tier }: { tier: Tier }) {
   return (
-    <span className={`how tier-${tier}`} title={`${TIER_HELP[tier]}.`}>
+    <span className={`how tier-${tier}`}>
       <TierLine />
       {TIER_LABEL[tier]}
     </span>
@@ -493,14 +555,7 @@ function Fact({ c, cites, sharedOnly, sharedTiers = [], data, onOpenMedia, onSel
         </span>
       </div>
       {(c.note || c.qualifierNote) && <div className="fact-note">{[c.qualifierNote, c.note].filter(Boolean).join(' ')}</div>}
-      {(cites.length > 0 || !sharedOnly) && (
-        <ul className="sources">
-          {cites.map(({ x, tier }, i) => (
-            <Source key={i} cit={x} tier={tier} data={data} onOpenMedia={onOpenMedia} personId={personId} />
-          ))}
-          {!cites.length && <NoSource tier={c.tier} />}
-        </ul>
-      )}
+      {(cites.length > 0 || !sharedOnly) && <Sources cites={cites} data={data} onOpenMedia={onOpenMedia} personId={personId} fallbackTier={c.tier} />}
       {/* told only by the source above, but held less sure (or surer) than that source on its own */}
       {!cites.length && sharedOnly && !sharedTiers.includes(c.tier) && (
         <ul className="sources">
@@ -512,13 +567,12 @@ function Fact({ c, cites, sharedOnly, sharedTiers = [], data, onOpenMedia, onSel
       )}
       {versions.length > 0 && (
         <div className="versions">
-          <p className="versions-lede">
-            <DisagreeIcon size={18} />
-            The sources disagree here. Every version is kept.
-          </p>
           {versions.map((v) => (
             <div key={v.id} className="version">
               <p className="version-what">
+                {/* the mark the plate wears where the sources disagree, and the other version */}
+                <DisagreeIcon size={18} />
+                <span className="visually-hidden">The sources disagree. </span>
                 {SAYS[v.tier]} {factText(v, label) || 'something different'}
                 {v.status === 'disputed' ? ' (disputed)' : ''}
               </p>

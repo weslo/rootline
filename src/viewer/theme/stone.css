@@ -4,20 +4,17 @@
 
 /* ---------------------------------------------------------------- how a plate is known */
 /* People known only from family tradition, and from legend, fade toward the mist as
-   their lines do: a greyer, cooler face, a lighter seat, softer ink, and the word on
-   the plate. Every letter keeps 4.5:1 or better on its face: on tradition's #dcdad3
-   ink is 11.5:1 and Soft Ink 5.4:1; on legend's #cfd0cb Soft Ink is 4.9:1. */
-.person.tier-tradition:not(.ghost) .card-bg { fill: #dcdad3; stroke: color-mix(in srgb, var(--stone-edge) 70%, var(--mist)); }
-.person.tier-tradition:not(.ghost) .card-shadow { fill-opacity: .7; }
-.person.tier-legend:not(.ghost) .card-bg { fill: #cfd0cb; stroke: var(--mist); }
-.person.tier-legend:not(.ghost) .card-shadow { fill-opacity: .4; }
+   their lines do: the granite thins toward the stone behind it (no lighter, so lightness
+   keeps one meaning: what a highlight marks), its seat and edge soften, and the ring
+   round their face is dotted as their line is (tradition dotted, legend sparse dots).
+   No word on the plate: the tooltip, the panel and what is read aloud say it. */
+.person.tier-tradition:not(.ghost) .card-bg { fill: color-mix(in srgb, var(--card) 72%, transparent); stroke: color-mix(in srgb, var(--plate-edge) 70%, transparent); }
+.person.tier-tradition:not(.ghost) .card-shadow { fill-opacity: .5; }
+.person.tier-legend:not(.ghost) .card-bg { fill: color-mix(in srgb, var(--card) 50%, transparent); stroke: color-mix(in srgb, var(--plate-edge) 50%, transparent); }
+.person.tier-legend:not(.ghost) .card-shadow { display: none; }
 .person.tier-legend:not(.ghost) .card-hi { display: none; }
-.person.tier-legend:not(.ghost) .card-name { fill: var(--ink-soft); font-weight: 600; }
-/* 16 tree units, as "×2": 14.4px at the reading-size floor */
-.card-told { font-family: var(--font-text); font-size: 16px; font-style: italic; letter-spacing: .02em; fill: var(--ink-soft); }
-.person.ghost .card-told { fill: var(--cut-dim); }
-/* the "how sure" highlight paints its own faces; the word follows its ink */
-.lens-confidence .person:not(.ghost) .card-told { fill: var(--ink); }
+.person.tier-tradition:not(.ghost) .medal-ring { stroke: var(--tradition); stroke-width: 2px; stroke-linecap: round; stroke-dasharray: .5 4.5; }
+.person.tier-legend:not(.ghost) .medal-ring { stroke: var(--legend); stroke-width: 2px; stroke-linecap: round; stroke-dasharray: .5 8; }
 
 /* ---------------------------------------------------------------- how sure a line is */
 /* Certainty shows in the line: weight, brightness and continuity fall together.
@@ -34,61 +31,47 @@
 .lod-far .link:is(.tier-documented, .tier-published):not(.in-path):not(.ghost) { stroke-width: 2px; }
 
 /* ---------------------------------------------------------------- the "how sure" highlight */
-/* The highlight's fills step only ~1.3:1 apart, so each plate's edge also takes its
-   tier's line, with the same dashes as the links (above): documented solid,
-   published a long dash 14/4, compiled dashed 8/6, tradition dotted 1.5/7, legend
-   sparse dots 1/10. Tiers then read without fine colour judgement. */
-.lens-confidence .person:not(.ghost) .card-bg { stroke: var(--ink); stroke-linecap: round; }
-.lens-confidence .person:not(.ghost).tier-documented .card-bg { stroke-width: 3.2; stroke-dasharray: none; }
-.lens-confidence .person:not(.ghost).tier-published .card-bg { stroke-width: 2; stroke-dasharray: 14 4; }
-/* and the highlight's key swatch for Published, a plate edge drawn the same way */
-.lens-key .sw-published { stroke-dasharray: 14 4; }
-.lens-confidence .person:not(.ghost).tier-compiled .card-bg { stroke-width: 2.4; stroke-dasharray: 8 6; }
-.lens-confidence .person:not(.ghost).tier-tradition .card-bg { stroke-width: 2.8; stroke-dasharray: 1.5 7; }
-.lens-confidence .person:not(.ghost).tier-legend .card-bg { stroke-width: 2.8; stroke-dasharray: 1 10; }
+/* The highlight's fills step only ~1.3:1 apart, so the ring round each face also takes
+   its tier's line, with the dashes of the links (above): documented solid, published
+   a long dash, compiled dashed, tradition dotted, legend sparse dots. Plate edges stay
+   solid: a dashed plate edge means another possible parent. */
+.lens-confidence .person:not(.ghost) .medal-ring { stroke: var(--ink); stroke-width: 2.5px; stroke-linecap: round; }
+.lens-confidence .person:not(.ghost).tier-documented .medal-ring { stroke-width: 3px; stroke-dasharray: none; }
+.lens-confidence .person:not(.ghost).tier-published .medal-ring { stroke-dasharray: 9 3; }
+.lens-confidence .person:not(.ghost).tier-compiled .medal-ring { stroke-dasharray: 5 4; }
+.lens-confidence .person:not(.ghost).tier-tradition .medal-ring { stroke-dasharray: .5 5; }
+.lens-confidence .person:not(.ghost).tier-legend .medal-ring { stroke-dasharray: .5 9; }
 
 /* ---------------------------------------------------------------- a highlight's unmarked plates */
 /* Under "documents" and "societies" the people not marked step back, but stay whole,
-   tappable and readable: no more fading the whole plate to 30% (its name fell to
-   ~2.5:1). The face turns to unlit stone (Limestone half into Edge Slate), its seat
-   and edge soften, and every letter on it goes to full ink, 5.3:1 on that face. A
-   repeat plate (already see-through) keeps its face and sets its letters in Dim Cut,
-   4.5:1 or better on every stratum. */
+   tappable and readable: the granite goes see-through to the slate behind, its seat
+   and edge soften, its letters go to Dim Cut (4.5:1 or better on every stratum) and
+   its face recedes into its medallion. */
 .scene:is(.lens-documents, .lens-badges) .person { opacity: 1; }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-bg {
-  fill: color-mix(in srgb, var(--card) 50%, var(--slate-700)); stroke: color-mix(in srgb, var(--stone-edge) 45%, var(--slate-700));
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .card-bg {
+  fill: color-mix(in srgb, var(--card) 30%, transparent); stroke: color-mix(in srgb, var(--stone-edge) 70%, transparent);
 }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-shadow { fill-opacity: .45; }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-hi { display: none; }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) :is(.card-name, .card-dates, .card-told) { fill: var(--ink); }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .badge-conflict :is(.bg, .mark) { stroke: var(--ink); }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.ghost):not(.selected):not(.in-path) .card-thumb { opacity: .5; }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges).ghost:not(.selected):not(.in-path) .card-bg { stroke-opacity: .55; }
-/* far out, where plates are dots, the unmarked dots fade */
-.lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .dot { opacity: .35; }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges).ghost:not(.selected):not(.in-path) :is(.card-name, .card-dates, .card-told) { fill: var(--cut-dim); }
-/* the highlight's key shows "No document yet" as such a plate */
-.lens-key .sw-faded { opacity: 1; background: color-mix(in srgb, var(--card) 50%, var(--slate-700)); border-color: color-mix(in srgb, var(--stone-edge) 45%, var(--slate-700)); }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .card-shadow { display: none; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) :is(.card-name, .card-dates) { fill: var(--cut-dim); }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .card-hi { display: none; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .badge-conflict :is(.bg, .mark) { stroke: var(--cut-dim); }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal use { opacity: .4; }
+/* far out, where plates are faces, the unmarked faces fade */
+.lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal { opacity: .35; }
+/* the highlight's key shows "None yet" as such a plate */
+.lens-key .sw-faded { opacity: 1; background: color-mix(in srgb, var(--card) 30%, transparent); border-color: var(--stone-edge); }
 /* the opened person and the gold line never step back under a highlight (base.css dims
    every line under "documents", and all but the surest under "how sure") */
 .scene.scene .links .link.in-path { opacity: 1; }
 
-/* ---------------------------------------------------------------- gold: the line and the opened person */
+/* ---------------------------------------------------------------- gold: the opened person and the line to them */
 /* Written as `.scene.scene …` so the gold also holds under a highlight, whose rules
-   in base.css reach (0,5,0); a lens may dim or dash a plate, never un-gild it. */
-.scene.scene .person.in-path .card-bg { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: none; }
-.scene.scene .person.selected .card-bg { stroke: var(--gold); stroke-width: 4; stroke-dasharray: none; }
-/* "you are here" on the gold line: the opened plate carries the heavier 4.5px edge, a
-   faint gilt face and stands a little proud of its seat, so it reads apart from the
-   2.5px path plates around it at a glance. The tint keeps ink at 12:1 and Soft Ink
-   at 5.7:1 on the face. */
-.scene.scene .person.selected.in-path .card-bg { stroke-width: 4.5; fill: color-mix(in srgb, var(--gold) 16%, var(--card)); }
-.scene.scene .person.selected.in-path .lift { transform: translateY(-3px); }
-/* the seat stays where it was, so the lift shows as a deeper shadow */
-.scene .person.selected.in-path .card-shadow { transform: translateY(3px); }
-/* and a fine gold setting just outside it: a ring only the opened person wears */
-.card-ring { display: none; fill: none; stroke: var(--gold); stroke-width: 1.75; pointer-events: none; }
-.scene .person.selected.in-path .card-ring { display: block; }
+   in base.css reach (0,5,0); a lens may dim or dash a plate, never un-gild it. Two
+   kinds, not two weights: the person opened wears a gold edge and a gold ring round
+   their face; the people along the line to the one pointed at wear
+   the gold ring alone. */
+.scene.scene .person.selected .card-bg { stroke: var(--gold); stroke-width: 3; stroke-dasharray: none; }
+.scene.scene .person:is(.selected, .in-path) .medal-ring { stroke: var(--gold); stroke-width: 2.5px; stroke-dasharray: none; }
 
 /* ---------------------------------------------------------------- era names */
 /* Scene.tsx places each name where it covers nothing: the left edge, else the right
@@ -115,10 +98,10 @@
 
 
 /* ---------------------------------------------------------------- society marks */
-/* each society a shape in its colour (lib/marks.tsx), set off from the plate's face by
-   a hairline of Stone Edge (base.css rings every circle in a badge; this holds for all
-   the shapes, and for a ring's two edges) */
-.badge-tag .society-mark :is(.sm-shape, .sm-ring-edge) { stroke: var(--stone-edge); }
+/* each society a shape in its colour (lib/marks.tsx), set off from the dark granite by
+   an edge of Cut Stone (base.css rings every circle in a badge; this holds for all the
+   shapes, and for a ring's two edges), so each mark holds 3:1 against the plate */
+.badge-tag .society-mark :is(.sm-shape, .sm-ring-edge) { stroke: var(--cut); stroke-width: 1.5; }
 .badge-tag .society-mark .sm-ring-edge { stroke-width: 4; }
 .badge-tag .society-mark .sm-ring-band { stroke-width: 2; }
 

@@ -1,7 +1,8 @@
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_HELP, TIER_LABEL } from './lib/data';
+import { eraYear, faceId, Medal } from './lib/faces';
 import { kinship } from './lib/kin';
 import { BookIcon, OakMark, SearchIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
@@ -10,13 +11,13 @@ import { setHash, useHash } from './lib/router';
 import { safeStorage } from './lib/safeStorage';
 import { hasYear, matchReason, peopleSearch } from './lib/search';
 import { Lightbox } from './pane/Lightbox';
-import { Pane } from './pane/Pane';
+import { Pane, TierLine } from './pane/Pane';
 import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
 import { Guide, LineSample } from './pane/Guide';
 
-/** Name plates: wide and short on big screens; narrower and taller below 900px,
- *  so the first person and two generations fit an iPad at full reading size. */
-const PLATE = { wide: { w: 236, h: 92 }, narrow: { w: 192, h: 118 } };
+/** Name plates, a face at the left end: a pill on big screens; below 900px narrower
+ *  and taller (three lines of name), so more of the family fits an iPad at reading size. */
+const PLATE = { wide: { w: 260, h: 80 }, narrow: { w: 248, h: 96 } };
 
 function useMediaQuery(query: string) {
   const q = typeof window !== 'undefined' ? window.matchMedia(query) : undefined;
@@ -116,11 +117,12 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
       </p>
       <ul>
         {lens === 'confidence' &&
-          // each swatch is a small plate with the same edge as the stone draws under this highlight
+          // each swatch is a small plate whose face ring is drawn as the stone draws it under this highlight
           (['documented', 'published', 'compiled', 'tradition', 'legend'] as const).map((t) => (
             <li key={t}>
-              <svg className="sw-plate" width="30" height="19" aria-hidden="true">
-                <rect className={`sw-r sw-${t}`} x="2" y="2" width="26" height="15" rx="3" />
+              <svg className={`sw-plate sw-${t}`} width="34" height="20" aria-hidden="true">
+                <rect className="sw-r" x="1" y="1" width="32" height="18" rx="5" />
+                <circle className="sw-ring" cx="10" cy="10" r="6" />
               </svg>
               {TIER_LABEL[t]}
             </li>
@@ -161,28 +163,60 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
 }
 
 /**
- * A note about what the pointer is on: centred above it (`top`), or below it (`below`)
- * when there is no room above, and always wholly inside the window.
+ * A note about what the pointer is on: centred above it (`top`) or below it (`below`),
+ * on the side asked for (`prefer`) where there is room, and always wholly inside the
+ * window. `side` sets it beside the point instead, right of it where there is room:
+ * a line's note sits off the line rather than on it.
  */
-function Tooltip({ x, top, below, children }: { x: number; top: number; below: number; children: ReactNode }) {
+function Tooltip({ x, top, below, prefer = 'above', side, reach = 18, children }: {
+  x: number;
+  top: number;
+  below: number;
+  prefer?: 'above' | 'below';
+  side?: boolean;
+  /** how far either side of x the thing pointed at reaches, for a note set beside it */
+  reach?: number;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ dx: 0, flip: false });
+  const [at, setAt] = useState<{ left: number; top: number; caret: string; cx: number } | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const m = 8;
+    const gap = 12;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    const left = x - w / 2;
-    const dx = left < m ? m - left : left + w > window.innerWidth - m ? window.innerWidth - m - (left + w) : 0;
-    const flip = top - 12 - h < m && below + 12 + h <= window.innerHeight - m;
-    setFit((f) => (f.dx === dx && f.flip === flip ? f : { dx, flip }));
+    // the open stone: left of a side panel, which a note never covers
+    const pane = sidePanel() ? document.querySelector('.pane')?.getBoundingClientRect() : undefined;
+    const W = pane ? pane.left : window.innerWidth;
+    const H = window.innerHeight;
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    const beside = () => {
+      const right = x + reach + gap;
+      const onRight = right + w <= W - m;
+      return { left: onRight ? right : Math.max(m, x - reach - gap - w), top: clamp((top + below) / 2 - h / 2, m, H - m - h), caret: onRight ? 'left' : 'right', cx: 0 };
+    };
+    let next: { left: number; top: number; caret: string; cx: number };
+    if (side) next = beside();
+    else {
+      const fitsAbove = top - gap - h >= m;
+      const fitsBelow = below + gap + h <= H - m;
+      const ok = prefer === 'above' ? fitsAbove : fitsBelow;
+      // the side asked for, else beside the plate, never over the line it would cover
+      if (!ok) next = beside();
+      else {
+        const left = clamp(x - w / 2, m, W - m - w);
+        next = { left, top: prefer === 'above' ? top - gap - h : below + gap, caret: prefer === 'above' ? 'down' : 'up', cx: clamp(x - left, 14, w - 14) };
+      }
+    }
+    setAt((a) => (a && a.left === next.left && a.top === next.top && a.caret === next.caret && a.cx === next.cx ? a : next));
   });
   return (
     <div
       ref={ref}
-      className="tooltip"
-      style={{ left: x + fit.dx, top: fit.flip ? below : top, transform: fit.flip ? 'translate(-50%, 12px)' : undefined }}
+      className={`tooltip caret-${at?.caret ?? 'down'}`}
+      style={{ left: at?.left ?? -9999, top: at?.top ?? 0, transform: 'none', '--cx': `${at?.cx ?? 0}px` } as CSSProperties}
     >
       {children}
     </div>
@@ -196,16 +230,17 @@ function LineTip({ link, data }: { link: LayoutLink; data: Indexed }) {
   const role = parent?.sex === 'F' ? 'mother' : parent?.sex === 'M' ? 'father' : 'parent';
   return (
     <>
+      {/* whom it joins, then what kind of line it is (the one heading) and what that means */}
+      <p className="t-joins">
+        {parent?.name}, {link.rel.status !== 'preferred' ? 'possibly the ' : ''}
+        {role}{link.rel.qualifier !== 'biological' ? ` (${link.rel.qualifier})` : ''} of {child?.name}
+      </p>
       <div className="t-line">
         <LineSample cls={`link tier-${link.tier}${link.ghost ? ' ghost' : ''}`} />
         <span className="t-line-kind">{TIER_LABEL[link.tier]}{link.ghost ? ', another version' : ''}</span>
       </div>
       <p className="t-help">
         {TIER_HELP[link.tier]}.{link.ghost ? ' A faint, dashed line leads to other possible parents.' : ''}
-      </p>
-      <p className="t-joins">
-        {parent?.name}, {link.rel.status !== 'preferred' ? 'possibly the ' : ''}
-        {role}{link.rel.qualifier !== 'biological' ? ` (${link.rel.qualifier})` : ''} of {child?.name}
       </p>
     </>
   );
@@ -250,6 +285,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     window.addEventListener('pointerdown', on, true);
     return () => window.removeEventListener('pointerdown', on, true);
   }, []);
+  /** the person a finger last tapped to preview (see onSelect on the Scene) */
+  const tapped = useRef<string | null>(null);
   /** the person just opened from the tree itself: the view keeps the reader's zoom */
   const fromTree = useRef<string | null>(null);
 
@@ -457,12 +494,22 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     void sceneRef.current?.fit(group.length ? group : [first], { maxK: 0.95, pad: 60 });
   };
   const nBands = layout.bands.length;
+  /** a person's face, from their birth year or their era's (lib/faces.tsx) */
+  const faceOf = (p: BundlePerson) => {
+    const n = layout.byId.get(p.id);
+    const era = n ? layout.bands[n.eraIndex]?.era : undefined;
+    return faceId(p, era ? eraYear(era.from, era.to) : undefined);
+  };
   const eraOf = (id: string) => {
     const n = layout.byId.get(id);
     const band = n ? layout.bands[n.eraIndex] : undefined;
     if (!band) return undefined;
     return { label: band.era.label, from: band.era.from, to: band.era.to, stratum: nBands <= 1 ? 0 : Math.round((band.index * 9) / (nBands - 1)) };
   };
+  // a tap preview belongs to the person open when it was made
+  useEffect(() => {
+    tapped.current = null;
+  }, [selectedId]);
   // a tooltip names the plate it was opened over, where it was: once the plates move
   // (other possible parents shown or hidden) or the view does, it would point at the wrong place
   useEffect(() => setHover((h) => (h.id || h.link ? {} : h)), [layout]);
@@ -476,10 +523,21 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const tipReach = hp ? (hp.k <= FAR_K ? 18 : (CARD_H / 2) * hp.k) : 0;
 
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
+  /** how many different sources tell of a person (not how many times they are cited) */
+  const sourcesOf = (p: BundlePerson) => new Set(p.claimIds.flatMap((id) => data.claims.get(id)?.citations.map((c) => c.sourceId) ?? [])).size;
+  // with someone open, a person's note goes on the side away from them, off the gold line
+  const sp = selectedId && hover.id && hover.id !== selectedId ? sceneRef.current?.screenPos(selectedId) : null;
+  const tipSide: 'above' | 'below' = sp && hp && sp.y < hp.y ? 'below' : 'above';
+  // up close the plate already shows the face, name and dates: the note says only the rest
+  const far = !!hp && hp.k <= FAR_K;
+  const places = hovered ? [hovered.birth?.place && `born in ${hovered.birth.place}`, hovered.death?.place && `died in ${hovered.death.place}`].filter(Boolean).join(', ') : '';
   return (
     <div
       className={`app${selectedId || guideOpen ? ' has-pane' : ''}${guideOpen ? ' guide-open' : ''}${reducedMotion ? ' reduce-motion' : ''}`}
       onPointerMove={(e) => {
+        pointer.current = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerDown={(e) => {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
     >
@@ -548,10 +606,13 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             <ul className="results" role="listbox" id="search-results" aria-label="People found" onMouseDown={(e) => e.preventDefault()}>
               {results.map((p, i) => (
                 <li key={p.id} id={`search-opt-${i}`} role="option" aria-selected={i === active} className={i === active ? 'active' : undefined} onClick={() => pick(p.id)}>
-                  <span className="r-name">{p.name}</span>
-                  {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
-                  <span className="r-meta">{[shortSpan(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
-                  {kin.get(p.id) && <span className="r-kin kinship">{kin.get(p.id)}</span>}
+                  <Medal face={faceOf(p)} size={36} tier={p.tier} className="r-face" />
+                  <span className="r-text">
+                    <span className="r-name">{p.name}</span>
+                    {/* and why they turned up, when the name doesn't say: "born in Harrowmere", "alive in 1881" */}
+                    <span className="r-meta">{[shortSpan(p), matchReason(p, query)].filter(Boolean).join(' · ')}</span>
+                    {kin.get(p.id) && <span className="r-kin kinship">{kin.get(p.id)}</span>}
+                  </span>
                 </li>
               ))}
               {moreFound > 0 && (
@@ -562,8 +623,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                   className={`r-more${active === results.length ? ' active' : ''}`}
                   onClick={() => setAllFor(query)}
                 >
-                  <span className="r-name">Show all {found.length}</span>
-                  <span className="r-meta">or narrow it down: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</span>
+                  <span className="r-text">
+                    <span className="r-name">Show all {found.length}</span>
+                    <span className="r-meta">or narrow it down: {hasYear(query) ? 'add a name' : 'add a first name or a year'}</span>
+                  </span>
                 </li>
               )}
             </ul>
@@ -638,6 +701,15 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           cardW={CARD_W}
           cardH={CARD_H}
           onSelect={(id) => {
+            // a finger can't point: with someone open, the first tap on anyone else shows the
+            // gold line and how they are related (as pointing does), the second opens them
+            const touch = lastPointer.current ? lastPointer.current !== 'mouse' : window.matchMedia('(pointer: coarse)').matches;
+            if (touch && selectedId && id !== selectedId && tapped.current !== id) {
+              tapped.current = id;
+              setHover({ id });
+              return;
+            }
+            tapped.current = null;
             fromTree.current = id;
             select(id);
           }}
@@ -646,6 +718,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             // a stray tap must never cost the reader their place: on a touch screen bare
             // stone closes nothing; with a mouse it closes the panel
             const touch = lastPointer.current ? lastPointer.current !== 'mouse' : window.matchMedia('(pointer: coarse)').matches;
+            // a tap on bare stone puts away a tapped preview, and nothing more
+            tapped.current = null;
+            setHover((h) => (h.id || h.link ? {} : h));
             if (touch || !selectedId) return;
             go('');
           }}
@@ -678,20 +753,36 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>
 
       {hovered && hp && (
-        <Tooltip x={hp.x} top={hp.y - tipReach} below={hp.y + tipReach}>
-          <div className="t-name">{hovered.name}</div>
-          {lifeSpan(hovered) && <div>{lifeSpan(hovered)}</div>}
-          {(hovered.birth?.place || hovered.death?.place) && <div className="t-meta">{[hovered.birth?.place, hovered.death?.place].filter(Boolean).join(' → ')}</div>}
+        <Tooltip x={hp.x} top={hp.y - tipReach} below={hp.y + tipReach} prefer={tipSide} reach={far ? 18 : (CARD_W / 2) * hp.k}>
+          {far ? (
+            <div className="t-head">
+              <Medal face={faceOf(hovered)} size={44} tier={hovered.tier} />
+              <div>
+                <div className="t-name">{hovered.name}</div>
+                {lifeSpan(hovered) && <div className="t-sub">{lifeSpan(hovered)}</div>}
+              </div>
+            </div>
+          ) : (
+            lifeSpan(hovered) !== shortSpan(hovered) && <div className="t-sub">{lifeSpan(hovered)}</div>
+          )}
           {kin.get(hovered.id) && <div className="t-kin kinship">{kin.get(hovered.id)}</div>}
+          {places && <div className="t-meta">{places.charAt(0).toUpperCase() + places.slice(1)}</div>}
+          {/* how they are known: the line their plate's link is drawn in, and the word */}
           <div className="t-how">
-            {TIER_LABEL[hovered.tier]} · {tierCount(hovered.citationCount)}
-            {hovered.conflicts ? ' · sources disagree' : ''}
+            <span className={`how tier-${hovered.tier}`}><TierLine />{TIER_LABEL[hovered.tier]}</span>
+            {' · '}{tierCount(sourcesOf(hovered))}
+            {hovered.conflicts ? <> · <span className="nowrap">sources disagree</span></> : ''}
           </div>
+          {/* the societies, which the plate marks by shape alone */}
+          {hovered.tags.some((t) => bundle.meta.badges[t]) && (
+            <div className="t-meta">{hovered.tags.filter((t) => bundle.meta.badges[t]).map((t) => bundle.meta.badges[t].label).join(', ')}</div>
+          )}
+          {tapped.current === hovered.id && <div className="t-tap">Tap again to open</div>}
         </Tooltip>
       )}
       {hover.link && !hover.id && (
         // a line says what kind of line it is, as How to read does, and who it joins
-        <Tooltip x={pointer.current.x} top={pointer.current.y - 10} below={pointer.current.y + 10}>
+        <Tooltip x={pointer.current.x} top={pointer.current.y} below={pointer.current.y} side>
           <LineTip link={hover.link} data={data} />
         </Tooltip>
       )}

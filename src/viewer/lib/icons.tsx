@@ -19,6 +19,10 @@ export const SearchIcon = (p: { size?: number }) => (
 export const BookIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z" /><path d="M12 5.5V19" /></Icon>
 );
+/** a link that opens in a new tab */
+export const ExternalIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></Icon>
+);
 export const PageIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></Icon>
 );

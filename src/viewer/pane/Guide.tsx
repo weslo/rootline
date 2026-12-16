@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { Tier } from '../../schema/records';
 import type { Indexed } from '../lib/data';
 import { KIND_LABEL, TIER_HELP, TIER_LABEL } from '../lib/data';
@@ -23,20 +23,25 @@ export function LineSample({ cls }: { cls: string }) {
   );
 }
 
-/** A plate as the stone draws it, small: the scene's own plate classes (face, edge, seat, letters)
- *  on a swatch of slate, so the key can't drift from the tree. `kind` is the plate's state class;
- *  the text is set where the scene sets a name, a date, or the corner word. */
-function PlateSample({ kind, name, dates, told }: { kind: string; name?: string; dates?: string; told?: string }) {
+/** A plate as the stone draws it, small: the scene's own plate classes (face, edge, seat, letters,
+ *  the face in its medallion) on a swatch of slate, so the key can't drift from the tree. `kind`
+ *  is the plate's state class; the text is set where the scene sets a name or a date. */
+function PlateSample({ kind, face = 'face-modern-U', name, dates }: { kind: string; face?: string; name?: string; dates?: string }) {
   return (
-    <svg className="key-plate" width="104" height="52" viewBox="0 0 104 52" aria-hidden="true">
-      <rect className="kp-ground" width="104" height="52" rx="4" />
-      <g className={`person ${kind}`} transform="translate(8 7)">
-        <rect className="card-shadow" y={2} width={88} height={36} rx={6} opacity={0.32} />
-        <rect className="card-bg" width={88} height={36} rx={6} />
-        <line className="card-hi" x1={6} x2={82} y1={1.2} y2={1.2} />
-        {name && <text className="card-name" x={9} y={24} style={{ fontSize: 15 }}>{name}</text>}
-        {dates && <text className="card-dates" x={9} y={23} style={{ fontSize: 14 }}>{dates}</text>}
-        {told && <text className="card-told" x={80} y={23} textAnchor="end">{told}</text>}
+    <svg className="key-plate" width="124" height="52" viewBox="0 0 124 52" aria-hidden="true">
+      <rect className="kp-ground" width="124" height="52" rx="4" />
+      <g className={`person ${kind}`} transform="translate(6 8)">
+        <rect className="card-shadow" y={2} width={112} height={36} rx={7} opacity={0.4} />
+        <rect className="card-bg" width={112} height={36} rx={7} />
+        <g transform="translate(18 18) scale(0.52)">
+          <g className="medal" style={{ '--mx': '0px' } as CSSProperties}>
+            <circle className="medal-bg" r={27} />
+            <use href={`#${face}`} x={-27} y={-27} width={54} height={54} />
+            <circle className="medal-ring" r={27} />
+          </g>
+        </g>
+        {name && <text className="card-name" x={38} y={23.5} style={{ fontSize: 14 }}>{name}</text>}
+        {dates && <text className="card-dates" x={38} y={23.5} style={{ fontSize: 14 }}>{dates}</text>}
       </g>
     </svg>
   );
@@ -121,8 +126,8 @@ export function Guide(props: {
           <ul className="guide-lead">
             <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
-            <li>With someone open, point at anyone else to see the nearest line between the two of them in gold, and how they are related.</li>
-            <li>Point at a line to see what kind of line it is.</li>
+            <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
+            <li>Point at or tap a line to see what kind of line it is.</li>
             <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
         </section>
@@ -149,23 +154,27 @@ export function Guide(props: {
           <h4>Plates</h4>
           <ul className="key-list plates">
             <li>
+              <PlateSample kind="" face="face-georgian-F" />
+              <span><strong>Faces.</strong> Not likenesses: each shows only when someone lived, and whether they were a man or a woman. A plain head, with no hair or hat, means that isn't recorded.</span>
+            </li>
+            <li>
               <PlateSample kind="ghost" name="Name" />
               <span><strong>Another possible parent.</strong> See-through, with a dashed edge.</span>
             </li>
             <li>
-              <PlateSample kind="living" dates="born 1964" />
-              <span><strong>Living.</strong> A brighter stone, and only the year of birth.</span>
+              <PlateSample kind="living" face="face-modern-F" dates="born 1964" />
+              <span><strong>Living.</strong> Only the year of birth is shown.</span>
             </li>
             <li>
               <PlateSample kind="placeholder" name="Unknown" />
               <span><strong>Name not recorded.</strong> A stand-in, set in italics.</span>
             </li>
             <li>
-              <PlateSample kind="tier-legend" told="legend" />
-              <span><strong>Tradition or legend.</strong> The plate says which, and fades toward the mist.</span>
+              <PlateSample kind="tier-legend" face="face-ancient-M" />
+              <span><strong>Tradition or legend.</strong> The plate thins toward the stone behind it, and the ring round the face is dotted, as the line to them is.</span>
             </li>
             <li>
-              <PlateSample kind="" dates="c. 1720 – ?" />
+              <PlateSample kind="" face="face-georgian-M" dates="c. 1720–?" />
               <span><strong>c.</strong> means about, and <strong>?</strong> means not recorded.</span>
             </li>
           </ul>

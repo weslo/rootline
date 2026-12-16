@@ -1,9 +1,10 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { type CSSProperties, memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { type CSSProperties, memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
 import { shortSpan, sidePanel } from '../lib/data';
+import { eraYear, FaceDefs, faceId } from '../lib/faces';
 import { SocietyMarkShape, societyIndex } from '../lib/marks';
 import { fitName } from '../lib/textfit';
 import { type Layout, type LayoutLink, type LayoutNode, linkPath } from '../layout/layout';
@@ -48,7 +49,7 @@ type Box = [number, number, number, number];
 const ERA_FIT = ['', ' era-compact', ' era-compact era-small'];
 
 /** at or below this zoom the plates give way to dots */
-export const FAR_K = 0.42;
+export const FAR_K = 0.75;
 const LOD = [
   { cls: 'lod-far', max: FAR_K },
   { cls: 'lod-mid', max: 1.35 },
@@ -62,14 +63,21 @@ const TOP = 10;
  *  badge hangs above it) and below the bottom one */
 const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
-/** the radius of a far-zoom dot on screen, in pixels, and the least it shrinks to */
-const DOT_PX = 7;
+/** the radius of a far-zoom face on screen, in pixels, and the least it shrinks to */
+const DOT_PX = 20;
 const DOT_MIN_PX = 4;
-/** a dot's radius as drawn (`r` on the circle), which the CSS scales from */
-const DOT_R = 9;
+/** a face's medallion: its radius on the plate, and its gap from the plate's left edge */
+export const MEDAL_R = 27;
+/** the medallion's centre, from the plate's left edge: set half proud of the tablet's
+ *  end, as a cameo set into it */
+const MEDAL_X = 18;
+/** where a plate's name and dates start, from its left edge: past the medallion */
+const TEXT_X = MEDAL_X + MEDAL_R + 12;
+/** a plate's corner radius: a cut tablet, not a pill */
+export const plateRadius = (_h: number) => 12;
 
 /**
- * The far-zoom dot at zoom k, on screen: its radius (DOT_PX, less only where people a
+ * The far-zoom face at zoom k, on screen: its radius (DOT_PX, less only where people a
  * row apart, cardH + 18, would touch, and never under DOT_MIN_PX) and the reach of its
  * pointer target (12px, as far as half a row allows).
  */
@@ -79,14 +87,16 @@ function dotSize(k: number, cardH: number) {
   return { r, hit: Math.max(r, Math.min(12, row / 2)) };
 }
 
-/** size the dots for zoom k: the scales the CSS reads (theme/base.css, "far zoom") */
+/** size the far-zoom faces for zoom k: the scales the CSS reads (theme/base.css, "far zoom") */
 function sizeDots(g: SVGGElement, k: number, cardH: number) {
   const { r, hit } = dotSize(k, cardH);
-  const s = (px: number) => String(px / k / DOT_R);
+  const s = (px: number) => String(px / k / MEDAL_R);
   g.style.setProperty('--ds', s(r));
   g.style.setProperty('--hs', s(hit));
-  // the ring a hovered, focused or opened dot wears: 5px outside it at its hovered size
-  g.style.setProperty('--rs', s(r * 1.5 + 5));
+  // the ring a hovered, focused or opened face wears: 4px outside it at its hovered size
+  g.style.setProperty('--rs', s(r * 1.35 + 4));
+  // too small for a face to read: a plain stone dot instead (base.css, "far zoom")
+  g.classList.toggle('faces-small', r < 12);
 }
 /** on narrow screens a framing may let a plate overhang the sides by this share of its width */
 const SLACK = 0.18;
@@ -134,13 +144,13 @@ export function Scene(props: Props) {
     return [x - (cw / 2) * k, y - (ch / 2) * k - (n.person.paths > 1 ? 22 * k : 0), x + (cw / 2) * k, y + (ch / 2) * k];
   };
 
-  /** where a plate's names and dates are inked, in screen pixels, in a given view */
+  /** where a plate's face, names and dates are, in screen pixels, in a given view */
   const inkBox = (n: LayoutNode, k: number, tx: number, ty: number): Box => {
     const { w: cw, h: ch } = cardRef.current;
-    const ink = plateText(n.person, cw, ch, n.person.tags.some((t) => badgesRef.current[t]));
+    const ink = plateText(n.person, cw, ch);
     const x0 = (n.x - cw / 2) * k + tx;
     const y0 = (n.y - ch / 2) * k + ty;
-    return [x0 + 14 * k, y0 + ink.inkTop * k, x0 + (cw - 14) * k, y0 + ink.inkBottom * k];
+    return [x0 + (MEDAL_X - MEDAL_R) * k, y0 + Math.min(ink.inkTop, ch / 2 - MEDAL_R) * k, x0 + (cw - 14) * k, y0 + Math.max(ink.inkBottom, ch / 2 + MEDAL_R) * k];
   };
 
   /**
@@ -193,12 +203,12 @@ export function Scene(props: Props) {
     return { tx, ty: ty + best, cost: bestCost };
   };
 
-  /** a plate's inked run across (names and dates), in world units from its centre */
+  /** a plate's inked run across (face, names and dates), in world units from its centre */
   const inkSpan = (n: LayoutNode): [number, number] => {
     const { w: cw, h: ch } = cardRef.current;
-    const t = plateText(n.person, cw, ch, n.person.tags.some((x) => badgesRef.current[x]));
-    const wide = Math.max(...t.fitted.lines.map((l) => measureText(l, `650 ${t.fitted.size}px`)), t.dates ? measureText(t.dates, '400 16.5px') : 0);
-    return [-cw / 2 + 14, Math.min(cw / 2 - 14, -cw / 2 + 14 + wide)];
+    const t = plateText(n.person, cw, ch);
+    const wide = Math.max(...t.fitted.lines.map((l) => measureText(l, `650 ${t.fitted.size}px`)), t.dates ? measureText(t.dates, `400 ${DATES_PX}px`) : 0);
+    return [-cw / 2 + MEDAL_X - MEDAL_R, Math.min(cw / 2 - 14, -cw / 2 + TEXT_X + wide)];
   };
 
   /**
@@ -394,13 +404,12 @@ export function Scene(props: Props) {
     if (t.k > FAR_K) {
       const cw = (cardW / 2) * t.k;
       const ch = (cardH / 2) * t.k;
-      const near = t.k > 1.35;
       for (const n of L.nodes) {
         const p = posRef.current.get(n.id);
         const x = (p ? p.x.get() : n.x) * t.k + t.x;
         const y = (p ? p.y.get() : n.y) * t.k + t.y;
-        // the ×N badge hangs above a plate; a thumbnail beside it up close
-        const box: Box = [x - cw, y - ch - (n.person.paths > 1 ? 22 * t.k : 0), x + cw + (near && n.person.mediaIds.length ? 60 * t.k : 0), y + ch];
+        // the ×N badge hangs above a plate; the face stands a little proud of its left end
+        const box: Box = [x - cw - (MEDAL_R - MEDAL_X) * t.k, y - ch - (n.person.paths > 1 ? 22 * t.k : 0), x + cw, y + ch];
         if (box[2] < 0 || box[0] > right || box[3] < 0 || box[1] > bottom) continue;
         obstacles.push(box);
       }
@@ -744,7 +753,7 @@ export function Scene(props: Props) {
       .filter((p): p is LayoutNode => !!p && p.y > n.y);
     /** below a plate's top edge (world units): its whole plate, its dates, its names; and its first name line's top */
     const off = (m: LayoutNode) => {
-      const t = plateText(m.person, cw, ch, m.person.tags.some((x) => badgesRef.current[x]));
+      const t = plateText(m.person, cw, ch);
       const last = t.nameY + (t.fitted.lines.length - 1) * t.LINE;
       return { plate: ch, dates: (t.dates ? last + t.DATES : last) + 5, name: last + 5, nameTop: t.nameY - 15 };
     };
@@ -942,6 +951,7 @@ export function Scene(props: Props) {
         }}
       >
         <defs>
+          <FaceDefs />
           <linearGradient id="mist-grad" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="var(--mist)" stopOpacity="0" />
             <stop offset="0.35" stopColor="var(--mist)" stopOpacity="0.16" />
@@ -1008,11 +1018,11 @@ export function Scene(props: Props) {
                       cardW={props.cardW}
                       cardH={props.cardH}
                       era={b.era.label}
+                      face={faceId(n.person, eraYear(b.era.from, b.era.to))}
                       selected={props.selectedId === n.id}
                       hovered={props.hoverId === n.id}
                       inPath={lit.has(n.id)}
                       kin={props.kin.get(n.id)}
-                      thumb={n.person.mediaIds.length ? data.media.get(n.person.mediaIds[0])?.thumb : undefined}
                       badges={data.b.meta.badges}
                       onSelect={props.onSelect}
                       onHover={props.onHover}
@@ -1029,7 +1039,7 @@ export function Scene(props: Props) {
             {altNotes.map((a) => (
               <g key={`a-${a.id}`} className="alt-note" transform={`translate(${a.x},${a.y})`}>
                 <rect x={-84} y={-13} width={168} height={24} rx={12} />
-                <text textAnchor="middle" dy="4.5">other possible parents</text>
+                <text textAnchor="middle" dy="5">other possible parents</text>
               </g>
             ))}
           </g>
@@ -1048,31 +1058,28 @@ export function Scene(props: Props) {
   );
 }
 
+/** a plate's dates, in tree units: 15.3px at the reading-size floor */
+const DATES_PX = 17;
+
 /**
  * A plate's lettering: the name fitted between words, the dates beneath, the block
- * centred on the plate. Shared by the plate and by framings that keep its ink clear.
+ * centred on the plate's height, to the right of the face. Shared by the plate and by
+ * framings that keep its ink clear.
  */
-function plateText(p: BundlePerson, w: number, h: number, badged = false) {
+function plateText(p: BundlePerson, w: number, h: number) {
   // a lone surname standing in for an unknown first name reads as "[?] Lockwood"
   const name = p.placeholder && !p.surname && !/^(unknown|mrs)/i.test(p.name) ? `[?] ${p.name}` : p.name;
   const dates = shortSpan(p);
-  // a person known only from family tradition or legend says so on the plate: at the
-  // end of the dates line where it fits (and no society dots sit there), else in the
-  // top-right corner, with the first name line kept clear of it
-  const told = p.tier === 'legend' ? 'legend' : p.tier === 'tradition' ? 'tradition' : '';
-  const toldW = told ? measureText(told, 'italic 400 16px') : 0;
-  const toldOnDates = !!told && !badged && !!dates && measureText(dates, '400 16.5px') + 12 + toldW <= w - 28;
-  const corner = (p.conflicts ? 20 : 0) + (told && !toldOnDates ? toldW + 10 : 0);
-  // the disagreement mark sits in the top-right corner of the face; names keep clear of it
-  const fitted = fitName(name, w - 28, w - 28 - corner, h >= 96 ? 3 : 2);
+  // the disagreement mark sits in the top-right corner; the first name line keeps clear of it
+  const room = w - TEXT_X - 14;
+  const fitted = fitName(name, room, room - (p.conflicts ? 30 : 0), h >= 92 ? 3 : 2);
   // the block of name lines (LINE apart) and dates (DATES below) sits centred on the plate
   const LINE = 23;
-  const DATES = 25;
+  const DATES = 23;
   const block = (fitted.lines.length - 1) * LINE + (dates ? DATES : 0);
-  // centre the inked box: ~14.5px of cap height above the first baseline, ~4.5px of descent below the last
+  // centre the inked box: ~14px of cap height above the first baseline, ~4.5px of descent below the last
   const nameY = Math.round(h / 2 - block / 2 + 5);
-  const toldAt = !told ? null : toldOnDates ? { x: w - 14, y: nameY + block } : { x: w - 12 - (p.conflicts ? 24 : 0), y: 21 };
-  return { fitted, dates, LINE, DATES, nameY, told, toldAt, inkTop: Math.min(nameY - 15, toldAt ? toldAt.y - 13 : Infinity), inkBottom: nameY + block + 5 };
+  return { fitted, dates, LINE, DATES, nameY, inkTop: nameY - 15, inkBottom: nameY + block + 5 };
 }
 
 let measureCtx: CanvasRenderingContext2D | null | undefined;
@@ -1118,7 +1125,7 @@ export function spokenName(p: BundlePerson, ghost: boolean, era?: string, relate
     .join(', ');
 }
 
-/** a generational suffix is not a family name: "Jr." or "III" never labels a branch */
+/** an era's span in words: "1850 – 1900", "1940 – now", "before 500" */
 export function eraYears(from?: number, to?: number) {
   const f = (y: number) => (y < 0 ? `${-y} BC` : String(y));
   // one convention for every span: a spaced en dash, as in "1850 – 1900" and "1940 – now"
@@ -1154,7 +1161,17 @@ const LinkPath = memo(function LinkPath(props: {
     <g className="link-wrap">
       <motion.path d={d} className={cls} />
       {props.onHover && (
-        <motion.path d={d} className="link-hit" onPointerEnter={() => props.onHover!(undefined, link)} onPointerLeave={() => props.onHover!(undefined)} />
+        // a finger has no hover: a tap on a line shows its note instead (App clears it on the next tap)
+        <motion.path
+          d={d}
+          className="link-hit"
+          onPointerEnter={(e) => e.pointerType !== 'touch' && props.onHover!(undefined, link)}
+          onPointerLeave={(e) => e.pointerType !== 'touch' && props.onHover!(undefined)}
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onHover!(undefined, link);
+          }}
+        />
       )}
     </g>
   );
@@ -1169,12 +1186,13 @@ const PersonNode = memo(function PersonNode(props: {
   cardH: number;
   /** the era the person lived in, read out with their name */
   era: string;
+  /** their face's symbol id (lib/faces.tsx) */
+  face: string;
   selected: boolean;
   hovered: boolean;
   inPath: boolean;
   /** how they are related to the person open, if anyone is */
   kin?: string;
-  thumb?: string;
   badges: Record<string, { label: string; short?: string; color?: string }>;
   onSelect: (id: string) => void;
   onHover: (id: string | undefined) => void;
@@ -1199,14 +1217,16 @@ const PersonNode = memo(function PersonNode(props: {
     p.conflicts ? 'has-conflict' : '',
     node.clamped ? 'clamped' : '',
   ].join(' ');
-  const { fitted, dates, LINE, DATES, nameY, told, toldAt } = plateText(p, w, h, badgeTags.length > 0);
+  const { fitted, dates, LINE, DATES, nameY } = plateText(p, w, h);
+  const rx = plateRadius(h);
   return (
     <motion.g style={{ x: pos.x, y: pos.y }} className="pnode">
       <g
         className={cls}
         data-id={node.id}
-        onPointerEnter={() => props.onHover(node.id)}
-        onPointerLeave={() => props.onHover(undefined)}
+        // a finger has no hover: App previews a tapped person instead (see onSelect there)
+        onPointerEnter={(e) => e.pointerType !== 'touch' && props.onHover(node.id)}
+        onPointerLeave={(e) => e.pointerType !== 'touch' && props.onHover(undefined)}
         onClick={(e) => {
           e.stopPropagation();
           props.onSelect(node.id);
@@ -1226,72 +1246,68 @@ const PersonNode = memo(function PersonNode(props: {
         onFocus={(e) => {
           // only for focus the reader moved with Tab: a tap focuses too, and a closing
           // panel hands focus back to its plate, and neither should move the view
-          if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) props.onReveal(e.target as Element);
+          if (performance.now() - tabbedAt < 600 && (e.target as Element).matches(':focus-visible')) {
+            props.onReveal(e.target as Element);
+            // and the keyboard gets the tooltip a pointer would, once the plate has slid into view
+            window.setTimeout(() => props.onHover(node.id), 340);
+          }
         }}
+        onBlur={() => props.onHover(undefined)}
       >
         <g className="lift">
-          {/* far zoom: the person as a dot, a wider pointer target around it, and the
-              ring it wears when hovered, focused or opened (base.css, "far zoom") */}
-          <circle className="dot-hit" r={DOT_R} />
-          <circle className="dot-ring" r={DOT_R} />
-          <circle className="dot" r={DOT_R} />
+          {/* far zoom: the plate gives way to the face alone; a wider pointer target
+              around it, and the ring it wears when hovered, focused or opened (base.css, "far zoom") */}
+          <circle className="dot-hit" r={MEDAL_R} />
+          <circle className="dot-ring" r={MEDAL_R} />
           <g className="card" transform={`translate(${-w / 2},${-h / 2})`}>
-            {/* "you are here" on a gold line: a gold setting around the opened plate (stone.css) */}
-            <rect className="card-ring" x={-7} y={-7} width={w + 14} height={h + 14} rx={11} />
             {/* keyboard focus: a Cut Stone ring outside the plate, clear of the gold edges */}
-            <rect className="card-focus" x={-6} y={-6} width={w + 12} height={h + 12} rx={10} />
+            <rect className="card-focus" x={-6} y={-6} width={w + 12} height={h + 12} rx={rx + 6} />
             {/* a soft, offset shadow from two stacked shapes: no per-card filters */}
-            <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={8} opacity={0.22} />
-            <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={6} opacity={0.32} />
-            <rect className="card-bg" width={w} height={h} rx={6} />
-            <line className="card-hi" x1={6} x2={w - 6} y1={1.2} y2={1.2} />
+            <rect className="card-shadow" x={-1} y={2} width={w + 2} height={h + 3} rx={rx + 1} opacity={0.3} />
+            <rect className="card-shadow" x={0} y={2} width={w} height={h} rx={rx} opacity={0.4} />
+            <rect className="card-bg" width={w} height={h} rx={rx} />
+            {/* a fine light along the top edge, where polished granite catches it */}
+            <line className="card-hi" x1={rx} x2={w - rx} y1={1.2} y2={1.2} />
             {fitted.lines.map((line, i) => (
-              <text key={i} className="card-name" x={14} y={nameY + i * LINE} style={{ fontSize: fitted.size }}>
+              <text key={i} className="card-name" x={TEXT_X} y={nameY + i * LINE} style={{ fontSize: fitted.size }}>
                 {line}
               </text>
             ))}
             {dates && (
-              <text className="card-dates" x={14} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
+              <text className="card-dates" x={TEXT_X} y={nameY + (fitted.lines.length - 1) * LINE + DATES}>
                 {dates}
               </text>
             )}
-            {toldAt && (
-              <text className="card-told" x={toldAt.x} y={toldAt.y} textAnchor="end">
-                {told}
-              </text>
-            )}
-            {props.thumb && (
-              <g className="card-thumb" transform={`translate(${w + 6},${-4})`}>
-                <rect width={54} height={h + 8} rx={4} />
-                <image href={props.thumb} x={3} y={3} width={48} height={h + 2} preserveAspectRatio="xMidYMid slice" />
-              </g>
-            )}
             {p.paths > 1 && (() => {
-              // 16px, as the tier word: 14.4px at the reading-size floor
+              // 16px, as the dates: 14.4px at the reading-size floor
               const bw = Math.max(38, Math.ceil(measureText(`×${p.paths}`, '700 16px')) + 18);
               return (
-                <g className="badge-multi" transform={`translate(${w - 6 - bw / 2},${-9})`}>
-                  <title>{`Reached by ${p.paths} different lines`}</title>
+                <g className="badge-multi" transform={`translate(${w - rx * 0.6 - bw / 2},${-9})`}>
                   <rect x={-bw / 2} y={-13} width={bw} height={26} rx={13} />
                   <text textAnchor="middle" dy="0.36em">×{p.paths}</text>
                 </g>
               );
             })()}
             {p.conflicts > 0 && (
-              <g className="badge-conflict" transform={`translate(${w - 18},${p.paths > 1 ? 24 : 18})`}>
-                <title>The sources disagree about this person</title>
-                <path className="bg" d="M0,-9 L9,0 L0,9 L-9,0 Z" />
-                <path className="mark" d="M0,-4 V1 M0,4 V4.2" />
+              <g className="badge-conflict" transform={`translate(${w - 24},${nameY - 7})`}>
+                <path className="bg" d="M0,-10 L10,0 L0,10 L-10,0 Z" />
+                <path className="mark" d="M0,-4.5 V1.2 M0,4.6 V4.8" />
               </g>
             )}
             {/* a mark per society, its shape by the society's place in the bundle's
                 list, so members read apart without telling colours apart */}
             {badgeTags.slice(0, 3).map((t, i) => (
-              <g key={t} className="badge-tag" transform={`translate(${w - 17 - i * 19},${h - 16})`}>
-                <title>{props.badges[t].label}</title>
-                <SocietyMarkShape index={societyIndex(props.badges, t)} color={props.badges[t].color} size={14} />
+              <g key={t} className="badge-tag" transform={`translate(${w - 24 - i * 21},${h - 19})`}>
+                <SocietyMarkShape index={societyIndex(props.badges, t)} color={props.badges[t].color} size={16} />
               </g>
             ))}
+          </g>
+          {/* the face, in its medallion at the plate's left end; far out it moves to the
+              person's centre and stays when the plate goes (base.css, "the face") */}
+          <g className="medal" style={{ '--mx': `${-w / 2 + MEDAL_X}px` } as CSSProperties}>
+            <circle className="medal-bg" r={MEDAL_R} />
+            <use href={`#${props.face}`} x={-MEDAL_R} y={-MEDAL_R} width={2 * MEDAL_R} height={2 * MEDAL_R} />
+            <circle className="medal-ring" r={MEDAL_R} />
           </g>
         </g>
       </g>
