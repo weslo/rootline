@@ -60,7 +60,7 @@ people:
       - { spouse: hester-quayle-1903, date: "4 May 1924", place: "Harrowmere, Ardane", cite: [{ source: harrowmere-parish, locator: "marriages p. 31", media: walter-hester-marriage }] }
   - id: hester-quayle-1903
     facts:
-      - { kind: birth, date: "17 Nov 1902", place: "Saltmarsh Reach, Ardane", cite: [{ source: ardane-births, locator: "1902, entry 980" }], note: "The family file says 1903." }
+      - { kind: birth, date: "17 Nov 1902", place: "Saltmarsh Reach, Ardane", cite: [{ source: ardane-births, locator: "1902, entry 980" }] }
   - id: amos-penrose-1905
     marriages:
       - { spouse: lilian-frost-1908, date: "1929", place: "Oakhollow, Ardane", cite: [{ source: ashdowns-of-harrowmere, locator: "p. 212" }] }

@@ -537,7 +537,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   };
   const eraOf = (id: string) => {
     const n = layout.byId.get(id);
-    const band = n ? layout.bands[n.eraIndex] : undefined;
+    // someone not drawn just now (another possible parent, under "Likeliest parents only"):
+    // the layer their years fall in
+    const y = data.people.get(id)?.layoutYear;
+    const band = n
+      ? layout.bands[n.eraIndex]
+      : y === undefined
+        ? undefined
+        : layout.bands.find((b) => (b.era.from === undefined || y >= b.era.from) && (b.era.to === undefined || y < b.era.to));
     if (!band) return undefined;
     return { label: band.era.label, from: band.era.from, to: band.era.to, stratum: nBands <= 1 ? 0 : Math.round((band.index * 9) / (nBands - 1)) };
   };
