@@ -244,6 +244,8 @@ button { cursor: pointer; }
 .lod-far :is(.dot-hit, .dot-ring) { display: block; }
 .lod-far .medal { transform: scale(var(--ds, 1)); }
 .lod-far .person.hovered .medal { transform: scale(calc(var(--ds, 1) * 1.35)); }
+/* a step in a zoom already far out resizes the faces at once (Scene, sizeDots) */
+.nodes[data-sizing] .medal { transition: none; }
 .dot-hit { fill: transparent; transform: scale(var(--hs, 1)); }
 .dot-ring { fill: none; stroke: var(--cut); stroke-width: 2.5px; vector-effect: non-scaling-stroke; transform: scale(var(--rs, 1)); opacity: 0; pointer-events: none; transition: opacity .15s; }
 .person.selected .dot-ring { opacity: 1; stroke: var(--gold); }

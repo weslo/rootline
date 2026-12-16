@@ -88,10 +88,22 @@ function dotSize(k: number, cardH: number) {
   return { r, hit: Math.max(r, Math.min(12, row / 2)) };
 }
 
-/** size the far-zoom faces for zoom k: the scales the CSS reads (theme/base.css, "far zoom") */
-function sizeDots(g: SVGGElement, k: number, cardH: number) {
+let sizingRaf = 0;
+/**
+ * Size the far-zoom faces for zoom k: the scales the CSS reads (theme/base.css, "far zoom").
+ * `step`: a step in a zoom already far out. It applies at once, not eased as the plates
+ * drawing in to their faces are: easing every face at once on each step of a zoom costs
+ * every frame for as long as it runs, and the faces already keep pace with the zoom.
+ */
+function sizeDots(g: SVGGElement, k: number, cardH: number, step = false) {
   const { r, hit } = dotSize(k, cardH);
   const s = (px: number) => String(px / k / MEDAL_R);
+  if (step) {
+    // held for the frame the new sizes are drawn in (a data attribute: React leaves it be)
+    g.dataset.sizing = '';
+    cancelAnimationFrame(sizingRaf);
+    sizingRaf = requestAnimationFrame(() => (sizingRaf = requestAnimationFrame(() => delete g.dataset.sizing)));
+  }
   g.style.setProperty('--ds', s(r));
   g.style.setProperty('--hs', s(hit));
   // the ring a hovered, focused or opened face wears: 4px outside it at its hovered size
@@ -112,6 +124,8 @@ export function Scene(props: Props) {
   const nodesRef = useRef<SVGGElement>(null);
   const cameraRef = useRef<Camera | null>(null);
   const lodRef = useRef('');
+  /** when the zoom level last changed */
+  const lodAt = useRef(0);
   const lastK = useRef(1);
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
@@ -331,12 +345,14 @@ export function Scene(props: Props) {
         wrapRef.current.classList.remove(...LOD.map((l) => l.cls));
         wrapRef.current.classList.add(lod);
         lodRef.current = lod;
+        lodAt.current = performance.now();
       }
       // the dots keep their size on screen. Resize them only while they show, and only
       // when k moved noticeably: their scales sit on the people's group, and restyling
       // it on every frame would touch every plate.
       if (t.k <= FAR_K && nodesRef.current && Math.abs(t.k - lastK.current) / lastK.current > 0.06) {
-        sizeDots(nodesRef.current, t.k, cardRef.current.h);
+        // eased only while the plates are still drawing in to their faces (.3s, base.css)
+        sizeDots(nodesRef.current, t.k, cardRef.current.h, performance.now() - lodAt.current > 350);
         lastK.current = t.k;
       }
       positionEraLabels(t);
