@@ -389,6 +389,7 @@ button { cursor: pointer; }
 .pane-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: .005em; text-wrap: balance; }
 .pane-head h2.placeholder { font-style: italic; color: var(--ink-soft); }
 .pane-head .life { margin-top: 4px; font-size: 17px; }
+.pane-head .place { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
 .pane-head .era-inline { display: none; color: var(--ink-soft); }
 .pane-head :is(.aka, .living-note) { margin-top: 4px; font-size: 15px; color: var(--ink-soft); }
 /* a person with an article: one quiet link under their name */

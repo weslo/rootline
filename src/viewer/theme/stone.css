@@ -83,6 +83,14 @@
    the gold ring alone. */
 .scene.scene .person.selected .card-bg { stroke: var(--gold); stroke-width: 3; stroke-dasharray: none; }
 .scene.scene .person:is(.selected, .in-path) .medal-ring { stroke: var(--gold); stroke-width: 2.5px; stroke-dasharray: none; }
+/* under "how sure", gold keeps the tier's dash, so the person opened can still be read */
+.scene.scene.lens-confidence .person:not(.ghost):is(.selected, .in-path).tier-published .medal-ring { stroke-dasharray: 9 3; }
+.scene.scene.lens-confidence .person:not(.ghost):is(.selected, .in-path).tier-compiled .medal-ring { stroke-dasharray: 5 4; }
+.scene.scene.lens-confidence .person:not(.ghost):is(.selected, .in-path).tier-tradition .medal-ring { stroke-dasharray: .5 5; stroke-linecap: round; }
+.scene.scene.lens-confidence .person:not(.ghost):is(.selected, .in-path).tier-legend .medal-ring { stroke-dasharray: .5 9; stroke-linecap: round; }
+.scene.scene.lens-confidence.lod-far .person:not(.ghost):is(.selected, .in-path).tier-published .medal-ring { stroke-dasharray: none; }
+.scene.scene.lens-confidence.lod-far .person:not(.ghost):is(.selected, .in-path).tier-compiled .medal-ring { stroke-dasharray: 5 3; }
+.scene.scene.lens-confidence.lod-far .person:not(.ghost):is(.selected, .in-path):is(.tier-tradition, .tier-legend) .medal-ring { stroke-dasharray: .5 4; }
 /* another possible parent stays "possibly" in gold: its edge and ring keep their dash */
 .scene.scene .person.ghost.selected .card-bg { stroke-dasharray: 6 4; }
 .scene.scene .person.ghost:is(.selected, .in-path) .medal-ring { stroke-dasharray: 4 3; }
