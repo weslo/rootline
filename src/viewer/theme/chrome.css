@@ -83,6 +83,7 @@
 }
 @media (min-width: 744px) and (max-width: 900px) and (min-height: 501px) {
   .lens-chip .lc-long { display: inline; }
+  .lens-chip .lc-short { display: none; }
   .lens-chip .lc-what::first-letter { text-transform: none; }
 }
 

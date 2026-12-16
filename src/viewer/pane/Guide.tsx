@@ -6,7 +6,7 @@ import { CloseIcon, DisagreeIcon } from '../lib/icons';
 import { SocietyMark, societyOrder } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
-import { LENSES, LIKELIEST } from '../ViewOptions';
+import { LIKELIEST, OptionFields } from '../ViewOptions';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 /** facts in the panel's order: born, died, married, … parents, then anything else */
@@ -239,19 +239,10 @@ export function Guide(props: {
         <section>
           <h3>Settings</h3>
           <div className="settings">
-            <label className="setting">
-              <input type="checkbox" checked={props.likeliestOnly} onChange={(e) => props.onLikeliestOnly(e.target.checked)} />
-              <span className="setting-text">
-                <strong>{LIKELIEST.label}</strong>
-                {LIKELIEST.hint}
-              </span>
-            </label>
-            <label className="setting setting-pick">
-              <select value={props.lens} onChange={(e) => props.onLens(e.target.value)} aria-label="Highlight">
-                {LENSES.map((l) => <option key={l.value} value={l.value}>Highlight: {l.label.toLowerCase()}</option>)}
-              </select>
-              <span className="setting-text">Mark people on the tree by how sure each one is, by who has documents to see, or by who belongs to a society.</span>
-            </label>
+            {/* the same choices as the header's Options, in the same order and words */}
+            <div className="settings-opts">
+              <OptionFields idBase="guide" lens={props.lens} onLens={props.onLens} likeliestOnly={props.likeliestOnly} onLikeliestOnly={props.onLikeliestOnly} />
+            </div>
             <label className="setting">
               <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} />
               <span className="setting-text">

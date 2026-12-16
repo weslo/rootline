@@ -14,7 +14,7 @@ import { Lightbox } from './pane/Lightbox';
 import { Pane, TierLine } from './pane/Pane';
 import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
 import { Guide, LineSample } from './pane/Guide';
-import { ViewOptions } from './ViewOptions';
+import { LIKELIEST, ParentsNote, ViewOptions } from './ViewOptions';
 
 /** Name plates, a face at the left end: a pill on big screens; below 900px narrower
  *  and taller (three lines of name), so more of the family fits an iPad at reading size. */
@@ -257,8 +257,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
   const selectedId = data.people.has(hash) ? hash : undefined;
-  // every possible parent is drawn unless the reader asks for the likeliest only
-  const [likeliestOnly, setLikeliestOnly] = useState(() => safeStorage.get('likeliest-only') === 'on');
+  // every possible parent is drawn unless the reader asks for the likeliest only, and only for
+  // this visit: a tree handed on to the next reader is never left with people missing
+  const [likeliestOnly, setLikeliestOnly] = useState(() => safeStorage.sessionGet('likeliest-only') === 'on');
   const showAlternates = !likeliestOnly;
   const [hover, setHover] = useState<{ id?: string; link?: LayoutLink }>({});
   const [lens, setLens] = useState('none');
@@ -293,7 +294,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   /** the person just opened from the tree itself: the view keeps the reader's zoom */
   const fromTree = useRef<string | null>(null);
 
-  useEffect(() => safeStorage.set('likeliest-only', likeliestOnly ? 'on' : 'off'), [likeliestOnly]);
+  useEffect(() => safeStorage.sessionSet('likeliest-only', likeliestOnly ? 'on' : 'off'), [likeliestOnly]);
+  // the people drawn only as other possible parents, whom "Likeliest parents only" leaves out
+  const alternateCount = useMemo(() => bundle.people.filter((p) => p.reach === 'alternate').length, [bundle]);
 
   const layout = useMemo(
     () =>
@@ -669,6 +672,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             and focused plates clear of it. Before the tree in reading order, so it isn't the last Tab stop */}
         <div className="stage-dock">
           {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
+          {likeliestOnly && alternateCount > 0 && <ParentsNote hidden={alternateCount} onShowAll={() => setLikeliestOnly(false)} />}
         </div>
         {/* on a bottom sheet the highlight's key is hidden with the corner it docks in: while
             someone is open, a chip on the sheet's band says what is highlighted and stops it */}
@@ -679,6 +683,15 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               {LENS_WORD[lens]}
             </span>
             <span className="lc-stop">Stop</span>
+          </button>
+        )}
+        {selectedId && !guideOpen && lens === 'none' && likeliestOnly && alternateCount > 0 && (
+          <button className="lens-chip" onClick={() => setLikeliestOnly(false)} aria-label={`${LIKELIEST.label}. Show everyone`}>
+            <span className="lc-what">
+              <span className="lc-long">Likeliest parents only</span>
+              <span className="lc-short">Likeliest only</span>
+            </span>
+            <span className="lc-stop">Show all</span>
           </button>
         )}
 
@@ -725,6 +738,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             data={data}
             person={data.people.get(selectedId)!}
             era={eraOf(selectedId)}
+            // someone drawn only as another possible parent, left off the tree for now
+            onShowHidden={likeliestOnly && !layout.byId.has(selectedId) ? () => setLikeliestOnly(false) : undefined}
             onClose={() => go('')}
             onSelect={select}
             onOpenMedia={(id, region) => setMediaOpen({ id, region })}

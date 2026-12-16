@@ -125,8 +125,9 @@ button { cursor: pointer; }
 .opts-btn .icon:last-child { color: var(--cut-dim); transition: transform .2s var(--ease-out); }
 .opts-btn[aria-expanded="true"] { background: var(--slate-800); }
 .opts-btn[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
-/* set apart from how the tree first draws (a highlight on, or the likeliest parents only) */
-.opts-btn.changed { border-color: color-mix(in srgb, var(--cut) 60%, transparent); background: var(--slate-800); }
+/* set apart from how the tree first draws (a highlight on, or the likeliest parents only):
+   a small mark after the word, not the look of a pressed button */
+.opts-on { width: 7px; height: 7px; margin: 0 1px 0 -1px; border-radius: 50%; background: var(--cut); box-shadow: 0 0 0 2px var(--slate-950); }
 .opts-panel {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 6px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
@@ -134,10 +135,10 @@ button { cursor: pointer; }
 }
 .opts-panel[hidden] { display: none; }
 @keyframes opts-in { from { opacity: 0; transform: translateY(-4px); } }
-.opts-group { margin: 0; padding: 0 0 6px; border: 0; border-bottom: 1px solid var(--rule); }
+.opts-group { margin: 0; padding: 0 0 6px; border: 0; }
+.opts-group + .opts-group { margin-top: 6px; padding-top: 2px; border-top: 1px solid var(--rule); }
 .opts-group legend { padding: 8px 10px 2px; font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .opt { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px; border-radius: 4px; cursor: pointer; }
-.opt-check { margin-top: 6px; }
 @media (hover: hover) { .opt:hover { background: var(--raised); } }
 .opt input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
 .opt input:focus-visible { outline-color: var(--ink); }
@@ -554,11 +555,10 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .setting input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
 .setting-text { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
 .setting-text strong { display: block; font-size: 17px; font-weight: 650; color: var(--ink); }
-.setting-pick { grid-template-columns: 1fr; row-gap: 8px; }
-.setting-pick select {
-  justify-self: start; min-height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--stone-edge);
-  background: var(--card); color: var(--ink); font-size: 17px; font-weight: 650;
-}
+/* the Options choices, as the header's menu sets them, flush with the guide's text */
+.settings-opts { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.settings-opts .opt { margin: 0 -10px; }
+.settings-opts .opts-group legend { padding-left: 0; }
 .guide .small { font-size: 14px; color: var(--ink-soft); margin-top: 28px; }
 
 .dev-stale { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: #7a2e20; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }
@@ -622,7 +622,11 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; text-wrap: balance; }
   .brand .oak-mark { width: 26px; height: 26px; }
   .hbtn { padding: 0 10px; }
-  .guide-btn .icon { display: none; }
+  /* words, not icons, on a phone: the search keeps its room */
+  .guide-btn .icon, .opts-btn .icon:first-child { display: none; }
+  /* a button beside Options, not a caption: the same edge */
+  .guide-btn { border-color: rgba(255, 255, 255, .16); }
+  .guide-btn, .opts { justify-self: end; }
   .pane-head h2 { font-size: 28px; }
   .pane { --pane-pad-top: 18px; --pane-pad-x: 18px; }
   .pane-body { padding-bottom: 48px; }

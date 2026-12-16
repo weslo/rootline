@@ -24,10 +24,12 @@ interface Props {
   onClose: () => void;
   onSelect: (id: string) => void;
   onOpenMedia: (id: string, regionLabel?: string) => void;
+  /** set when this person is left off the tree (by "Likeliest parents only"): brings them back */
+  onShowHidden?: () => void;
 }
 
 /** The reading panel: who this person was, each fact with its source underneath. */
-export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: Props) {
+export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia, onShowHidden }: Props) {
   const [expanded, setExpanded] = useState(false);
   const paneRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -143,6 +145,12 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia }: P
                 <div className="living-note">
                   Living: only the year of birth is shown.
                   {data.b.meta.audience === 'family' ? ' Only family can see this.' : ''}
+                </div>
+              )}
+              {onShowHidden && (
+                <div className="living-note">
+                  Another possible parent, not drawn while only the likeliest are.{' '}
+                  <button className="namebtn" onClick={onShowHidden}>Show everyone</button>
                 </div>
               )}
             </div>

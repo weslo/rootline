@@ -19,6 +19,22 @@ export const safeStorage = {
       /* storage unavailable: memory only */
     }
   },
+  /** for this visit only (sessionStorage), as get and set */
+  sessionGet(key: string): string | null {
+    try {
+      return window.sessionStorage.getItem(PREFIX + key) ?? memory.get(`session:${key}`) ?? null;
+    } catch {
+      return memory.get(`session:${key}`) ?? null;
+    }
+  },
+  sessionSet(key: string, value: string) {
+    memory.set(`session:${key}`, value);
+    try {
+      window.sessionStorage.setItem(PREFIX + key, value);
+    } catch {
+      /* storage unavailable: memory only */
+    }
+  },
   getJSON<T>(key: string, fallback: T): T {
     const raw = this.get(key);
     if (!raw) return fallback;
