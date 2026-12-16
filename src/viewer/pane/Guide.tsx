@@ -260,7 +260,7 @@ export function Guide(props: {
 
         <section>
           <h3>With a keyboard</h3>
-          <p>Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Far out, Enter on a group zooms in to its people. / goes to the search, and Escape closes what is open.</p>
+          <p>Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. + and − zoom in and out, and 0 shows the whole tree. Far out, Enter on a group zooms in to its people. / goes to the search, and Escape closes what is open.</p>
         </section>
         <p className="small">Made with Rootline · updated {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       </div>

@@ -8,7 +8,7 @@ import { eraYear, FaceDefs, faceId } from '../lib/faces';
 import { SocietyMarkShape, societyIndex } from '../lib/marks';
 import { fitName } from '../lib/textfit';
 import { type Layout, type LayoutLink, type LayoutNode, linkPath } from '../layout/layout';
-import { type Camera, createCamera } from './camera';
+import { type Camera, createCamera, MAX_K as MAX_ZOOM_K } from './camera';
 import { familyWords, type FaceGroup, GROUP_FACE_R, type GroupLevel, groupLevels, groupRadius, levelAt } from './groups';
 
 export interface SceneHandle {
@@ -24,6 +24,10 @@ export interface SceneHandle {
   worldPos: (id: string) => { x: number; y: number } | null;
   /** whether a person is gathered into a far-zoom group just now (and so not drawn) */
   grouped: (id: string) => boolean;
+  /** zoom in (f > 1) or out about the middle of the open stone */
+  zoomBy: (f: number) => void;
+  /** the whole tree, all the way out */
+  whole: () => void;
 }
 
 interface Props {
@@ -1057,8 +1061,9 @@ export function Scene(props: Props) {
       if (g) void openGroup(g.members, el.dataset.id);
       return;
     }
+    // counted as a Tab, so the plate's note shows once it slides into view (PersonNode onFocus)
+    tabbedAt = performance.now();
     el.focus({ preventScroll: true });
-    revealRef.current(el);
   };
   const onArrow = useMemo(() => (id: string, key: string) => arrowRef.current(id, key), []);
   /**
@@ -1139,6 +1144,18 @@ export function Scene(props: Props) {
     camera: () => cameraRef.current,
     worldPos,
     grouped: (id: string) => !!applied.current?.of.has(id),
+    zoomBy: (f: number) => {
+      const cam = cameraRef.current;
+      const svg = svgRef.current;
+      if (!cam || !svg) return;
+      const t = cam.current();
+      const area = openStone();
+      const sx = area.w / 2;
+      const sy = TOP + (area.h - TOP) / 2;
+      const k = Math.max(floorK.current, Math.min(MAX_ZOOM_K, t.k * f));
+      void cam.flyTo((sx - t.x) / t.k, (sy - t.y) / t.k, k, { duration: 260, fx: sx / (svg.clientWidth || 1), fy: sy / (svg.clientHeight || 1) });
+    },
+    whole: () => void fitWhole(),
     reveal: (id: string) => {
       const el = svgRef.current?.querySelector(`g.person[data-id="${CSS.escape(id)}"]`);
       if (el) revealRef.current(el);

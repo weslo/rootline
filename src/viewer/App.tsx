@@ -386,14 +386,19 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     window.addEventListener('pointerdown', on, true);
     return () => window.removeEventListener('pointerdown', on, true);
   }, []);
-  // "/" from anywhere but a field goes to the search, as on most sites with one
+  // from anywhere but a field: "/" goes to the search, as on most sites with one; "+" and "-"
+  // zoom in and out; "0" shows the whole tree
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"], .lightbox')) return;
+      if (e.key === '/') inputRef.current?.focus();
+      else if (e.key === '+' || e.key === '=') sceneRef.current?.zoomBy(1.5);
+      else if (e.key === '-' || e.key === '_') sceneRef.current?.zoomBy(1 / 1.5);
+      else if (e.key === '0') sceneRef.current?.whole();
+      else return;
       e.preventDefault();
-      inputRef.current?.focus();
     };
     document.addEventListener('keydown', on);
     return () => document.removeEventListener('keydown', on);

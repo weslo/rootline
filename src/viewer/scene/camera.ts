@@ -18,7 +18,7 @@ export interface Camera {
   watch: (fn: (t: ZoomTransform) => void) => () => void;
 }
 
-const MAX_K = 3.2;
+export const MAX_K = 3.2;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
