@@ -100,9 +100,9 @@ button { cursor: pointer; }
   scrollbar-color: var(--stone-edge) transparent;
 }
 .results button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: 4px; min-height: 52px; }
-.results button:focus-visible { background: var(--accent-soft); outline-offset: -3px; }
+.results button:focus-visible { background: var(--raised); outline-offset: -3px; }
 /* hover only where there is a pointer that hovers: on touch, a tap would leave it stuck */
-@media (hover: hover) { .results button:hover { background: var(--accent-soft); } }
+@media (hover: hover) { .results button:hover { background: var(--raised); } }
 .results .r-text { display: flex; flex-direction: column; min-width: 0; }
 .results .r-face { flex: none; }
 .results .r-name { font-weight: 650; font-size: 17px; }
@@ -127,7 +127,8 @@ button { cursor: pointer; }
 .opts-btn[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
 /* set apart from how the tree first draws (a highlight on, or the likeliest parents only):
    a small mark after the word, not the look of a pressed button */
-.opts-on { width: 7px; height: 7px; margin: 0 1px 0 -1px; border-radius: 50%; background: var(--cut); box-shadow: 0 0 0 2px var(--slate-950); }
+.opts-on { width: 9px; height: 9px; margin: 0 1px 0 -1px; border-radius: 50%; background: var(--cut); box-shadow: 0 0 0 2px var(--slate-950); }
+.opts-on.off { visibility: hidden; } /* its room kept, so the header never shifts as it comes and goes */
 .opts-panel {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 6px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
@@ -272,7 +273,7 @@ button { cursor: pointer; }
    as the key's swatch shows; far out, where the plate is gone, the ring alone marks them */
 :is(.lens-documents .person.has-docs, .lens-badges .person.has-badges) .card-bg { fill: #2f363c; stroke: var(--ink); stroke-width: 2.5px; }
 :is(.lens-documents .person.has-docs, .lens-badges .person.has-badges) .medal-ring { stroke: var(--ink); stroke-width: 2.5px; }
-.lens-documents .link { opacity: .35; }
+:is(.lens-documents, .lens-badges) .link { opacity: .35; }
 
 /* a note about what the pointer is on: dark stone like the plates, one size of words
    (15px) with the name a step up */
@@ -444,7 +445,7 @@ button { cursor: pointer; }
 .source-detail { margin: 0 0 8px; padding: 10px 12px; background: var(--raised); border: 1px solid var(--rule); border-radius: var(--radius); font-size: 15px; line-height: 1.45; display: grid; gap: 4px; }
 .source-detail q { font-style: italic; }
 .uncited { font-size: 15px; color: var(--ink-faint); font-style: italic; }
-.linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.linkbtn { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; color: var(--ink); font-size: 15px; font-weight: 650; text-decoration: underline; text-decoration-color: var(--stone-edge); text-underline-offset: 4px; text-align: left; }
 .disagree .fact-what { color: var(--ink-soft); }
 /* a disagreeing version, directly under the fact it contests */
 .versions { margin-top: 12px; }
@@ -526,7 +527,7 @@ button { cursor: pointer; }
 /* each transcribed line is a button: tap to mark it on the page and keep it marked */
 .tx-line { display: block; width: 100%; margin: 0; padding: 10px 8px; min-height: 44px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 16px; line-height: 1.5; color: var(--ink); }
 p.tx-line { min-height: 0; padding: 4px 8px; }
-.tx-line.active, .region-item.active { background: var(--accent-soft); }
+.tx-line.active, .region-item.active { background: var(--raised); box-shadow: inset 0 0 0 1px var(--stone-edge); }
 .tx-line[aria-pressed="true"], .region-item[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .regions-list { list-style: none; margin: 12px 0 0; padding: 0; }
 .region-item { display: block; width: 100%; min-height: 44px; padding: 10px 8px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 15px; line-height: 1.45; color: var(--ink); }

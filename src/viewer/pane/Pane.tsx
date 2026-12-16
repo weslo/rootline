@@ -154,7 +154,7 @@ export function Pane({ data, person: p, era, onClose, onSelect, onOpenMedia, onS
               {onShowHidden && (
                 <div className="living-note">
                   Another possible parent, not drawn while only the likeliest are.{' '}
-                  <button className="namebtn" onClick={onShowHidden}>Show everyone</button>
+                  <button className="namebtn" onClick={onShowHidden}>Show all</button>
                 </div>
               )}
             </div>

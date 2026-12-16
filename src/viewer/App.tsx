@@ -132,7 +132,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
   return (
     <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
       <p className="lk-title">
-        {lens === 'confidence' && 'How sure each place in the tree is'}
+        {lens === 'confidence' && 'How sure each person’s place in the tree is'}
         {lens === 'documents' && 'People with documents'}
         {lens === 'badges' && 'Society members'}
       </p>
@@ -172,7 +172,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
       )}
       {seen && seen.total > 0 && seen.inView < seen.total && (
         <button className="lk-show" onClick={onShow}>
-          {seen.inView ? `Show the other ${seen.total - seen.inView}` : 'Show them'}
+          {seen.inView ? (seen.total - seen.inView === 1 ? 'Show the other one' : `Show the other ${seen.total - seen.inView}`) : 'Show them'}
         </button>
       )}
       <button className="lens-stop" onClick={onStop}>Stop<span className="lk-wide"> highlighting</span></button>
@@ -461,10 +461,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     const bottom = pane && !side ? pane.top : svg.bottom;
     const key = document.querySelector('.stage-dock')?.getBoundingClientRect();
     if (key && key.width && at.x > key.left && at.x < key.right && at.y > key.top && at.y < key.bottom) return false;
-    // allow a fifth of the plate past an edge
-    const dx = 0.3 * plate.current.w * at.k;
-    const dy = 0.3 * plate.current.h * at.k;
-    return at.x - dx > svg.left && at.x + dx < right && at.y - dy > svg.top && at.y + dy < bottom;
+    // in view when the middle of their plate (or their face, far out) is on the open stone
+    return at.x > svg.left && at.x < right && at.y > svg.top && at.y < bottom;
   }, []);
   // who "Show them" has brought into view since the highlight came on, so each press
   // moves on to people not yet shown
@@ -564,7 +562,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // the tooltip clears the hovered plate, or far out the ring of the hovered dot
   const tipReach = hp ? (hp.k <= FAR_K ? 18 : (CARD_H / 2) * hp.k) : 0;
 
-  const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
+  // the count keeps to its noun (a no-break space): never "2" at a line's end and "sources" below
+  const tierCount = (n: number) => `${n}\u00a0source${n === 1 ? '' : 's'}`;
   /** how many different sources tell of a person (not how many times they are cited) */
   const sourcesOf = (p: BundlePerson) => new Set(p.claimIds.flatMap((id) => data.claims.get(id)?.citations.map((c) => c.sourceId) ?? [])).size;
   // with someone open, a person's note goes on the side away from them, off the gold line
@@ -819,6 +818,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             {' · '}{tierCount(sourcesOf(hovered))}
             {hovered.conflicts ? <> · <span className="nowrap">sources disagree</span></> : ''}
           </div>
+          {/* under "documents", what there is to see */}
+          {lens === 'documents' && hovered.mediaIds.length > 0 && (
+            <div className="t-meta">{hovered.mediaIds.length === 1 ? '1 document to see' : `${hovered.mediaIds.length} documents to see`}</div>
+          )}
           {/* the societies, each by the mark the plate carries for it */}
           {hovered.tags.some((t) => bundle.meta.badges[t]) && (
             <div className="t-meta t-societies">

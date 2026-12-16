@@ -76,11 +76,23 @@ export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, clos
         onClick={() => setOpen(!open)}
       >
         <SlidersIcon /><span className="label">Options</span>
-        {state && <span className="opts-on" aria-hidden="true" />}
+        <span className={`opts-on${state ? '' : ' off'}`} aria-hidden="true" />
         <ChevronIcon size={16} />
       </button>
       <div id={id} className="opts-panel" hidden={!open}>
-        <OptionFields idBase={id} lens={lens} onLens={onLens} likeliestOnly={likeliestOnly} onLikeliestOnly={onLikeliestOnly} />
+        <OptionFields
+          idBase={id}
+          lens={lens}
+          onLens={(l) => {
+            onLens(l);
+            if (closeOnChoice) setOpen(false);
+          }}
+          likeliestOnly={likeliestOnly}
+          onLikeliestOnly={(on) => {
+            onLikeliestOnly(on);
+            if (closeOnChoice) setOpen(false);
+          }}
+        />
       </div>
     </div>
   );
@@ -138,7 +150,7 @@ export function ParentsNote({ hidden, onShowAll }: { hidden: number; onShowAll: 
     <section className="lens-key parents-key" aria-label="Likeliest parents only">
       <p className="lk-title">{LIKELIEST.label}</p>
       <p className="lk-count">{hidden === 1 ? '1 person hidden' : `${hidden} people hidden`}</p>
-      <button className="lk-show" onClick={onShowAll}>Show everyone</button>
+      <button className="lk-show" onClick={onShowAll}>Show all</button>
     </section>
   );
 }
