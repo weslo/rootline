@@ -123,6 +123,8 @@ export function Scene(props: Props) {
   const eraRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<SVGGElement>(null);
   const cameraRef = useRef<Camera | null>(null);
+  /** the stone's size, and the side panel's width, as last measured (see openStone) */
+  const sizes = useRef<{ svg?: { w: number; h: number }; pane?: { el: HTMLElement; w: number }; paneRo?: ResizeObserver }>({});
   const lodRef = useRef('');
   /** when the zoom level last changed */
   const lodAt = useRef(0);
@@ -381,12 +383,22 @@ export function Scene(props: Props) {
     // the dock changes size with a highlight's key and hides under the sheet
     const dock = document.querySelector<HTMLElement>('.stage-dock');
     const remeasure = () => {
+      sizes.current.svg = undefined;
       labelSize.current.clear();
       measureDock();
       if (cameraRef.current) positionEraLabels(cameraRef.current.current());
     };
     const ro = dock && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
     if (dock) ro?.observe(dock);
+    // the stone's size, kept for openStone; measured again whenever it changes
+    const svgRo =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            sizes.current.svg = undefined;
+            remeasure();
+          })
+        : null;
+    svgRo?.observe(svg);
     measureDock();
     window.addEventListener('resize', remeasure);
     void document.fonts?.ready.then(remeasure);
@@ -398,6 +410,8 @@ export function Scene(props: Props) {
       window.removeEventListener('resize', remeasure);
       document.removeEventListener('keydown', onKey, true);
       ro?.disconnect();
+      svgRo?.disconnect();
+      sizes.current.paneRo?.disconnect();
       cameraRef.current?.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -681,14 +695,28 @@ export function Scene(props: Props) {
    * the person at the top, ready for when the sheet comes back down.
    */
   const openStone = () => {
+    // sizes kept from the last measure (see sizes): read fresh in the middle of a zoom, they
+    // would make the browser lay out every name on the stone again before the frame
     const svg = svgRef.current!;
-    const w = svg.clientWidth || window.innerWidth;
-    const h = svg.clientHeight || window.innerHeight;
+    const s = (sizes.current.svg ??= { w: svg.clientWidth || window.innerWidth, h: svg.clientHeight || window.innerHeight });
+    const { w, h } = s;
     const pane = document.querySelector<HTMLElement>('.pane:not(.guide)') ?? document.querySelector<HTMLElement>('.pane');
     if (!pane) return { w, h, paneW: 0, sheetH: 0 };
     // wide screens, and short ones at any width (a phone on its side), open the panel at the side
     if (sidePanel()) {
-      const paneW = pane.offsetWidth || 440;
+      if (sizes.current.pane?.el !== pane) {
+        sizes.current.paneRo?.disconnect();
+        sizes.current.pane = { el: pane, w: pane.offsetWidth };
+        // the panel's width changes only with the window, but keep up with it all the same
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            if (sizes.current.pane?.el === pane) sizes.current.pane.w = pane.offsetWidth;
+          });
+          ro.observe(pane);
+          sizes.current.paneRo = ro;
+        }
+      }
+      const paneW = sizes.current.pane.w || 440;
       return { w: w - paneW, h, paneW, sheetH: 0 };
     }
     const share = pane.classList.contains('expanded') ? 0.94 : 0.64;
