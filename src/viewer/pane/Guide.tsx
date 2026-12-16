@@ -126,9 +126,11 @@ export function Guide(props: {
         <section>
           <ul className="guide-lead">
             <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
+            <li>Drag to move around; pinch or scroll to zoom. Far out, each person is their face alone: point at or tap one for their name.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
             <li>Point at or tap a line to see what kind of line it is.</li>
+            <li>Options, at the top, can highlight how sure each person's place in the tree is, who has documents to see, or who belongs to a society; a key in the corner says what is marked.</li>
             <li>With a keyboard, Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Escape closes what is open.</li>
           </ul>
         </section>
@@ -243,13 +245,16 @@ export function Guide(props: {
             <div className="settings-opts">
               <OptionFields idBase="guide" lens={props.lens} onLens={props.onLens} likeliestOnly={props.likeliestOnly} onLikeliestOnly={props.onLikeliestOnly} />
             </div>
-            <label className="setting">
-              <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} />
-              <span className="setting-text">
-                <strong>Calm motion</strong>
-                The view jumps instead of gliding, and names don't spring into place.
-              </span>
-            </label>
+            <fieldset className="opts-group">
+              <legend>Motion</legend>
+              <label className="opt">
+                <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} aria-describedby="guide-calm" />
+                <span className="opt-text">
+                  <span className="opt-label">Calm motion</span>
+                  <span className="opt-hint" id="guide-calm">The view jumps instead of gliding, and names don't spring into place</span>
+                </span>
+              </label>
+            </fieldset>
           </div>
         </section>
         <p className="small">Made with Rootline · updated {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>

@@ -140,7 +140,7 @@ button { cursor: pointer; }
 .opts-group legend { padding: 8px 10px 2px; font-size: 15px; font-weight: 650; color: var(--ink-soft); }
 .opt { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px; border-radius: 4px; cursor: pointer; }
 @media (hover: hover) { .opt:hover { background: var(--raised); } }
-.opt input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
+.opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink-soft); cursor: pointer; }
 .opt input:focus-visible { outline-color: var(--ink); }
 .opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .opt-label { font-size: 16px; line-height: 1.3; }
@@ -487,7 +487,7 @@ button { cursor: pointer; }
 @media (hover: hover) { .thumb:hover img { border-color: var(--ink-soft); } }
 .muted { color: var(--ink-soft); }
 /* no word left alone on a last line in the panel and guide */
-.pane p, .pane li, .setting-text { text-wrap: pretty; }
+.pane p, .pane li { text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- document viewer */
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(16, 19, 22, .88); display: grid; place-items: center; padding: 20px; }
@@ -556,16 +556,13 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .society-name .society-mark-icon { display: inline-block; vertical-align: -1px; }
 .society-name .nowrap { white-space: nowrap; }
 .guide .sources-list li { font-size: 16px; }
-/* a setting is a row of its own, the whole of it a target: box (or menu), its name, what it does */
+/* the settings: the Options choices, then Motion, each group under a rule */
 .settings { border-top: 1px solid var(--rule); }
-.setting { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; align-items: start; min-height: 44px; padding: 14px 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
-.setting input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--ink-soft); cursor: pointer; }
-.setting-text { font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
-.setting-text strong { display: block; font-size: 17px; font-weight: 650; color: var(--ink); }
 /* the Options choices, as the header's menu sets them, flush with the guide's text */
-.settings-opts { padding: 8px 0; border-bottom: 1px solid var(--rule); }
-.settings-opts .opt { margin: 0 -10px; }
-.settings-opts .opts-group legend { padding-left: 0; }
+.settings-opts, .settings > .opts-group { padding: 8px 0; }
+.settings > .opts-group { margin: 0; border-top: 1px solid var(--rule); }
+.settings :is(.settings-opts, .opts-group) .opt { margin: 0 -10px; }
+.settings .opts-group legend { padding-left: 0; }
 .guide .small { font-size: 14px; color: var(--ink-soft); margin-top: 28px; }
 
 .dev-stale { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: #7a2e20; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }
