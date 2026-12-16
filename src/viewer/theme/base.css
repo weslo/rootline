@@ -557,13 +557,6 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 .society-name .society-mark-icon { display: inline-block; vertical-align: -1px; }
 .society-name .nowrap { white-space: nowrap; }
 .guide .sources-list li { font-size: 16px; }
-/* the settings: the Options choices, then Motion, each group under a rule */
-.settings { border-top: 1px solid var(--rule); }
-/* the Options choices, as the header's menu sets them, flush with the guide's text */
-.settings-opts, .settings > .opts-group { padding: 8px 0; }
-.settings > .opts-group { margin: 0; border-top: 1px solid var(--rule); }
-.settings :is(.settings-opts, .opts-group) .opt { margin: 0 -10px; }
-.settings .opts-group legend { padding-left: 0; }
 .guide .small { font-size: 14px; color: var(--ink-soft); margin-top: 28px; }
 
 .dev-stale { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; background: #7a2e20; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }

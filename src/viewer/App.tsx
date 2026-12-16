@@ -728,7 +728,18 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
         </div>
         <div className="controls">
-          <ViewOptions lens={lens} onLens={setLens} likeliestOnly={likeliestOnly} onLikeliestOnly={setLikeliestOnly} closeOnChoice={!!(selectedId || guideOpen) && !sidePanel()} />
+          <ViewOptions
+            lens={lens}
+            onLens={setLens}
+            likeliestOnly={likeliestOnly}
+            onLikeliestOnly={setLikeliestOnly}
+            calm={calm}
+            onCalm={(v) => {
+              setCalm(v);
+              safeStorage.set('calm', v ? 'on' : 'off');
+            }}
+            closeOnChoice={!!(selectedId || guideOpen) && !sidePanel()}
+          />
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
             <BookIcon /><span className="label">How to read</span>
           </button>
@@ -830,16 +841,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           />
         )}
         {guideOpen && (
-          <Guide
-            data={data}
-            likeliestOnly={likeliestOnly}
-            onLikeliestOnly={setLikeliestOnly}
-            lens={lens}
-            onLens={setLens}
-            calm={calm}
-            onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
-            onClose={() => setGuideOpen(false)}
-          />
+          <Guide data={data} onClose={() => setGuideOpen(false)} />
         )}
       </main>
       <span ref={treeEnd} tabIndex={-1} className="visually-hidden">End of the tree</span>

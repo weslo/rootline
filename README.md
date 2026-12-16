@@ -80,7 +80,7 @@ export default defineConfig({
   highlights under Options (how sure each person's place in the tree is, documents,
   societies) with a key in the corner. A person with
   `identifiers: { wikipedia: "Title" }` gets a "Read on Wikipedia" link.
-- **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
+- **Motion:** the viewer honours `prefers-reduced-motion`, and Options has a
   "Calm motion" switch.
 
 See `examples/demo-family` for every feature: pedigree collapse, a disputed

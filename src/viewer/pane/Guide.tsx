@@ -6,7 +6,7 @@ import { CloseIcon, DisagreeIcon } from '../lib/icons';
 import { SocietyMark, societyOrder } from '../lib/marks';
 import { currentFocus, giveFocusBack } from './focus';
 import { SheetGrabber } from './SheetGrabber';
-import { LIKELIEST, OptionFields } from '../ViewOptions';
+import { LIKELIEST } from '../ViewOptions';
 
 const TIERS: Tier[] = ['documented', 'published', 'compiled', 'tradition', 'legend'];
 /** facts in the panel's order: born, died, married, … parents, then anything else */
@@ -48,15 +48,9 @@ function PlateSample({ kind, face = 'face-modern-U', name, dates }: { kind: stri
   );
 }
 
-/** How to read the tree, where it comes from, and the view settings. */
+/** How to read the tree and where it comes from. Its settings are all in the header's Options. */
 export function Guide(props: {
   data: Indexed;
-  likeliestOnly: boolean;
-  onLikeliestOnly: (v: boolean) => void;
-  lens: string;
-  onLens: (v: string) => void;
-  calm: boolean;
-  onCalm: (v: boolean) => void;
   onClose: () => void;
 }) {
   const { data, onClose } = props;
@@ -130,28 +124,8 @@ export function Guide(props: {
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
             <li>Point at or tap a line to see what kind of line it is.</li>
+            <li>Options, at the top, can highlight people, show only the likeliest parents, and calm the motion.</li>
           </ul>
-        </section>
-
-        {/* the settings, early: Calm motion and the Options choices need not be hunted for */}
-        <section>
-          <h3>Settings</h3>
-          <div className="settings">
-            {/* the same choices as the header's Options, in the same order and words */}
-            <div className="settings-opts">
-              <OptionFields idBase="guide" lens={props.lens} onLens={props.onLens} likeliestOnly={props.likeliestOnly} onLikeliestOnly={props.onLikeliestOnly} />
-            </div>
-            <fieldset className="opts-group">
-              <legend>Motion</legend>
-              <label className="opt">
-                <input type="checkbox" checked={props.calm} onChange={(e) => props.onCalm(e.target.checked)} aria-describedby="guide-calm" />
-                <span className="opt-text">
-                  <span className="opt-label">Calm motion</span>
-                  <span className="opt-hint" id="guide-calm">The view jumps instead of gliding, and names don't spring into place</span>
-                </span>
-              </label>
-            </fieldset>
-          </div>
         </section>
 
         <section id="guide-key">

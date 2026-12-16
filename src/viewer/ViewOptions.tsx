@@ -15,6 +15,12 @@ export const LIKELIEST = {
   hint: 'Hide the parents some sources give instead, and the ancestors behind them',
 };
 
+/** Calm motion, as the Options menu names it: a preference kept on the device, unlike the two above */
+export const CALM = {
+  label: 'Calm motion',
+  hint: 'The view jumps instead of gliding, and names don’t spring into place',
+};
+
 /** what the Options button says is on, read out with its name */
 function stateWords(lens: string, likeliestOnly: boolean) {
   const l = LENSES.find((x) => x.value === lens);
@@ -26,11 +32,13 @@ function stateWords(lens: string, likeliestOnly: boolean) {
  * show only the likeliest parents. It stays open while the reader tries each one, so
  * the tree changes behind it, and closes with Escape, a click elsewhere, or Tab past it.
  */
-export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, closeOnChoice }: {
+export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, calm, onCalm, closeOnChoice }: {
   lens: string;
   onLens: (lens: string) => void;
   likeliestOnly: boolean;
   onLikeliestOnly: (on: boolean) => void;
+  calm: boolean;
+  onCalm: (on: boolean) => void;
   /** where the menu would cover all the tree there is to see (above a sheet), it closes
    *  on each choice so the reader sees what it did */
   closeOnChoice?: boolean;
@@ -92,19 +100,23 @@ export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, clos
             onLikeliestOnly(on);
             if (closeOnChoice) setOpen(false);
           }}
+          calm={calm}
+          onCalm={onCalm}
         />
       </div>
     </div>
   );
 }
 
-/** The options themselves: in the Options menu, and in How to read's settings. */
-export function OptionFields({ idBase, lens, onLens, likeliestOnly, onLikeliestOnly }: {
+/** The options themselves, in three groups: what to highlight, which parents, and motion. */
+function OptionFields({ idBase, lens, onLens, likeliestOnly, onLikeliestOnly, calm, onCalm }: {
   idBase: string;
   lens: string;
   onLens: (lens: string) => void;
   likeliestOnly: boolean;
   onLikeliestOnly: (on: boolean) => void;
+  calm: boolean;
+  onCalm: (on: boolean) => void;
 }) {
   return (
     <>
@@ -134,6 +146,16 @@ export function OptionFields({ idBase, lens, onLens, likeliestOnly, onLikeliestO
           <span className="opt-text">
             <span className="opt-label">{LIKELIEST.label}</span>
             <span className="opt-hint" id={`${idBase}-likeliest`}>{LIKELIEST.hint}</span>
+          </span>
+        </label>
+      </fieldset>
+      <fieldset className="opts-group">
+        <legend>Motion</legend>
+        <label className="opt">
+          <input type="checkbox" checked={calm} onChange={(e) => onCalm(e.target.checked)} aria-describedby={`${idBase}-calm`} />
+          <span className="opt-text">
+            <span className="opt-label">{CALM.label}</span>
+            <span className="opt-hint" id={`${idBase}-calm`}>{CALM.hint}</span>
           </span>
         </label>
       </fieldset>
