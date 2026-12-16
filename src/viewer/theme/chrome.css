@@ -9,9 +9,12 @@
    corner as part of the frame (the scene keeps era names and focused plates clear of
    it) rather than floating over the tree */
 .stage-dock {
-  position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap-reverse; align-items: flex-end;
+  position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column-reverse; align-items: stretch;
   max-width: calc(100% - 24px);
 }
+/* the key and the parents note stacked are one surface, a rule between them, not a staircase */
+.stage-dock > .lens-key + .lens-key { box-shadow: 0 -4px 16px rgba(0, 0, 0, .22); }
+.stage-dock > .lens-key:first-child:not(:last-child) { border-top-color: var(--rule); border-top-right-radius: 0; box-shadow: none; }
 /* one row: what it shows, the swatches, how many and where, Show them, Stop; where that
    won't fit, it wraps like a line of words */
 .lens-key {
@@ -31,12 +34,13 @@
 /* the swatches flow in the row with everything else, so a narrow key wraps like a line of words */
 .lens-key ul { display: contents; list-style: none; }
 .lens-key li { display: flex; align-items: center; gap: 8px; min-height: 30px; white-space: nowrap; }
-/* small plates in the highlight's own fills (see the lens rules in base.css) */
-.lens-key .sw { flex: none; width: 28px; height: 17px; border-radius: 4px; background: var(--card); border: 1px solid var(--stone-edge); }
 /* confidence swatches mirror the plates: same fills (base.css) and edges (stone.css) */
 .lens-key .sw-plate { flex: none; overflow: visible; }
 .lens-key .sw-r { stroke: var(--stone-edge); fill: var(--card); }
-.lens-key .sw-ring { fill: var(--medal); stroke-width: 2.2; stroke-linecap: round; }
+.lens-key .sw-ring { fill: var(--medal); stroke: var(--medal-ring); stroke-width: 2.2; stroke-linecap: round; }
+.lens-key .sw-name { stroke: var(--card-ink); stroke-width: 2.4; stroke-linecap: round; }
+.lens-key .sw-dates { stroke: var(--ink-soft); stroke-width: 1.6; stroke-linecap: round; }
+.lens-key .sw-face { fill: var(--face-rel); }
 .lens-key .sw-documented .sw-r { fill: #3a4147; }
 .lens-key .sw-published .sw-r { fill: #2c3237; }
 .lens-key .sw-compiled .sw-r { fill: #1f2327; }
@@ -45,8 +49,15 @@
 .lens-key .sw-compiled .sw-ring { stroke: var(--compiled); stroke-dasharray: 3 2.5; }
 .lens-key .sw-tradition .sw-ring { stroke: var(--tradition); stroke-dasharray: .5 3; }
 .lens-key .sw-legend .sw-ring { stroke: var(--legend); stroke-dasharray: .5 5; }
-.lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
-.lens-key .sw-faded { opacity: .3; }
+/* marked and not, as the plates draw them under "documents" and "societies" (base.css, stone.css) */
+.lens-key .sw-marked .sw-r { fill: #2f363c; stroke: var(--ink); stroke-width: 2; }
+.lens-key .sw-marked .sw-ring { stroke: var(--ink); stroke-width: 2.5; }
+.lens-key .sw-faded .sw-r { fill: color-mix(in srgb, var(--card) 30%, transparent); stroke: color-mix(in srgb, var(--stone-edge) 70%, transparent); }
+.lens-key .sw-faded :is(.sw-name, .sw-dates) { stroke: var(--cut-dim); }
+.lens-key .sw-faded .sw-face { opacity: .5; }
+.lens-key .sw-faded .sw-ring { fill: color-mix(in srgb, var(--medal) 60%, transparent); }
+/* far out the plates have drawn in to their faces: so have the swatches */
+.stage:has(.scene.lod-far) .lens-key :is(.sw-r, .sw-name, .sw-dates) { display: none; }
 @media (max-width: 900px) and (min-height: 501px) {
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }

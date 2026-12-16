@@ -26,11 +26,14 @@ function stateWords(lens: string, likeliestOnly: boolean) {
  * show only the likeliest parents. It stays open while the reader tries each one, so
  * the tree changes behind it, and closes with Escape, a click elsewhere, or Tab past it.
  */
-export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly }: {
+export function ViewOptions({ lens, onLens, likeliestOnly, onLikeliestOnly, closeOnChoice }: {
   lens: string;
   onLens: (lens: string) => void;
   likeliestOnly: boolean;
   onLikeliestOnly: (on: boolean) => void;
+  /** where the menu would cover all the tree there is to see (above a sheet), it closes
+   *  on each choice so the reader sees what it did */
+  closeOnChoice?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);

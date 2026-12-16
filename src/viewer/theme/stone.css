@@ -64,13 +64,11 @@
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) :is(.card-name, .card-dates) { fill: var(--cut-dim); }
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .card-hi { display: none; }
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .badge-conflict :is(.bg, .mark) { stroke: var(--cut-dim); }
-:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal use { opacity: .3; }
+:is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal use { opacity: .5; }
 /* another possible parent keeps its dashed Dim Cut edge: the highlight thins the fill, not the edge */
 :is(.lens-documents .person.no-docs.ghost, .lens-badges .person.no-badges.ghost):not(.selected):not(.in-path) .card-bg { stroke: var(--cut-dim); }
 /* far out, where plates are faces, the unmarked faces fade */
-.lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal { opacity: .3; }
-/* the highlight's key shows "None yet" as such a plate */
-.lens-key .sw-faded { opacity: 1; background: color-mix(in srgb, var(--card) 30%, transparent); border-color: var(--stone-edge); }
+.lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal { opacity: .5; }
 /* the opened person and the gold line never step back under a highlight (base.css dims
    every line under "documents", and all but the surest under "how sure") */
 .scene.scene .links .link.in-path { opacity: 1; }

@@ -94,6 +94,26 @@ interface LensSeen {
   inView: number;
 }
 
+/** A key's swatch: a small plate with its face set proud of the left end and a stroke for the
+ *  name, drawn in the highlight's own fills and rings; far out, where the plates have drawn in
+ *  to their faces, the face alone (chrome.css). */
+function Swatch({ kind }: { kind: string }) {
+  return (
+    <svg className={`sw-plate sw-${kind}`} width="52" height="22" viewBox="0 0 52 22" aria-hidden="true">
+      <rect className="sw-r" x="6" y="4" width="45" height="15" rx="2.5" />
+      {/* the name and the dates */}
+      <line className="sw-name" x1="22" x2="43" y1="9" y2="9" />
+      <line className="sw-dates" x1="22" x2="34" y1="14" y2="14" />
+      {/* the medallion, set proud of the end, with a head and shoulders in it */}
+      <circle className="sw-ring" cx="10" cy="11" r="8.5" />
+      <g className="sw-face">
+        <circle cx="10" cy="9" r="2.9" />
+        <path d="M5.2 17.6c.6-2.9 2.6-4.4 4.8-4.4s4.2 1.5 4.8 4.4a8.5 8.5 0 0 1-9.6 0z" />
+      </g>
+    </svg>
+  );
+}
+
 /**
  * While a highlight is on: what it shows, in plain words, how many people it marks
  * and how many of them are in view, a way to bring them into view, and a way to stop.
@@ -121,22 +141,19 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
           // each swatch is a small plate whose face ring is drawn as the stone draws it under this highlight
           (['documented', 'published', 'compiled', 'tradition', 'legend'] as const).map((t) => (
             <li key={t}>
-              <svg className={`sw-plate sw-${t}`} width="34" height="20" aria-hidden="true">
-                <rect className="sw-r" x="1" y="1" width="32" height="18" rx="5" />
-                <circle className="sw-ring" cx="10" cy="10" r="6" />
-              </svg>
+              <Swatch kind={t} />
               {TIER_LABEL[t]}
             </li>
           ))}
         {lens === 'documents' && (
           <>
-            <li><i className="sw sw-marked" />Has documents</li>
-            <li><i className="sw sw-faded" />None yet</li>
+            <li><Swatch kind="marked" />Has documents</li>
+            <li><Swatch kind="faded" />None yet</li>
           </>
         )}
         {lens === 'badges' && (
           <>
-            <li><i className="sw sw-marked" />A member</li>
+            <li><Swatch kind="marked" />A member</li>
             {/* each society by its own shape, as the plates mark them, not by colour alone */}
             {Object.entries(badges).map(([tag, b]) => (
               <li key={tag}><SocietyMark index={societyIndex(badges, tag)} color={b.color} size={14} />{b.label}</li>
@@ -664,7 +681,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
         </div>
         <div className="controls">
-          <ViewOptions lens={lens} onLens={setLens} likeliestOnly={likeliestOnly} onLikeliestOnly={setLikeliestOnly} />
+          <ViewOptions lens={lens} onLens={setLens} likeliestOnly={likeliestOnly} onLikeliestOnly={setLikeliestOnly} closeOnChoice={!!(selectedId || guideOpen) && !sidePanel()} />
           <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
             <BookIcon /><span className="label">How to read</span>
           </button>
