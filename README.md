@@ -70,8 +70,8 @@ export default defineConfig({
   styles show how sure each link is. Other possible parents are drawn as faint,
   dashed branches. Someone reached along two lines appears once, with a ×2 badge.
   Every ancestor is drawn, however far back.
-- **Zoom levels:** zoomed out the plates draw in to the faces (hover one for its
-  name), then to plain dots; closer in, name plates.
+- **Zoom levels:** zoomed out, the plates draw in to the faces, which stay faces
+  however far out you go (hover one for its name); closer in, name plates.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
   search, the nearest line and tie to whoever is open (on a touch screen, tap once

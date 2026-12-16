@@ -331,7 +331,7 @@ A dark, cool, mineral ground in every surface, pale warm lettering on top, and a
 ### Neutral: the granite and the faces
 - **Granite** (#16191c): the person plate. **Plate Lettering** (#ece8de): the name on it; dates are in Soft Ink. **Plate Edge** (#6a737a): the 1.5px rim, which holds against the darkest layers.
 - **Medal Well** (#0f1113): the dark well each face is cut into. **Medal Ring** (#5d666e): its 1.5px rim.
-- **Relief** (#c9c2b5), **Mid Relief** (#918b80), **Dark Relief** (#67635c): the three tones of a cameo face. Dark shapes carry a thin pale rim (Mid Relief at 55% into the well) so they read against the well; cut lines in the relief are drawn in the well colour. Relief is also the plain pale dot a face becomes when too small to read.
+- **Relief** (#c9c2b5), **Mid Relief** (#918b80), **Dark Relief** (#67635c): the three tones of a cameo face. Dark shapes carry a thin pale rim (Mid Relief at 55% into the well) so they read against the well; cut lines in the relief are drawn in the well colour.
 - **Seat** (#07090a): the plate's shadow shapes.
 
 ### Evidence tiers (lines on slate)
@@ -387,7 +387,7 @@ The scale is short: in the panel, Marcellus 32 and 21 over sans 17 and 15; on th
 
 A full-bleed pannable scene under a slim header (64px minimum). The tree starts from the config's root person near the top centre, a starting point and nothing more; ancestors grow downward, positioned by when they lived. The scene opens at or above a reading-size zoom floor (k of 0.9): when the viewport is small it shows fewer generations rather than smaller names. The first-view frame keeps 40px side margins, 14px at 900px and below. Opening someone from the tree keeps the reader's zoom: the view only slides, by the least it takes, where the panel or sheet would cover them. Search and the panel's names fly to the person.
 
-At far zoom (k of 0.75 and below) the plate fades and the face alone remains at the person's centre, with no name: up to a 20px radius on screen whatever the zoom, shrinking (to 4px at least) only where neighbours a row apart would touch. Below a 12px radius the face becomes a plain pale dot (Relief). A hovered face grows by 35% and wears a 2.5px Cut Stone ring 4px out, and the tooltip names it; an opened face wears the ring in gold.
+At far zoom (k of 0.75 and below) the plate fades and the face alone remains at the person's centre, with no name: up to a 20px radius on screen whatever the zoom, shrinking only where neighbours a row apart (the closest the layout sets anyone) would touch, and never below 6px. It stays a face at every zoom, never a dot. A hovered face grows by 35% and wears a 2.5px Cut Stone ring 4px out, and the tooltip names it; an opened face wears the ring in gold.
 
 - **Plates:** 260 by 80 on wide screens (two name lines), 248 by 96 at 900px and below (three name lines). The face's medallion (radius 27) is centred 18 units in from the left end, so it stands proud of the tablet's edge; name and dates start 57 units in, past it, and the inked block is centred on the plate's height.
 - **Era names:** placed where they cover nothing: the left edge (20px, 12px below 760px), else the right edge set ragged-left, else the name without its years, else the name set narrower.

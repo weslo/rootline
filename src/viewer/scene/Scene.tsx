@@ -65,7 +65,7 @@ const CLEAR_ABOVE = 30;
 const CLEAR_BELOW = 12;
 /** the radius of a far-zoom face on screen, in pixels, and the least it shrinks to */
 const DOT_PX = 20;
-const DOT_MIN_PX = 4;
+const DOT_MIN_PX = 6;
 /** a face's medallion: its radius on the plate, and its gap from the plate's left edge */
 export const MEDAL_R = 27;
 /** the medallion's centre, from the plate's left edge: set half proud of the tablet's
@@ -78,12 +78,13 @@ export const plateRadius = (_h: number) => 12;
 
 /**
  * The far-zoom face at zoom k, on screen: its radius (DOT_PX, less only where people a
- * row apart, cardH + 18, would touch, and never under DOT_MIN_PX) and the reach of its
- * pointer target (12px, as far as half a row allows).
+ * row apart, cardH + 18, the closest the layout sets anyone, would touch, ring and all;
+ * never under DOT_MIN_PX) and the reach of its pointer target (12px, as far as half a row
+ * allows).
  */
 function dotSize(k: number, cardH: number) {
   const row = (cardH + 18) * k;
-  const r = Math.max(DOT_MIN_PX, Math.min(DOT_PX, row * 0.36));
+  const r = Math.max(DOT_MIN_PX, Math.min(DOT_PX, row * 0.45));
   return { r, hit: Math.max(r, Math.min(12, row / 2)) };
 }
 
@@ -95,8 +96,6 @@ function sizeDots(g: SVGGElement, k: number, cardH: number) {
   g.style.setProperty('--hs', s(hit));
   // the ring a hovered, focused or opened face wears: 4px outside it at its hovered size
   g.style.setProperty('--rs', s(r * 1.35 + 4));
-  // too small for a face to read: a plain stone dot instead (base.css, "far zoom")
-  g.classList.toggle('faces-small', r < 12);
 }
 /** on narrow screens a framing may let a plate overhang the sides by this share of its width */
 const SLACK = 0.18;

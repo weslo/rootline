@@ -221,10 +221,6 @@ button { cursor: pointer; }
    tooltip names it. Scene sets the scales on the people's group: --ds the face, --hs its
    pointer target, --rs the ring a hovered, focused or opened face wears. */
 .dot-hit, .dot-ring { display: none; transform: scale(var(--ds, 1)); }
-/* too small for a face to read (Scene sets .faces-small): a plain stone dot */
-.faces-small .medal use { display: none; }
-.lod-far .faces-small .medal-bg { fill: var(--face-rel); }
-.lod-far .faces-small .person.ghost .medal-bg { fill: var(--slate-900); }
 .lod-far :is(.dot-hit, .dot-ring) { display: block; }
 .lod-far .medal { transform: scale(var(--ds, 1)); }
 .lod-far .person.hovered .medal { transform: scale(calc(var(--ds, 1) * 1.35)); }
