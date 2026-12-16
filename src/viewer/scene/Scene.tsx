@@ -1,5 +1,5 @@
 import { animate, motion, motionValue, type MotionValue, useMotionValue, useTransform } from 'motion/react';
-import { type CSSProperties, memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { type CSSProperties, memo, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import type { ZoomTransform } from 'd3-zoom';
 import type { BundlePerson } from '../../schema/bundle';
 import type { Indexed } from '../lib/data';
@@ -131,6 +131,15 @@ export function Scene(props: Props) {
   reducedRef.current = reducedMotion;
   const onHoverRef = useRef(props.onHover);
   onHoverRef.current = props.onHover;
+  const onSelectRef = useRef(props.onSelect);
+  onSelectRef.current = props.onSelect;
+  // the handlers each plate and line gets stay the same from one render to the next, so a
+  // render for one plate (the pointer moving onto it) leaves the hundreds of others alone
+  const onHover = useMemo(() => (id: string | undefined, link?: LayoutLink) => onHoverRef.current(id, link), []);
+  const onSelect = useMemo(() => (id: string) => onSelectRef.current(id), []);
+  // how each person is related to the one open is spoken with their name, never shown on the
+  // plate: it follows a moment after the panel opens, in a render that yields to the reader
+  const kin = useDeferredValue(props.kin);
   const posRef = useRef(new Map<string, Pos>());
   const labelSize = useRef(new Map<string, [number, number, number]>());
   const altNotesRef = useRef<Array<{ id: string; x: number; y: number }>>([]);
@@ -1017,7 +1026,7 @@ export function Scene(props: Props) {
           </g>
           <g className="links" aria-hidden="true">
             {layout.links.map((l) => (
-              <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={props.onHover} inPath={lit.has(l.child) && lit.has(l.parent)} />
+              <LinkPath key={l.id} link={l} pos={pos} cardH={props.cardH} onHover={onHover} inPath={lit.has(l.child) && lit.has(l.parent)} />
             ))}
           </g>
           {/* the people, grouped by era for assistive tech: "The railway years, group" */}
@@ -1039,10 +1048,10 @@ export function Scene(props: Props) {
                       selected={props.selectedId === n.id}
                       hovered={props.hoverId === n.id}
                       inPath={lit.has(n.id)}
-                      kin={props.kin.get(n.id)}
+                      kin={kin.get(n.id)}
                       badges={data.b.meta.badges}
-                      onSelect={props.onSelect}
-                      onHover={props.onHover}
+                      onSelect={onSelect}
+                      onHover={onHover}
                       onReveal={onReveal}
                       onArrow={onArrow}
                     />
