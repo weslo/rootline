@@ -42,6 +42,11 @@
 .lens-confidence .person:not(.ghost).tier-compiled .medal-ring { stroke: var(--compiled); stroke-width: 2.2px; stroke-dasharray: 5 4; }
 .lens-confidence .person:not(.ghost).tier-tradition .medal-ring { stroke: var(--tradition); stroke-width: 2.2px; stroke-dasharray: .5 5; }
 .lens-confidence .person:not(.ghost).tier-legend .medal-ring { stroke: var(--legend); stroke-width: 2.2px; stroke-dasharray: .5 9; }
+/* far out, at a face's size, five dashes don't part: three do. Documented and published
+   solid (bright and wide, then thinner), compiled dashed, tradition and legend dotted */
+.lod-far.lens-confidence .person:not(.ghost).tier-published .medal-ring { stroke-width: 2px; stroke-dasharray: none; }
+.lod-far.lens-confidence .person:not(.ghost).tier-compiled .medal-ring { stroke-dasharray: 5 3; }
+.lod-far.lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .medal-ring { stroke-dasharray: .5 4; }
 /* far out, the face itself recedes with the tradition and legend plates it stands for */
 .lod-far.lens-confidence .person:not(.ghost):not(.selected):not(.in-path).tier-tradition .medal use { opacity: .6; }
 .lod-far.lens-confidence .person:not(.ghost):not(.selected):not(.in-path).tier-legend .medal use { opacity: .4; }
@@ -60,6 +65,8 @@
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .card-hi { display: none; }
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .badge-conflict :is(.bg, .mark) { stroke: var(--cut-dim); }
 :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal use { opacity: .3; }
+/* another possible parent keeps its dashed Dim Cut edge: the highlight thins the fill, not the edge */
+:is(.lens-documents .person.no-docs.ghost, .lens-badges .person.no-badges.ghost):not(.selected):not(.in-path) .card-bg { stroke: var(--cut-dim); }
 /* far out, where plates are faces, the unmarked faces fade */
 .lod-far :is(.lens-documents .person.no-docs, .lens-badges .person.no-badges):not(.selected):not(.in-path) .medal { opacity: .3; }
 /* the highlight's key shows "None yet" as such a plate */
@@ -76,6 +83,9 @@
    the gold ring alone. */
 .scene.scene .person.selected .card-bg { stroke: var(--gold); stroke-width: 3; stroke-dasharray: none; }
 .scene.scene .person:is(.selected, .in-path) .medal-ring { stroke: var(--gold); stroke-width: 2.5px; stroke-dasharray: none; }
+/* another possible parent stays "possibly" in gold: its edge and ring keep their dash */
+.scene.scene .person.ghost.selected .card-bg { stroke-dasharray: 6 4; }
+.scene.scene .person.ghost:is(.selected, .in-path) .medal-ring { stroke-dasharray: 4 3; }
 
 /* ---------------------------------------------------------------- era names */
 /* Scene.tsx places each name where it covers nothing: the left edge, else the right

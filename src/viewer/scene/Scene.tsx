@@ -79,13 +79,13 @@ export const plateRadius = (_h: number) => 12;
 /**
  * The far-zoom face at zoom k, on screen: its radius (DOT_PX, less only where people a
  * row apart, cardH + 18, the closest the layout sets anyone, would touch, ring and all;
- * never under DOT_MIN_PX) and the reach of its pointer target (12px, as far as half a row
- * allows).
+ * never under DOT_MIN_PX) and the reach of its pointer target (22px, a 44px target, as far as
+ * half a row allows, so neighbours' targets never overlap).
  */
 function dotSize(k: number, cardH: number) {
   const row = (cardH + 18) * k;
   const r = Math.max(DOT_MIN_PX, Math.min(DOT_PX, row * 0.45));
-  return { r, hit: Math.max(r, Math.min(12, row / 2)) };
+  return { r, hit: Math.max(r, Math.min(22, row / 2)) };
 }
 
 let sizingRaf = 0;

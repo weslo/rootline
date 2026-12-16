@@ -179,6 +179,8 @@ button { cursor: pointer; }
 /* a possible parent on the gold line is still only possible: its open dash stays */
 .link.in-path.ghost { stroke-width: 3; stroke-dasharray: 3 8; }
 .link-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: help; pointer-events: stroke; }
+/* far out, the target keeps its width on screen, so a pointer or finger can still find a line */
+.lod-far .link-hit { stroke-width: 16px; vector-effect: non-scaling-stroke; }
 /* the line under the pointer lifts out of the stone, so its tooltip plainly belongs to it */
 @media (hover: hover) {
   .link-wrap:hover .link:not(.in-path) { stroke: var(--cut); opacity: 1; stroke-width: 4; }
@@ -228,6 +230,8 @@ button { cursor: pointer; }
 .person.selected .medal-ring, .person.in-path .medal-ring { stroke: var(--gold); stroke-width: 2.5px; }
 .person.ghost .medal-bg { fill: color-mix(in srgb, var(--medal) 50%, transparent); }
 .person.ghost .medal-ring { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
+/* far out there is no plate to say "possibly": the face recedes in its half-clear well */
+.lod-far .person.ghost:not(.selected):not(.in-path) .medal use { opacity: .55; }
 
 .alt-note rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 .alt-note text { font-family: var(--font-text); font-size: 16px; fill: var(--cut); }
