@@ -68,15 +68,17 @@ export default defineConfig({
   Palette and era names come from the config.
 - **Layout:** ancestors grow down from the first person on a time axis. Line
   styles show how sure each link is. Other possible parents are drawn as faint,
-  dashed branches. Someone reached along two lines appears once, with a ×2 badge.
-  Every ancestor is drawn, however far back.
+  dashed branches; "Likeliest parents only", under Options, hides them for the
+  visit, and the corner says how many it hides. Someone reached along two lines
+  appears once, with a ×2 badge. Every ancestor is drawn, however far back.
 - **Zoom levels:** zoomed out, the plates draw in to the faces, which stay faces
   however far out you go (hover one for its name); closer in, name plates.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
   search, the nearest line and tie to whoever is open (on a touch screen, tap once
   to see it and again to open), a tooltip on every line saying what kind it is, and
-  highlights (how sure, documents, societies). A person with
+  highlights under Options (how sure each person's place in the tree is, documents,
+  societies) with a key in the corner. A person with
   `identifiers: { wikipedia: "Title" }` gets a "Read on Wikipedia" link.
 - **Motion:** the viewer honours `prefers-reduced-motion`, and "How to read" has a
   "Calm motion" switch.
