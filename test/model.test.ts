@@ -141,3 +141,13 @@ describe('validator', () => {
     expect(findings.some((f) => f.code === 'parent-too-young' && f.subjects.includes('wren-ashby-1958'))).toBe(true);
   });
 });
+
+describe('splitName', () => {
+  it('takes no surname from a byname', async () => {
+    const { splitName } = await import('../src/build/bundle');
+    expect(splitName('Oswy the Lantern-Bearer').surname).toBeUndefined();
+    expect(splitName('John of Gaunt').surname).toBeUndefined();
+    expect(splitName('Simon de Montfort').surname).toBe('Montfort');
+    expect(splitName('Ezra Vey').surname).toBe('Vey');
+  });
+});

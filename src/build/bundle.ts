@@ -25,6 +25,8 @@ export function splitName(name: string): { given?: string; surname?: string } {
   const stem = name.split(',')[0].replace(/\([^)]*\)/g, ' ').replace(/["“”]/g, ' ').replace(/\b(Capt|Rev|Dr|Sir|Lt|Col|Esq|Mrs|Mr)\.?\b/g, ' ').trim();
   const tokens = stem.split(/\s+/).filter((t) => t && !ROMAN.test(t) && !/^(of|de|the|du|van|von|la|le)$/i.test(t) && !/^[?]$/.test(t));
   if (tokens.length < 2) return { given: tokens[0] };
+  // a byname is no surname: "Oswy the Lantern-Bearer", "John of Gaunt", "Brannoc of the Long Ships"
+  if (/\s(the|of)\s/i.test(stem)) return { given: tokens[0] };
   return { given: tokens[0], surname: tokens[tokens.length - 1] };
 }
 
