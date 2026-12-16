@@ -25,8 +25,9 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /**
  * @param onMove called as the view starts to move: at the start of every flight,
  *   pan or jump, and when the reader starts a drag, pinch or wheel
+ * @param onRest called when the reader's own drag, pinch or wheel comes to rest
  */
-export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean, onMove?: () => void): Camera {
+export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform) => void, reducedMotion: () => boolean, onMove?: () => void, onRest?: (t: ZoomTransform) => void): Camera {
   let current = zoomIdentity;
   let raf = 0;
   const watchers = new Set<(t: ZoomTransform) => void>();
@@ -45,6 +46,9 @@ export function createCamera(svg: SVGSVGElement, onTransform: (t: ZoomTransform)
       if (ev.sourceEvent) cancelAnimationFrame(raf);
       onTransform(current);
       for (const fn of watchers) fn(current);
+    })
+    .on('end', (ev: { sourceEvent?: Event }) => {
+      if (ev.sourceEvent) onRest?.(current);
     });
   const sel = select(svg);
   sel.call(behavior).on('dblclick.zoom', null);

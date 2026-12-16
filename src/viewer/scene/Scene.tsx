@@ -145,6 +145,8 @@ export function Scene(props: Props) {
   /** the stone's size, and the side panel's width, as last measured (see openStone) */
   const sizes = useRef<{ svg?: { w: number; h: number }; pane?: { el: HTMLElement; w: number }; paneRo?: ResizeObserver }>({});
   const lodRef = useRef('');
+  /** as far out as the view goes: where the whole tree fits */
+  const floorK = useRef(0);
   /** when the zoom level last changed */
   const lodAt = useRef(0);
   const lastK = useRef(1);
@@ -478,6 +480,21 @@ export function Scene(props: Props) {
         onHoverRef.current(undefined);
         onHoverGroupRef.current(undefined);
       },
+      // zoomed all the way out, the whole tree is in view: it settles into the middle of the
+      // open stone rather than staying wherever the zoom happened to leave it
+      (t) => {
+        if (t.k > floorK.current * 1.04) return;
+        const L = layoutRef.current;
+        if (!L.nodes.length) return;
+        const xs = L.nodes.map((n) => n.x);
+        const ys = L.nodes.map((n) => n.y);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const area = openStone();
+        const dx = area.w / 2 - cx * t.k - t.x;
+        const dy = TOP + (area.h - TOP) / 2 - cy * t.k - t.y;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) void cameraRef.current?.panBy(dx, dy, 420);
+      },
     );
     const first = () => {
       // a link that opens on a person has already placed the camera
@@ -695,7 +712,8 @@ export function Scene(props: Props) {
       const ys = layout.nodes.map((n) => n.y);
       const tall = Math.max(...ys) - Math.min(...ys) + 2 * props.cardH;
       const fit = Math.min((svg.clientWidth || window.innerWidth) / layout.width, (svg.clientHeight || window.innerHeight) / tall);
-      cam.setMinZoom(Math.max(0.02, Math.min(READABLE_K, fit * 0.9)));
+      floorK.current = Math.max(0.02, Math.min(READABLE_K, fit * 0.9));
+      cam.setMinZoom(floorK.current);
     };
     floor();
     window.addEventListener('resize', floor);
