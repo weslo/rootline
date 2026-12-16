@@ -261,9 +261,11 @@ button { cursor: pointer; }
 .lens-confidence .person:not(.ghost).tier-compiled .card-bg { fill: #1f2327; }
 .lens-confidence .person:not(.ghost):is(.tier-tradition, .tier-legend) .card-bg { fill: color-mix(in srgb, var(--card) 50%, transparent); }
 .lens-confidence .link:not(.tier-documented):not(.tier-published) { opacity: .4; }
-.lens-documents .person.has-docs .card-bg { fill: #2f363c; }
+/* a highlight's marked people: a lighter plate edged in Ink, and an Ink ring round the face,
+   as the key's swatch shows; far out, where the plate is gone, the ring alone marks them */
+:is(.lens-documents .person.has-docs, .lens-badges .person.has-badges) .card-bg { fill: #2f363c; stroke: var(--ink); stroke-width: 2.5px; }
+:is(.lens-documents .person.has-docs, .lens-badges .person.has-badges) .medal-ring { stroke: var(--ink); stroke-width: 2.5px; }
 .lens-documents .link { opacity: .35; }
-.lens-badges .person.has-badges .card-bg { fill: #2f363c; }
 
 /* a note about what the pointer is on: dark stone like the plates, one size of words
    (15px) with the name a step up */

@@ -36,15 +36,15 @@
 /* confidence swatches mirror the plates: same fills (base.css) and edges (stone.css) */
 .lens-key .sw-plate { flex: none; overflow: visible; }
 .lens-key .sw-r { stroke: var(--stone-edge); fill: var(--card); }
-.lens-key .sw-ring { fill: var(--medal); stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.lens-key .sw-ring { fill: var(--medal); stroke-width: 2.2; stroke-linecap: round; }
 .lens-key .sw-documented .sw-r { fill: #3a4147; }
 .lens-key .sw-published .sw-r { fill: #2c3237; }
 .lens-key .sw-compiled .sw-r { fill: #1f2327; }
-.lens-key .sw-documented .sw-ring { stroke-width: 2.8; }
-.lens-key .sw-published .sw-ring { stroke-dasharray: 5 2; }
-.lens-key .sw-compiled .sw-ring { stroke-dasharray: 3 2.5; }
-.lens-key .sw-tradition .sw-ring { stroke-dasharray: .5 3; }
-.lens-key .sw-legend .sw-ring { stroke-dasharray: .5 5; }
+.lens-key .sw-documented .sw-ring { stroke: var(--documented); stroke-width: 2.8; }
+.lens-key .sw-published .sw-ring { stroke: var(--published); stroke-dasharray: 5 2; }
+.lens-key .sw-compiled .sw-ring { stroke: var(--compiled); stroke-dasharray: 3 2.5; }
+.lens-key .sw-tradition .sw-ring { stroke: var(--tradition); stroke-dasharray: .5 3; }
+.lens-key .sw-legend .sw-ring { stroke: var(--legend); stroke-dasharray: .5 5; }
 .lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-key .sw-faded { opacity: .3; }
 @media (max-width: 900px) and (min-height: 501px) {
