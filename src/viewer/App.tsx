@@ -686,25 +686,26 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
           {likeliestOnly && alternateCount > 0 && <ParentsNote hidden={alternateCount} onShowAll={() => setLikeliestOnly(false)} />}
         </div>
-        {/* on a bottom sheet the highlight's key is hidden with the corner it docks in: while
-            someone is open, a chip on the sheet's band says what is highlighted and stops it */}
+        {/* on a bottom sheet the corner dock is hidden: while someone is open, a chip on the
+            sheet's band says what is highlighted (or how many are hidden), and only its
+            underlined word acts, so a tap on the label never undoes anything */}
         {selectedId && !guideOpen && lens !== 'none' && (
-          <button className="lens-chip" onClick={() => setLens('none')} aria-label={`Highlight: ${LENS_WORD[lens] ?? ''}. Stop it`}>
+          <div className="lens-chip">
             <span className="lc-what">
               <span className="lc-long">Highlight: </span>
               {LENS_WORD[lens]}
             </span>
-            <span className="lc-stop">Stop</span>
-          </button>
+            <button className="lc-stop" onClick={() => setLens('none')} aria-label={`Stop highlighting ${LENS_WORD[lens] ?? ''}`}>Stop</button>
+          </div>
         )}
         {selectedId && !guideOpen && lens === 'none' && likeliestOnly && alternateCount > 0 && (
-          <button className="lens-chip" onClick={() => setLikeliestOnly(false)} aria-label={`${LIKELIEST.label}. Show everyone`}>
+          <div className="lens-chip">
             <span className="lc-what">
-              <span className="lc-long">Likeliest parents only</span>
-              <span className="lc-short">Likeliest only</span>
+              <span className="lc-long">{LIKELIEST.label} · </span>
+              {alternateCount} hidden
             </span>
-            <span className="lc-stop">Show all</span>
-          </button>
+            <button className="lc-stop" onClick={() => setLikeliestOnly(false)} aria-label={`Show all ${alternateCount} hidden`}>Show<span className="lc-long"> all</span></button>
+          </div>
         )}
 
         <Scene

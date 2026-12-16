@@ -65,21 +65,26 @@
    a phone. Elsewhere the highlight's own key is in view in the corner. */
 .lens-chip { display: none; }
 @media (max-width: 900px) and (min-height: 501px) {
+  /* left of the handle, never over its target (narrowed while a chip is up, below) */
   .lens-chip {
-    position: absolute; left: 6px; bottom: 64%; transform: translateY(100%); z-index: 11;
-    display: inline-flex; align-items: center; gap: 0; min-height: 44px; max-width: calc(50% - 30px); padding: 0 12px;
-    border: 0; background: none; color: var(--cut); font-size: 15px; white-space: nowrap; cursor: pointer;
+    position: absolute; left: 4px; bottom: 64%; transform: translateY(100%); z-index: 11;
+    display: inline-flex; align-items: center; gap: 0; min-height: 44px; max-width: calc(50% - 50px); padding: 0 0 0 10px;
+    color: var(--cut); font-size: 15px; white-space: nowrap;
     transition: bottom .3s var(--ease-out); animation: sheet-in .35s var(--ease-out);
   }
+  .stage:has(.lens-chip) .pane .sheet-grabber { width: 88px; }
+  .lens-chip .lc-stop {
+    flex: none; min-height: 44px; padding: 0 10px 0 0; border: 0; background: none; color: var(--cut); font-size: inherit; cursor: pointer;
+  }
+  @media (hover: hover) { .lens-chip .lc-stop:hover { text-decoration-color: var(--cut); } }
   /* the chip itself, inside the 44px tap */
   .lens-chip::before {
     content: ''; position: absolute; inset: 6px 0; border-radius: 99px; z-index: -1;
-    background: color-mix(in srgb, var(--slate-950) 55%, transparent); border: 1px solid color-mix(in srgb, var(--cut) 30%, transparent);
+    background: color-mix(in srgb, var(--slate-950) 55%, transparent); border: 1px solid color-mix(in srgb, var(--cut) 50%, transparent);
   }
-  @media (hover: hover) { .lens-chip:hover::before { background: var(--slate-950); } }
-  .lens-chip:focus-visible { outline-offset: -2px; border-radius: 99px; }
-  .lens-chip .lc-what { overflow: hidden; text-overflow: ellipsis; }
-  .lens-chip .lc-stop::before { content: '·'; margin: 0 7px; color: var(--cut-dim); text-decoration: none; display: inline-block; }
+  .lens-chip .lc-stop:focus-visible { outline-offset: -2px; border-radius: 99px; }
+  .lens-chip .lc-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lens-chip .lc-stop::before { content: '·'; margin: 0 5px; color: var(--cut-dim); text-decoration: none; display: inline-block; }
   .lens-chip .lc-stop { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cut) 55%, transparent); text-underline-offset: 4px; }
   .stage:has(.pane.expanded) .lens-chip { bottom: 94%; }
   .stage:has(.pane.dragging) .lens-chip { visibility: hidden; }
@@ -89,13 +94,12 @@
 }
 @media (min-width: 744px) and (max-width: 900px) and (min-height: 501px) {
   .lens-chip .lc-long { display: inline; }
-  .lens-chip .lc-short { display: none; }
   .lens-chip .lc-what::first-letter { text-transform: none; }
 }
 
 /* ---------------------------------------------------------------- search */
 /* the people found are the options of a list the field drives (a combobox): each a
-   52px row, washed in Gilt Wash when marked by the arrow keys or under the pointer */
+   52px row, raised when marked by the arrow keys or under the pointer (gold is for the line) */
 .results [role="option"] {
   display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: 6px; cursor: pointer;
   scroll-margin: 6px 0 68px;
