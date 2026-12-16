@@ -268,6 +268,10 @@ button { cursor: pointer; }
    group are hidden and their lines meet at its medallion, a small stack of them with the
    count, drawn in screen pixels (--kinv) so it keeps its size as the view zooms */
 .person[data-grouped] { display: none; }
+/* How to read draws a group with these classes: a picture there, not a control */
+.key-plate .face-group { cursor: default; animation: none; pointer-events: none; }
+/* far out a lone face's ring is Dim Cut, so it holds 3:1 on every layer, as a group's does */
+.lod-far .medal-ring { stroke: var(--cut-dim); }
 /* the people of a group just opened, ringed for a moment in Cut Stone so the eye finds them */
 .lod-far .person[data-found] .dot-ring { opacity: 1; transition: opacity .4s; }
 .face-group { cursor: zoom-in; outline: none; animation: fg-in .18s var(--ease-out); }
@@ -279,17 +283,23 @@ button { cursor: pointer; }
 .fg-back { fill: var(--medal); stroke: var(--cut-dim); stroke-width: 1.5px; }
 .fg-well { fill: var(--medal); }
 .fg-disc { fill: none; stroke: var(--cut-dim); stroke-width: 2px; transition: stroke .15s; }
-/* the count, on a Header Slate pill at the medallion's foot, as "×2" on a plate */
+/* the count, on a Header Slate pill at the medallion's foot, as "×2" on a plate; under a
+   highlight, how many it marks of how many ("3/8"), the pill edged in Ink */
 .fg-pill rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-width: 1.2px; }
-.fg-pill text, .fg-marked text { font-family: var(--font-text); font-size: 12px; font-weight: 700; fill: var(--cut); font-variant-numeric: tabular-nums; pointer-events: none; }
-/* under a highlight, how many it marks: an Ink pip at the shoulder */
-.fg-marked circle { fill: var(--ink); stroke: var(--slate-950); stroke-width: 1.5px; }
-.fg-marked text { fill: var(--slate-950); }
-@media (hover: hover) { .face-group:hover .fg-disc { stroke: var(--cut); stroke-width: 2.5px; } }
+.fg-pill text { font-family: var(--font-text); font-size: 14px; font-weight: 700; fill: var(--cut); font-variant-numeric: tabular-nums; pointer-events: none; }
+.face-group.marked .fg-pill rect { stroke: var(--ink); stroke-width: 1.6px; }
+.fg-lift { transition: transform .15s var(--ease-out); }
+@media (hover: hover) { .face-group:hover .fg-lift { transform: scale(1.12); } }
+.face-group:focus-visible .fg-lift { transform: scale(1.12); }
 .face-group:focus-visible .fg-disc { stroke: var(--cut); stroke-width: 3px; }
-/* only other possible parents in it: the dashed ring they wear as faces */
-.face-group.ghost .fg-disc, .face-group.ghost .fg-back { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
+/* only other possible parents in it: the dashed ring they wear as faces; some of them: the
+   medallions behind are dashed */
+.face-group.ghost .fg-disc, .face-group:is(.ghost, .some-ghosts) .fg-back { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 .face-group.ghost use { opacity: .55; }
+/* all known only from tradition or legend: the dotted ring their faces wear, the face receding */
+.face-group.told .fg-disc { stroke: var(--tradition); stroke-dasharray: .5 4; stroke-linecap: round; }
+.face-group.told.tier-legend .fg-disc { stroke: var(--legend); }
+.face-group.told use { opacity: .6; }
 /* under "documents" and "societies", a group with anyone marked wears the Ink ring; the rest recede */
 .face-group.marked .fg-disc { stroke: var(--ink); stroke-width: 2.5px; }
 /* the rest step back as unmarked plates do: the medallions stay whole, rings and face dim */
@@ -300,6 +310,7 @@ button { cursor: pointer; }
 .lens-confidence .face-group.tier-published .fg-disc { stroke: var(--published); }
 .lens-confidence .face-group.tier-compiled .fg-disc { stroke: var(--compiled); stroke-dasharray: 5 3; }
 .lens-confidence .face-group:is(.tier-tradition, .tier-legend) .fg-disc { stroke: var(--tradition); stroke-dasharray: .5 4; stroke-linecap: round; }
+.lens-confidence .face-group.tier-legend .fg-disc { stroke: var(--legend); }
 /* someone on the gold line inside it: the group wears the gold ring for them */
 .scene.scene .face-group.in-path .fg-disc { stroke: var(--gold); stroke-width: 2.5px; stroke-dasharray: none; }
 

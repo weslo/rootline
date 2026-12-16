@@ -183,7 +183,7 @@ export function Guide(props: {
             </li>
             <li>
               <GroupSample />
-              <span><strong>A group.</strong> Far out, people drawn close together gather into one stack, with a face of their time and how many are in it. Its tooltip names them.</span>
+              <span><strong>A group.</strong> Far out, people drawn close together gather into one stack: a plain face of their time stands for them all, and the number is how many. Point at it or tap it for who they are; under a highlight the number says how many it marks (3/8), and on the gold line it wears the gold ring.</span>
             </li>
             <li>
               <PlateSample kind="living" face="face-modern-F" dates="born 1964" />

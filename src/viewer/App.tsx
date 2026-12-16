@@ -96,6 +96,8 @@ const LENS_WORD: Record<string, string> = { confidence: 'how sure', documents: '
 interface LensSeen {
   total: number;
   inView: number;
+  /** of those in view, how many are inside a far-zoom group's medallion */
+  grouped: number;
 }
 
 /** A key's swatch: a small plate with its face set proud of the left end and a stroke for the
@@ -134,6 +136,8 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
 }) {
   const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
   const where = !seen || !seen.total ? '' : seen.inView === seen.total ? (seen.total === 1 ? 'in view' : 'all in view') : seen.inView ? `${seen.inView} in view` : 'none in view';
+  // far out, some of them may be in view only inside a group's medallion: say so
+  const inGroups = seen?.grouped ? `, ${seen.grouped === seen.inView && seen.inView > 1 ? 'all' : seen.grouped} in groups` : '';
   return (
     <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
       <p className="lk-title">
@@ -177,7 +181,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
                 ? 'No one has a document to see yet'
                 : 'No one is marked as a society member yet'}
           </span>
-          {seen.total ? <span aria-hidden="true"> · {where}</span> : null}
+          {seen.total ? <span aria-hidden="true"> · {where}{inGroups}</span> : null}
         </p>
       )}
       {seen && seen.total > 0 && seen.inView < seen.total && (
@@ -288,13 +292,15 @@ function GroupTip({ g, data, era, lens, nearest }: {
 }) {
   const all = g.members.map((id) => data.people.get(id)).filter((p): p is BundlePerson => !!p);
   const isMarked = (p: BundlePerson) => (lens === 'documents' ? p.hasDocuments : lens === 'badges' ? p.tags.some((t) => data.b.meta.badges[t]) : false);
-  // the names worth reading first: the one on the gold line, then whoever a highlight marks
-  const people = [...all].sort((a, b) => Number(b.id === nearest?.id) - Number(a.id === nearest?.id) || Number(isMarked(b)) - Number(isMarked(a)));
-  // recorded surnames only: "Edward III, King of England" has none, and is no England
-  const families = familyWords(all.map((p) => p.surname ?? ''));
+  // the names worth reading first: whoever a highlight marks (the nearest is named above)
+  const people = all.filter((p) => p.id !== nearest?.id).sort((a, b) => Number(isMarked(b)) - Number(isMarked(a)));
+  // recorded surnames only: "Edward III, King of England" has none, and is no England; and
+  // for three or fewer, the names say it already
+  const families = all.length > 3 ? familyWords(all.map((p) => p.surname ?? '')) : '';
   const names = people.slice(0, 3).map((p) => p.name);
   const more = people.length - names.length;
   const marked = all.filter(isMarked).length;
+  const ghosts = all.filter((p) => p.reach === 'alternate').length;
   const tiers = (['documented', 'published', 'compiled', 'tradition', 'legend'] as const)
     .map((t) => [t, all.filter((p) => p.tier === t).length] as const)
     .filter(([, n]) => n);
@@ -304,11 +310,13 @@ function GroupTip({ g, data, era, lens, nearest }: {
         {all.length} people
         {marked > 0 && <span className="t-of"> · {lens === 'documents' ? `${marked} with documents` : `${marked} in a society`}</span>}
       </div>
-      <div className="t-sub">{[families && families.charAt(0).toUpperCase() + families.slice(1), era].filter(Boolean).join(' · ')}</div>
+      {lens === 'confidence' && <div className="t-sub">{tiers.map(([t, n]) => `${n} ${TIER_LABEL[t].toLowerCase()}`).join(' · ')}</div>}
+      <div className="t-sub">{era}</div>
+      {families && <div className="t-sub">{families.charAt(0).toUpperCase() + families.slice(1)}</div>}
       {nearest && <div className="t-kin kinship">{nearest.kin}: {data.people.get(nearest.id)?.name}</div>}
-      <div className="t-meta">{names.join(', ')}{more > 0 ? `, and ${more} more` : ''}</div>
-      {lens === 'confidence' && <div className="t-meta">{tiers.map(([t, n]) => `${n} ${TIER_LABEL[t].toLowerCase()}`).join(' · ')}</div>}
-      <div className="t-tap">{g.tapped ? 'Tap again to zoom in' : 'Zoom in to see them'}</div>
+      {names.length > 0 && <div className="t-meta">{nearest ? 'With ' : ''}{names.join(', ')}{more > 0 ? `, and ${more} more` : ''}</div>}
+      {ghosts > 0 && <div className="t-meta">{ghosts === all.length ? 'All other possible parents' : ghosts === 1 ? '1 is another possible parent' : `${ghosts} are other possible parents`}</div>}
+      <div className="t-tap">{g.via === 'touch' ? 'Tap again to zoom in' : g.via === 'key' ? 'Enter to zoom in' : 'Click to zoom in'}</div>
     </>
   );
 }
@@ -548,7 +556,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   plate.current = { w: CARD_W, h: CARD_H };
   const inView = useCallback((id: string) => {
     const n = layoutRef.current.byId.get(id);
-    const at = n && !n.ghost && !sceneRef.current?.grouped(id) ? sceneRef.current?.screenPos(id) : null;
+    // someone inside a far-zoom group is where its medallion is (the scene moves them to it)
+    const at = n && !n.ghost ? sceneRef.current?.screenPos(id) : null;
     const svg = document.querySelector('svg.scene-svg')?.getBoundingClientRect();
     if (!at || !svg) return false;
     const pane = document.querySelector('.pane')?.getBoundingClientRect();
@@ -569,8 +578,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     let raf = 0;
     const count = () => {
       raf = 0;
-      const next = { total: marks.length, inView: marks.filter(inView).length };
-      setLensSeen((s) => (s && s.total === next.total && s.inView === next.inView ? s : next));
+      const seenIds = marks.filter(inView);
+      const next = { total: marks.length, inView: seenIds.length, grouped: seenIds.filter((id) => sceneRef.current?.grouped(id)).length };
+      setLensSeen((s) => (s && s.total === next.total && s.inView === next.inView && s.grouped === next.grouped ? s : next));
     };
     const soon = () => {
       if (!raf) raf = requestAnimationFrame(count);
@@ -878,6 +888,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           }}
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onHoverGroup={setHoverGroup}
+          shownGroup={hoverGroup?.key}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
             // stone closes nothing; with a mouse it closes the panel

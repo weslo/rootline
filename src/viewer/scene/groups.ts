@@ -17,7 +17,7 @@ export const GROUP_STEP = 1.15;
 export const GROUP_REACH = 34;
 
 /** a group's medallion radius on screen (px), by how many people it holds */
-export const groupRadius = (n: number) => Math.min(24, 11 + 3 * Math.log2(Math.max(2, n)));
+export const groupRadius = (n: number) => Math.min(22, 10 + 2.6 * Math.log2(Math.max(2, n)));
 
 export interface GroupPoint {
   id: string;
@@ -175,7 +175,7 @@ function settle(items: Item[], k: number, kept: (it: Item) => boolean, faceR: nu
             for (const b of grid.get(`${gx}:${gy}`) ?? []) {
               if (b === a || gone.has(b) || kept(b)) continue;
               // room for the count's pill below a group's medallion, and a little between
-              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 6) {
+              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 8) {
                 gone.add(b);
                 cur = merge(cur, b);
                 merged = true;
