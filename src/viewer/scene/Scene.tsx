@@ -937,7 +937,9 @@ export function Scene(props: Props) {
   }, [layout, props.cardW, props.cardH]);
   altNotesRef.current = altNotes;
   return (
-    <div ref={wrapRef} className={`scene lens-${props.lens}`}>
+    // the zoom level's class is set as the view moves (onTransform), and kept here so a
+    // render for anything else (a highlight coming on) never strips it
+    <div ref={wrapRef} className={`scene lens-${props.lens} ${lodRef.current}`}>
       <svg
         ref={svgRef}
         className="scene-svg"
