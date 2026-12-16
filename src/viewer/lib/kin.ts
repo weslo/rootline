@@ -87,7 +87,10 @@ export function kinWords(line: Line, data: Indexed): string {
     }
     words.push(bloodWord(h.up, h.down, sex(h.to)));
   }
-  return words.length > 3 ? 'relative by marriage' : words.join("'s ");
+  // past two steps, or two with a far generation ("3rd great-grandson's wife"), the chain is
+  // harder to follow than to be told plainly
+  const far = words.some((w) => /\d(st|nd|rd|th) great-/.test(w));
+  return words.length > 2 || (words.length > 1 && far) ? 'relative by marriage' : words.join("'s ");
 }
 
 /** "Juniper's great-grandfather", or "Possibly …" when the line runs through other

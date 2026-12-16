@@ -52,6 +52,12 @@ describe('kinship', () => {
     expect(kin('juniper-ashdown-1996', 'juniper-ashdown-1996')).toBe('');
   });
 
+  it('says "relative by marriage" when a chain of in-laws gets long', async () => {
+    const { kin } = await demo(true);
+    // 7th great-grandson's wife's 2nd great-grandfather
+    expect(kin('obadiah-ashdown-1690', 'hiram-vey-1850')).toMatch(/relative by marriage$/);
+  });
+
   it('says "possibly" when the line runs through other possible parents', async () => {
     const { b, L, kin } = await demo(true);
     const ghost = L.links.find((l) => l.ghost)!;
