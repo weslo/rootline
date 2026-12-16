@@ -48,6 +48,30 @@ function PlateSample({ kind, face = 'face-modern-U', name, dates }: { kind: stri
   );
 }
 
+/** A far-zoom group as the stone draws it (Scene's GroupLayer, base.css): a face of its time in
+ *  front of more medallions, and how many on a pill at its foot. */
+function GroupSample() {
+  const r = 15;
+  return (
+    <svg className="key-plate" width="124" height="52" viewBox="0 0 124 52" aria-hidden="true">
+      <rect className="kp-ground" width="124" height="52" rx="4" />
+      <g className="face-group" transform="translate(62 24)">
+        <g className="fg-body">
+          <circle className="fg-back" cx={r * 0.62} cy={-r * 0.5} r={r * 0.86} />
+          <circle className="fg-back" cx={r * 0.32} cy={-r * 0.26} r={r * 0.93} />
+          <circle className="fg-well" r={r} />
+          <use href="#face-victorian-U" x={-r} y={-r} width={2 * r} height={2 * r} />
+          <circle className="fg-disc" r={r} />
+          <g className="fg-pill" transform={`translate(0,${r * 0.78})`}>
+            <rect x={-12.6} y={-9} width={25.2} height={18} rx={9} />
+            <text textAnchor="middle" dy="0.36em">12</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 /** How to read the tree and where it comes from. Its settings are all in the header's Options. */
 export function Guide(props: {
   data: Indexed;
@@ -120,18 +144,17 @@ export function Guide(props: {
         <section>
           <ul className="guide-lead">
             <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
-            <li>Drag to move around; pinch or scroll to zoom. Far out, each person is their face alone: point at or tap one for their name.</li>
+            <li>Drag to move around; pinch or scroll to zoom. Far out, each person is their face; further out still, where faces would crowd, nearby people gather into a stack with how many. Point at or tap one to see who, and tap again to zoom in.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
-            <li>Point at or tap a line to see what kind of line it is.</li>
-            <li>Options, at the top, can highlight people, show only the likeliest parents, and calm the motion.</li>
+            <li>Point at or tap a line to see what kind of line it is. Options, at the top, can highlight people, show only the likeliest parents, and calm the motion.</li>
           </ul>
         </section>
 
         <section id="guide-key">
           <h3>What the lines, plates and marks mean</h3>
           <h4>Lines</h4>
-          <p>The line from each person down to their parents shows how sure the link is; the line up to their child is how sure their place in the tree is, which is what How sure, under Options, highlights.</p>
+          <p>The line from each person down to their parents shows how sure that link is. The line up to their child shows how sure their place in the tree is: that is what How sure, under Options, highlights.</p>
           <ul className="key-list">
             {TIERS.map((t) => (
               <li key={t}>
@@ -157,6 +180,10 @@ export function Guide(props: {
             <li>
               <PlateSample kind="ghost" name="Name" />
               <span><strong>Another possible parent.</strong> See-through, with a dashed edge.</span>
+            </li>
+            <li>
+              <GroupSample />
+              <span><strong>A group.</strong> Far out, people drawn close together gather into one stack, with a face of their time and how many are in it. Its tooltip names them.</span>
             </li>
             <li>
               <PlateSample kind="living" face="face-modern-F" dates="born 1964" />
@@ -233,7 +260,7 @@ export function Guide(props: {
 
         <section>
           <h3>With a keyboard</h3>
-          <p>Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. / goes to the search, and Escape closes what is open.</p>
+          <p>Tab moves from person to person. The down arrow goes to a parent, the up arrow to a child, left and right along the same generation. Far out, Enter on a group zooms in to its people. / goes to the search, and Escape closes what is open.</p>
         </section>
         <p className="small">Made with Rootline · updated {new Date(b.meta.generatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       </div>
