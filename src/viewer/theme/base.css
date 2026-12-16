@@ -296,6 +296,8 @@ button { cursor: pointer; }
 .tooltip .t-meta { margin-top: 6px; }
 .tooltip .t-kin + .t-meta { margin-top: 2px; }
 .tooltip .t-how { margin-top: 6px; }
+.tooltip .t-societies { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.tooltip .t-society { display: inline-flex; align-items: center; gap: 6px; }
 /* a line's tooltip: the line as How to read draws it, its kind, what that means, whom it joins */
 .tooltip .t-line { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .tooltip .t-joins { color: var(--ink); }

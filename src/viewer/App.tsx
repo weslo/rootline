@@ -112,7 +112,7 @@ function LensKey({ lens, badges, seen, onShow, onStop }: {
   return (
     <section className={`lens-key lens-key-${lens}`} aria-label="What the highlight shows">
       <p className="lk-title">
-        {lens === 'confidence' && 'How sure each person is'}
+        {lens === 'confidence' && 'How sure each place in the tree is'}
         {lens === 'documents' && 'People with documents'}
         {lens === 'badges' && 'Society members'}
       </p>
@@ -775,15 +775,23 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
           {kin.get(hovered.id) && <div className="t-kin kinship">{kin.get(hovered.id)}</div>}
           {places && <div className="t-meta">{places.charAt(0).toUpperCase() + places.slice(1)}</div>}
-          {/* how they are known: the line their plate's link is drawn in, and the word */}
+          {/* how sure their place in the tree is: the line their plate's link is drawn in, and
+              the word (their facts, in the panel, each say how sure they are themselves) */}
           <div className="t-how">
-            <span className={`how tier-${hovered.tier}`}><TierLine />{TIER_LABEL[hovered.tier]}</span>
+            Place in the tree: <span className={`how tier-${hovered.tier}`}><TierLine />{TIER_LABEL[hovered.tier]}</span>
             {' · '}{tierCount(sourcesOf(hovered))}
             {hovered.conflicts ? <> · <span className="nowrap">sources disagree</span></> : ''}
           </div>
-          {/* the societies, which the plate marks by shape alone */}
+          {/* the societies, each by the mark the plate carries for it */}
           {hovered.tags.some((t) => bundle.meta.badges[t]) && (
-            <div className="t-meta">{hovered.tags.filter((t) => bundle.meta.badges[t]).map((t) => bundle.meta.badges[t].label).join(', ')}</div>
+            <div className="t-meta t-societies">
+              {hovered.tags.filter((t) => bundle.meta.badges[t]).map((t) => (
+                <span key={t} className="t-society">
+                  <SocietyMark index={societyIndex(bundle.meta.badges, t)} color={bundle.meta.badges[t].color} size={12} />
+                  {bundle.meta.badges[t].label}
+                </span>
+              ))}
+            </div>
           )}
           {tapped.current === hovered.id && <div className="t-tap">Tap again to open</div>}
         </Tooltip>
