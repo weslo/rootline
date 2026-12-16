@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './layout/layout';
-import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_LABEL } from './lib/data';
+import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_HELP, TIER_LABEL } from './lib/data';
 import { kinship } from './lib/kin';
 import { BookIcon, OakMark, SearchIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
@@ -13,7 +13,7 @@ import { Lightbox } from './pane/Lightbox';
 import { Pane } from './pane/Pane';
 import { PathStrip } from './pane/PathStrip';
 import { FAR_K, Scene, type SceneHandle } from './scene/Scene';
-import { Guide } from './pane/Guide';
+import { Guide, LineSample } from './pane/Guide';
 
 /** Name plates: wide and short on big screens; narrower and taller below 900px,
  *  so the first person and two generations fit an iPad at full reading size. */
@@ -190,12 +190,33 @@ function Tooltip({ x, top, below, children }: { x: number; top: number; below: n
   );
 }
 
+/** A line's tooltip: the line as the key draws it, its kind and what that means, and whom it joins. */
+function LineTip({ link, data }: { link: LayoutLink; data: Indexed }) {
+  const parent = data.people.get(link.parent);
+  const child = data.people.get(link.child);
+  const role = parent?.sex === 'F' ? 'mother' : parent?.sex === 'M' ? 'father' : 'parent';
+  return (
+    <>
+      <div className="t-line">
+        <LineSample cls={`link tier-${link.tier}${link.ghost ? ' ghost' : ''}`} />
+        <span className="t-line-kind">{TIER_LABEL[link.tier]}{link.ghost ? ', another version' : ''}</span>
+      </div>
+      <p className="t-help">
+        {TIER_HELP[link.tier]}.{link.ghost ? ' A faint, dashed line leads to other possible parents.' : ''}
+      </p>
+      <p className="t-joins">
+        {parent?.name}, {link.rel.status !== 'preferred' ? 'possibly the ' : ''}
+        {role}{link.rel.qualifier !== 'biological' ? ` (${link.rel.qualifier})` : ''} of {child?.name}
+      </p>
+    </>
+  );
+}
+
 function Viewer({ bundle }: { bundle: Bundle }) {
   const data: Indexed = useMemo(() => indexBundle(bundle), [bundle]);
   const prefersReduced = usePrefersReducedMotion();
   const [calm, setCalm] = useState(() => safeStorage.get('calm') === 'on');
   const [guideOpen, setGuideOpen] = useState(false);
-  const [guideAtKey, setGuideAtKey] = useState(false);
   const narrow = useMediaQuery('(max-width: 900px)');
   const { w: CARD_W, h: CARD_H } = narrow ? PLATE.narrow : PLATE.wide;
   const reducedMotion = prefersReduced || calm;
@@ -527,10 +548,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // the tooltip clears the hovered plate, or far out the ring of the hovered dot
   const tipReach = hp ? (hp.k <= FAR_K ? 18 : (CARD_H / 2) * hp.k) : 0;
 
-  const openKey = () => {
-    setGuideAtKey(true);
-    setGuideOpen(true);
-  };
   const tierCount = (n: number) => `${n} source${n === 1 ? '' : 's'}`;
   return (
     <div
@@ -650,7 +667,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
               <option value="badges">Highlight: societies</option>
             </select>
           </span>
-          <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => { setGuideAtKey(false); setGuideOpen(!guideOpen); }}>
+          <button className="hbtn guide-btn" aria-pressed={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
             <BookIcon /><span className="label">How to read</span>
           </button>
         </div>
@@ -665,24 +682,11 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         Skip the tree
       </button>
       <main className="stage">
-        {/* docked in the corner, like the header: the scene keeps era names and focused plates
-            clear of it. Before the tree in reading order, so the key isn't the last Tab stop */}
+        {/* a highlight's key, docked in the corner like the header: the scene keeps era names
+            and focused plates clear of it. Before the tree in reading order, so it isn't the last Tab stop */}
         <div className="stage-dock">
-          <button className="key-btn" onClick={openKey}>
-            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-            What the lines mean
-          </button>
           {lens !== 'none' && <LensKey lens={lens} badges={bundle.meta.badges} seen={lensSeen} onShow={showMarks} onStop={() => setLens('none')} />}
         </div>
-        {/* on a wide screen, with someone open, the key moves up onto the panel's slate
-            band, clear of the plates the panel's framing sets in the corner */}
-        {selectedId && !guideOpen && (
-          <button className="key-btn key-btn-band" onClick={openKey} aria-label="What the lines mean">
-            <svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" /></svg>
-            {/* once the person's name shows in the band, the key there is its line alone */}
-            <span className="key-words">What the lines mean</span>
-          </button>
-        )}
         {/* on a bottom sheet the highlight's key is hidden with the corner it docks in: while
             someone is open, a chip on the sheet's band says what is highlighted and stops it */}
         {selectedId && !guideOpen && lens !== 'none' && (
@@ -754,7 +758,6 @@ function Viewer({ bundle }: { bundle: Bundle }) {
             lens={lens}
             onLens={setLens}
             calm={calm}
-            atKey={guideAtKey}
             onCalm={(v) => { setCalm(v); safeStorage.set('calm', v ? 'on' : 'off'); }}
             onClose={() => setGuideOpen(false)}
           />
@@ -775,14 +778,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         </Tooltip>
       )}
       {hover.link && !hover.id && (
+        // a line says what kind of line it is, as How to read does, and who it joins
         <Tooltip x={pointer.current.x} top={pointer.current.y - 10} below={pointer.current.y + 10}>
-          <div className="t-name">{data.people.get(hover.link.parent)?.name}</div>
-          <div className="t-meta">
-            {hover.link.rel.status !== 'preferred' ? 'possibly the' : 'the'}{' '}
-            {data.people.get(hover.link.parent)?.sex === 'F' ? 'mother' : data.people.get(hover.link.parent)?.sex === 'M' ? 'father' : 'parent'}
-            {hover.link.rel.qualifier !== 'biological' ? ` (${hover.link.rel.qualifier})` : ''} of {data.people.get(hover.link.child)?.name}
-          </div>
-          <div className="t-how">{TIER_LABEL[hover.link.tier]} · {tierCount(hover.link.rel.citationCount)}</div>
+          <LineTip link={hover.link} data={data} />
         </Tooltip>
       )}
 

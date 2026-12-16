@@ -65,32 +65,21 @@
 
 
 /* ---------------------------------------------------------------- the corner dock */
-/* "What the lines mean", and the key to a highlight while one is on, docked flush in
-   the stage's bottom-left corner as part of the frame (the scene keeps era names and
-   focused plates clear of it) rather than floating over the tree */
+/* the key to a highlight while one is on, docked flush in the stage's bottom-left
+   corner as part of the frame (the scene keeps era names and focused plates clear of
+   it) rather than floating over the tree */
 .stage-dock {
   position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap-reverse; align-items: flex-end;
   max-width: calc(100% - 24px);
 }
-/* where there's room, a highlight's key that needs more than one row wraps beside the key
-   to the lines rather than sitting on top of it (a phone stacks them) */
-@media (min-width: 600px) {
-  .stage-dock { flex-wrap: nowrap; }
-}
-.stage-dock .key-btn {
-  position: static; flex: none; min-height: 48px; padding: 0 18px 0 16px; border-radius: 0 var(--radius) 0 0;
-  border-width: 1px 1px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
-}
-/* one row beside the key to the lines: what it shows, the swatches, how many and where,
-   Show them, Stop; where that won't fit, it wraps like a line of words */
+/* one row: what it shows, the swatches, how many and where, Show them, Stop; where that
+   won't fit, it wraps like a line of words */
 .lens-key {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; flex: 0 1 auto; min-height: 48px; max-width: 100%; padding: 2px 18px 2px 16px;
   background: var(--slate-950); color: var(--cut); font-size: 15px; line-height: 1.35;
   border: 1px solid rgba(255, 255, 255, .14); border-width: 1px 1px 0 0; border-radius: 0 var(--radius) 0 0;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, .22);
 }
-/* side by side, the two read as one strip */
-.stage-dock:has(.lens-key) .key-btn { border-radius: 0; border-right-color: rgba(255, 255, 255, .08); }
 .lens-key .lk-title { margin: 0; padding: 8px 0; font-weight: 650; }
 .lens-key .lk-count { margin: 0; padding: 8px 0; color: var(--cut-dim); }
 .lk-show, .lens-stop {
@@ -114,49 +103,14 @@
 .lens-key .sw-legend { stroke-width: 2.8; stroke-dasharray: 1 10; }
 .lens-key .sw-marked { border: 2.5px solid var(--ink); box-shadow: 0 0 0 1px var(--stone-edge); }
 .lens-key .sw-faded { opacity: .3; }
-/* while someone is open the key stays to hand on the panel's slate band (its sticky
-   top), left of the close, rather than in the corner of the stone where the panel's
-   framing sets plates; How to read, once open, is the key itself */
-.key-btn-band { display: none; }
-@media (min-width: 901px), (max-height: 500px) {
-  .app.has-pane .key-btn.key-btn-band {
-    display: inline-flex; top: 10px; bottom: auto; left: calc(100% - var(--pane-w) + 18px); z-index: 11;
-    background: color-mix(in srgb, var(--slate-950) 60%, transparent); box-shadow: none;
-    animation: pane-in .35s var(--ease-out);
-  }
-  @media (hover: hover) { .app.has-pane .key-btn.key-btn-band:hover { background: var(--slate-950); } }
-}
-/* a short screen's band is 56px: the key sits level with the close */
-@media (max-height: 500px) {
-  .app.has-pane .key-btn.key-btn-band { top: 6px; }
-}
-/* with the person's name in the band, the key there is its line alone, leaving the name room */
-.stage:has(.pane.titled) .key-btn-band .key-words { display: none; }
 @media (max-width: 900px) and (min-height: 501px) {
   /* the sheet covers this corner */
   .app.has-pane .stage-dock { display: none; }
 }
-/* on a sheet, the band is 44px with the handle in the middle: the key sits left of the
-   handle where there is room for its words (an iPad), and rides the sheet's top edge
-   through its heights (64%, 36% while a line is traced, 94% pulled up); a phone keeps
-   How to read in the header */
-@media (min-width: 600px) and (max-width: 900px) and (min-height: 501px) {
-  .app.has-pane .key-btn.key-btn-band {
-    display: inline-flex; top: auto; left: 10px; bottom: 64%; transform: translateY(100%); z-index: 11;
-    min-height: 44px; border-color: transparent; background: transparent; box-shadow: none;
-    transition: bottom .3s var(--ease-out); animation: sheet-in .35s var(--ease-out);
-  }
-  @media (hover: hover) { .app.has-pane .key-btn.key-btn-band:hover { background: color-mix(in srgb, var(--slate-950) 60%, transparent); } }
-  .stage:has(.pane.tracing:not(.expanded)) .key-btn-band { bottom: 36%; }
-  .stage:has(.pane.expanded) .key-btn-band { bottom: 94%; }
-  .stage:has(.pane.dragging) .key-btn-band { visibility: hidden; }
-  /* with a highlight's chip beside it, the key is its line alone */
-  .stage:has(.lens-chip) .key-btn-band .key-words { display: none; }
-}
 
 /* ---------------------------------------------------------------- the highlight chip */
 /* On a bottom sheet, with someone open and a highlight on: one line on the sheet's band,
-   left of the handle (after the key, on an iPad), saying what is highlighted, and a 44px
+   left of the handle, saying what is highlighted, and a 44px
    tap to stop it. "Highlight: documents · Stop" where there is room, "Documents · Stop" on
    a phone. Elsewhere the highlight's own key is in view in the corner. */
 .lens-chip { display: none; }
@@ -183,10 +137,6 @@
   /* a phone: the word alone, capitalised, so the chip ends before the handle */
   .lens-chip .lc-long { display: none; }
   .lens-chip .lc-what::first-letter { text-transform: uppercase; }
-}
-/* an iPad: after the key (its line alone), with the full words where they fit */
-@media (min-width: 600px) and (max-width: 900px) and (min-height: 501px) {
-  .lens-chip { left: 70px; max-width: calc(50% - 70px - 92px); }
 }
 @media (min-width: 744px) and (max-width: 900px) and (min-height: 501px) {
   .lens-chip .lc-long { display: inline; }

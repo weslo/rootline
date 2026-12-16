@@ -225,16 +225,6 @@ button { cursor: pointer; }
 .lens-badges .person.no-badges { opacity: .3; }
 .lens-badges .person.has-badges .card-bg { stroke: var(--ink); stroke-width: 3.5; }
 
-/* the line key lives in "How to read"; this opens it */
-.key-btn {
-  position: absolute; left: 16px; bottom: 16px; z-index: 5; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px;
-  border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .14); background: var(--slate-950); color: var(--cut); font-size: 15px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
-}
-@media (hover: hover) { .key-btn:hover { background: var(--slate-800); } }
-.key-btn svg line { stroke: var(--cut); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; }
-.app.has-pane .key-btn { display: none; }
-
 .tooltip {
   position: fixed; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; z-index: 40; max-width: 320px;
   background: var(--surface); color: var(--ink); padding: 10px 13px; border-radius: var(--radius); font-size: 15px; line-height: 1.4;
@@ -243,6 +233,11 @@ button { cursor: pointer; }
 .tooltip .t-name { font-weight: 650; font-size: 16px; }
 .tooltip .t-meta { color: var(--ink-soft); }
 .tooltip .t-how { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
+/* a line's tooltip: the line as How to read draws it, its kind, what that means, whom it joins */
+.tooltip .t-line { display: flex; align-items: center; gap: 10px; }
+.tooltip .t-line-kind { font-weight: 650; font-size: 16px; }
+.tooltip .t-help, .tooltip .t-joins { margin: 4px 0 0; }
+.tooltip .t-joins { color: var(--ink-soft); font-size: 14px; }
 /* how someone is related to the person open: gold, as the line between them is drawn,
    led by a short stroke of that line */
 .kinship { color: var(--accent); font-weight: 650; }
@@ -551,7 +546,6 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .era-label { left: 12px; }
   .era-label .era-name { font-size: 14px; letter-spacing: .14em; }
   .era-label .era-years { font-size: 14px; }
-  .key-btn { left: 12px; bottom: 12px; }
   .lightbox { padding: 8px; }
   .lightbox-inner { --lb-pad: 12px; }
 }

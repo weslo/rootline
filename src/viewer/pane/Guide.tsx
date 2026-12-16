@@ -14,7 +14,7 @@ const kindRank = (k: string) => (KIND_ORDER.includes(k) ? KIND_ORDER.indexOf(k) 
 
 /** A line as the stone draws it: the scene's own line classes (colour, width, dash) on a small
  *  swatch of slate, so the key can't drift from the tree. */
-function LineSample({ cls }: { cls: string }) {
+export function LineSample({ cls }: { cls: string }) {
   return (
     <svg className="key-swatch" width="72" height="24" viewBox="0 0 72 24" aria-hidden="true">
       <rect width="72" height="24" rx="4" />
@@ -50,8 +50,6 @@ export function Guide(props: {
   lens: string;
   onLens: (v: string) => void;
   calm: boolean;
-  /** open scrolled to the line key */
-  atKey?: boolean;
   onCalm: (v: boolean) => void;
   onClose: () => void;
 }) {
@@ -64,9 +62,6 @@ export function Guide(props: {
     headRef.current?.focus({ preventScroll: true });
     return () => giveFocusBack(opener);
   }, []);
-  useEffect(() => {
-    if (props.atKey) document.getElementById('guide-key')?.scrollIntoView({ block: 'start' });
-  }, [props.atKey]);
   const b = data.b;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -121,7 +121,7 @@ export function Scene(props: Props) {
   const placed = useRef(false);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
-  /** the corner dock (the line key and a highlight's key) in scene pixels, kept clear by era names */
+  /** the corner dock (a highlight's key) in scene pixels, kept clear by era names */
   const dockBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
@@ -149,8 +149,8 @@ export function Scene(props: Props) {
   };
 
   /**
-   * The corner dock ("What the lines mean", and a highlight's key) is part of the
-   * frame, like the header: a framing keeps plates out from under it. Given a view
+   * The corner dock (a highlight's key, while one is on) is part of the frame, like
+   * the header: a framing keeps plates out from under it. Given a view
    * (k, tx, ty), returns it slid up or down by the least that clears the dock, while
    * the `keep` plates that were wholly in the open stone stay so. Where no slide
    * clears it (a dense tree packs plates every 30px), the dock may sit over a
