@@ -29,6 +29,8 @@ export interface SceneHandle {
   zoomBy: (f: number) => void;
   /** the whole tree, all the way out */
   whole: () => void;
+  /** whether the view is as far out, or as far in, as it goes */
+  limits: () => { out: boolean; in: boolean };
 }
 
 interface Props {
@@ -267,6 +269,7 @@ export function Scene(props: Props) {
   layoutRef.current = layout;
   /** the corner dock (a highlight's key) in scene pixels, kept clear by era names */
   const dockBox = useRef<[number, number, number, number] | null>(null);
+  const zoomBox = useRef<[number, number, number, number] | null>(null);
   const cardRef = useRef({ w: props.cardW, h: props.cardH });
   cardRef.current = { w: props.cardW, h: props.cardH };
 
@@ -405,6 +408,9 @@ export function Scene(props: Props) {
   const measureDock = () => {
     const dock = document.querySelector<HTMLElement>('.stage-dock');
     dockBox.current = dock?.offsetParent && dock.offsetWidth ? [dock.offsetLeft, dock.offsetTop, dock.offsetLeft + dock.offsetWidth, dock.offsetTop + dock.offsetHeight] : null;
+    // and the zoom buttons in the other corner, which era names keep clear of too
+    const zoom = document.querySelector<HTMLElement>('.zoom-ctl');
+    zoomBox.current = zoom?.offsetParent && zoom.offsetWidth ? [zoom.offsetLeft, zoom.offsetTop, zoom.offsetLeft + zoom.offsetWidth, zoom.offsetTop + zoom.offsetHeight] : null;
   };
 
   /** a plate's screen box in a given view, at its laid-out place, with its ×N badge above */
@@ -739,6 +745,7 @@ export function Scene(props: Props) {
       }
     }
     if (dockBox.current) obstacles.push(dockBox.current);
+    if (zoomBox.current) obstacles.push(zoomBox.current);
     const hits = (x: number, y: number, w: number, h: number) => obstacles.find(([a, b, c, d]) => x < c + 4 && x + w > a - 4 && y < d + 4 && y + h > b - 4);
     /** the highest clear top for a w×h name at x, from `lo` down to `last` */
     const scan = (x: number, w: number, h: number, lo: number, last: number) => {
@@ -1230,6 +1237,10 @@ export function Scene(props: Props) {
       void cam.flyTo(wx, wy, k, { duration: 260, fx: sx / (svg.clientWidth || 1), fy: sy / (svg.clientHeight || 1) });
     },
     whole: () => void fitWhole(),
+    limits: () => {
+      const k = cameraRef.current?.current().k ?? 1;
+      return { out: k <= floorK.current * 1.01, in: k >= MAX_ZOOM_K * 0.99 };
+    },
     reveal: (id: string) => {
       const el = svgRef.current?.querySelector(`g.person[data-id="${CSS.escape(id)}"]`);
       if (el) revealRef.current(el);

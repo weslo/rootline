@@ -10,7 +10,8 @@
    it) rather than floating over the tree */
 .stage-dock {
   position: absolute; left: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column-reverse; align-items: stretch;
-  max-width: calc(100% - 24px);
+  /* clear of the zoom buttons in the other corner */
+  max-width: calc(100% - 80px);
 }
 /* the key and the parents note stacked are one surface, a rule between them, not a staircase */
 .stage-dock > .lens-key + .lens-key { box-shadow: 0 -4px 16px rgba(0, 0, 0, .22); }
@@ -167,5 +168,5 @@
 
 /* beside a side panel the highlight key stops at the panel's edge, so Stop highlighting stays whole */
 @media (min-width: 901px), (max-height: 500px) {
-  .stage:has(.pane) .lens-key { max-width: calc(100vw - var(--pane-w) - 16px); }
+  .stage:has(.pane) .lens-key { max-width: calc(100vw - var(--pane-w) - 80px); }
 }

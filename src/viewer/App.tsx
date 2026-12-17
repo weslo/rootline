@@ -1,10 +1,10 @@
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Bundle, BundlePerson } from '../schema/bundle';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutLink, linesFrom } from './layout/layout';
 import { indexBundle, type Indexed, lifeSpan, shortSpan, sidePanel, TIER_HELP, TIER_LABEL } from './lib/data';
 import { eraYear, faceId, Medal } from './lib/faces';
 import { kinship } from './lib/kin';
-import { BookIcon, ChevronIcon, OakMark, SearchIcon } from './lib/icons';
+import { BookIcon, ChevronIcon, MinusIcon, OakMark, PlusIcon, SearchIcon, WholeIcon } from './lib/icons';
 import { loadBundle } from './lib/loadBundle';
 import { SocietyMark, societyIndex } from './lib/marks';
 import { setHash, useHash } from './lib/router';
@@ -324,6 +324,52 @@ function GroupTip({ g, data, era, lens, nearest }: {
       )}
       <div className="t-tap">{g.via === 'touch' ? 'Tap again to zoom in' : g.via === 'key' ? 'Enter to zoom in' : 'Click to zoom in'}</div>
     </>
+  );
+}
+
+/**
+ * The zoom buttons, in the stage's lower right: in, out, and the whole tree, each a 44px
+ * target with its name for a screen reader; a button that can go no further says so by
+ * dimming. The same as "+", "-" and "0" on a keyboard.
+ */
+function ZoomControls({ scene }: { scene: RefObject<SceneHandle | null> }) {
+  const [at, setAt] = useState({ out: false, in: false });
+  useEffect(() => {
+    let raf = 0;
+    let off: (() => void) | undefined;
+    const read = () => {
+      raf = 0;
+      const l = scene.current?.limits();
+      if (l) setAt((a) => (a.out === l.out && a.in === l.in ? a : l));
+    };
+    const soon = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    // the camera is made once the stone is laid out: watch it from the first frame it is there
+    const hook = () => {
+      const cam = scene.current?.camera();
+      if (!cam) return void (raf = requestAnimationFrame(hook));
+      off = cam.watch(soon);
+      read();
+    };
+    hook();
+    return () => {
+      off?.();
+      cancelAnimationFrame(raf);
+    };
+  }, [scene]);
+  return (
+    <div className="zoom-ctl" role="group" aria-label="Zoom">
+      <button className="zbtn" aria-label="Zoom in" aria-disabled={at.in} onClick={() => scene.current?.zoomBy(1.6)}>
+        <PlusIcon />
+      </button>
+      <button className="zbtn" aria-label="Zoom out" aria-disabled={at.out} onClick={() => scene.current?.zoomBy(1 / 1.6)}>
+        <MinusIcon />
+      </button>
+      <button className="zbtn" aria-label="Show the whole tree" aria-disabled={at.out} onClick={() => scene.current?.whole()}>
+        <WholeIcon />
+      </button>
+    </div>
   );
 }
 
@@ -909,6 +955,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           }}
           handleRef={sceneRef}
         />
+        <ZoomControls scene={sceneRef} />
 
         {selectedId && data.people.get(selectedId) && (
           <Pane

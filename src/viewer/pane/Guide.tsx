@@ -144,7 +144,7 @@ export function Guide(props: {
         <section>
           <ul className="guide-lead">
             <li>Each person's parents are drawn beneath them, so further down is further back in time. Each layer of stone is a period of history.</li>
-            <li>Drag to move around; pinch or scroll to zoom. Far out, each person is their face; further out still, where faces would crowd, nearby people gather into a stack with how many. Point at or tap one to see who, and tap again to zoom in.</li>
+            <li>Drag to move around; pinch or scroll to zoom, or use the buttons in the corner. Far out, each person is their face; further out still, where faces would crowd, nearby people gather into a stack with how many. Point at or tap one to see who, and tap again to zoom in.</li>
             <li>Tap a name to read about that person. Under each fact is where it comes from and how sure it is; tap the source to see more.</li>
             <li>With someone open, point at anyone else (on a touch screen, tap them once) to see the nearest line between the two of them in gold, and how they are related. Tap again to open them.</li>
             <li>Point at or tap a line to see what kind of line it is. Options, at the top, can highlight people, show only the likeliest parents, and calm the motion.</li>

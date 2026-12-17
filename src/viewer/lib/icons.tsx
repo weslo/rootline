@@ -33,6 +33,16 @@ export const ZoomIcon = (p: { size?: number }) => (
 export const SlidersIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></Icon>
 );
+export const PlusIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>
+);
+export const MinusIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M5 12h14" /></Icon>
+);
+/** the whole tree: four corners drawn in toward the middle */
+export const WholeIcon = (p: { size?: number }) => (
+  <Icon {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /><rect x="9" y="9" width="6" height="6" rx="1" /></Icon>
+);
 export const ChevronIcon = (p: { size?: number }) => (
   <Icon {...p}><path d="M7 10l5 5 5-5" /></Icon>
 );

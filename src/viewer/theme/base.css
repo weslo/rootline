@@ -269,6 +269,26 @@ button { cursor: pointer; }
 }
 .lod-far .link { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 
+/* the zoom buttons: a column of three in the stage's lower right, on Header Slate as the
+   corner dock is, kept left of a side panel and above a sheet */
+.zoom-ctl {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; flex-direction: column;
+  background: var(--slate-950); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--radius);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3); overflow: hidden;
+}
+.zbtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cut); }
+.zbtn + .zbtn { border-top: 1px solid var(--rule); }
+@media (hover: hover) { .zbtn:hover { background: var(--slate-800); } }
+.zbtn:focus-visible { outline-offset: -3px; }
+.zbtn[aria-disabled="true"] { color: var(--cut-dim); opacity: .5; cursor: default; }
+@media (min-width: 901px), (max-height: 500px) {
+  .stage:has(.pane) .zoom-ctl { right: calc(var(--pane-w) + 12px); }
+}
+@media (max-width: 900px) and (min-height: 501px) {
+  .stage:has(.pane) .zoom-ctl { bottom: calc(64% + 12px); transition: bottom .3s var(--ease-out); }
+  .stage:has(.pane.expanded) .zoom-ctl, .stage:has(.pane.dragging) .zoom-ctl { visibility: hidden; }
+}
+
 /* far-zoom groups (Scene, groups.ts): where faces would overlap, the people gathered into a
    group are hidden and their lines meet at its medallion, a small stack of them with the
    count, drawn in screen pixels (--kinv) so it keeps its size as the view zooms */
