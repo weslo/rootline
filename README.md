@@ -71,8 +71,10 @@ export default defineConfig({
   dashed branches; "Likeliest parents only", under Options, hides them for the
   visit, and the corner says how many it hides. Someone reached along two lines
   appears once, with a ×2 badge. Every ancestor is drawn, however far back.
-- **Zoom levels:** zoomed out, the plates draw in to the faces, which stay faces
-  however far out you go (hover one for its name); closer in, name plates.
+- **Zoom levels:** zoomed out, the plates draw in to the faces (hover one for its
+  name); further out, where faces would crowd, nearby people gather into groups with
+  a count, which part again as you zoom in; closer in, name plates. "+", "-" and "0"
+  zoom from the keyboard.
 - **Reading:** a panel per person lists each fact with its source underneath, links
   into the scanned page, and a document viewer with transcriptions. There is also
   search, the nearest line and tie to whoever is open (on a touch screen, tap once
