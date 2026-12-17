@@ -17,11 +17,17 @@ pnpm demo --port 5195 --host   # another port, reachable from an iPad on the net
 Before committing:
 
 ```bash
+pnpm lint
 pnpm typecheck
 pnpm test
 ```
 
-`pnpm lint` doesn't work yet: the repository has no ESLint config. The test suite takes a few seconds. If tests time out on a busy machine (for
+`pnpm lint` runs typescript-eslint's recommended rules everywhere, and the React
+hooks rules (rules of hooks, exhaustive effect dependencies) on the viewer. The
+hooks plugin's React Compiler rules stay off. The viewer isn't compiled by the
+React Compiler, and it keeps its camera and latest handlers in refs on purpose;
+`eslint.config.js` explains why. Where an effect leaves out a dependency
+deliberately, the disable comment says why. The test suite takes a few seconds. If tests time out on a busy machine (for
 example while Spotlight is indexing), rerun once the load drops before you
 investigate.
 

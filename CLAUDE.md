@@ -11,7 +11,7 @@ the viewer build run.
 - A private family site may run beside this repository and use it through
   `link:../rootline`. Don't open its dev server or read its data for engine work;
   run `pnpm demo` (add `--port <n>` if 5173 is taken) and reproduce on the demo.
-- Run `pnpm typecheck` and `pnpm test` before committing. Make one commit per
+- Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before committing. Make one commit per
   logical change.
 - When a visual or interaction change lands, update the matching section of
   DESIGN.md (components, header, options, zoom, how to read). PRODUCT.md holds
