@@ -889,6 +889,7 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           onHover={(id, link) => setHover((h) => (h.id === id && h.link === link ? h : { id, link }))}
           onHoverGroup={setHoverGroup}
           shownGroup={hoverGroup?.key}
+          guideOpen={guideOpen}
           onBackground={() => {
             // a stray tap must never cost the reader their place: on a touch screen bare
             // stone closes nothing; with a mouse it closes the panel

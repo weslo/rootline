@@ -50,6 +50,8 @@ interface Props {
   onHoverGroup: (g?: GroupHover) => void;
   /** the group whose note is showing, if any */
   shownGroup?: string;
+  /** How to read is open (a panel or sheet over the stone, as a person's is) */
+  guideOpen?: boolean;
   onBackground: () => void;
   handleRef: Ref<SceneHandle>;
 }
@@ -159,6 +161,7 @@ export function Scene(props: Props) {
   const lodRef = useRef('');
   /** as far out as the view goes: where the whole tree fits */
   const floorK = useRef(0);
+  const laidOutOnce = useRef(false);
   /** works out floorK again for the open stone as it is now (set where the layout is laid out) */
   const floorRef = useRef<() => void>(() => {});
   /** the open stone, less a wide key along its foot: what a view of the whole tree must fit */
@@ -209,12 +212,18 @@ export function Scene(props: Props) {
     const before = floorK.current;
     floorRef.current();
     const t = cam.current();
-    // only when the limit itself moved (or the view is past it): a key's count changing as the
+    // only when the limit moved or the open stone changed size (a panel, a sheet, the key
+    // wrapping, the window), or the view is past the limit: a key's count changing as the
     // reader drags must never pull the view back to the middle
+    const area = keyFreeStone();
+    const last = lastStone.current;
+    lastStone.current = { w: area.w, h: area.h };
     const moved = Math.abs(floorK.current - before) > before * 0.005;
-    if (t.k < floorK.current * 0.995 || (wasOut && moved)) void fitWhole();
+    const resized = !!last && (Math.abs(last.w - area.w) > 8 || Math.abs(last.h - area.h) > 8);
+    if (t.k < floorK.current * 0.995 || (wasOut && (moved || resized))) void fitWhole(450);
     positionEraLabels(t);
   };
+  const lastStone = useRef<{ w: number; h: number } | null>(null);
   const refitRef = useRef(refit);
   refitRef.current = refit;
   // a panel or sheet opening or closing changes the open stone
@@ -225,7 +234,7 @@ export function Scene(props: Props) {
     });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.selectedId]);
+  }, [props.selectedId, props.guideOpen]);
   /** when the zoom level last changed */
   const lodAt = useRef(0);
   const lastK = useRef(1);
@@ -817,15 +826,22 @@ export function Scene(props: Props) {
       const tall = Math.max(...ys) - Math.min(...ys) + 2 * props.cardH;
       // the whole tree fits the open stone: beside a panel, above a sheet, over the corner key
       const area = keyFreeStone();
-      const fit = Math.min(area.w / layout.width, (area.h - TOP) / tall);
+      // and room at the edges for the faces' and groups' own size on screen (they don't scale)
+      const fit = Math.min((area.w - 96) / layout.width, (area.h - TOP - 72) / tall);
       floorK.current = Math.max(0.02, Math.min(READABLE_K, fit * 0.9));
       cam.setMinZoom(floorK.current);
     };
     floorRef.current = floor;
+    // a new layout (an iPad turned past 900px wide gives narrower plates): a view that was all
+    // the way out stays all the way out, refitted, as on any other change to the open stone
+    const wasOut = laidOutOnce.current && cam.current().k <= floorK.current * 1.04;
     floor();
-    window.addEventListener('resize', floor);
+    laidOutOnce.current = true;
+    if (wasOut) requestAnimationFrame(() => void fitWhole(450));
+    const onResize = () => refitRef.current();
+    window.addEventListener('resize', onResize);
     return () => {
-      window.removeEventListener('resize', floor);
+      window.removeEventListener('resize', onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout]);
