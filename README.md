@@ -121,6 +121,9 @@ This repository must never contain real family data. `.githooks/pre-commit`
 - pdf, jpg, png and tif files outside `examples/`;
 - any staged text that matches a term in your git-ignored `.private-terms` file.
 
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the code layout, the checks to run, and
+how the CLI and the viewer build fit together.
+
 ## License
 
 MIT
