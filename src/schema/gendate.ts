@@ -118,7 +118,7 @@ export function parseGenDate(input: string | null | undefined): GenDate | undefi
   if (!s) return undefined;
 
   // between X and Y / bet. X and Y / X-Y
-  let m = /^(?:bet\.?|between)\s+(.+?)\s+(?:and|&|-|–)\s+(.+)$/i.exec(s);
+  const m = /^(?:bet\.?|between)\s+(.+?)\s+(?:and|&|-|–)\s+(.+)$/i.exec(s);
   if (m) {
     const a = parseSimple(m[1]);
     const b = parseSimple(m[2]);

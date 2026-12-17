@@ -214,6 +214,9 @@ function Tooltip({ x, top, below, prefer = 'above', side: besidePoint, reach = 1
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number; caret: string; cx: number } | null>(null);
+  // measured after every render, since the note's own size changes with its text; setAt keeps
+  // the same object when nothing moved, so this settles after one pass
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

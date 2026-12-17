@@ -239,7 +239,6 @@ export function Scene(props: Props) {
       refitRef.current();
     });
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedId, props.guideOpen]);
   /** when the zoom level last changed */
   const lodAt = useRef(0);
@@ -684,6 +683,8 @@ export function Scene(props: Props) {
       document.removeEventListener('keydown', onKey, true);
       ro?.disconnect();
       svgRo?.disconnect();
+      // sizes holds the pane's observer, made after this effect ran: disconnect the one there now
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       sizes.current.paneRo?.disconnect();
       cameraRef.current?.cancel();
     };
@@ -1019,6 +1020,9 @@ export function Scene(props: Props) {
       cancelAnimationFrame(raf);
       anims.forEach((a) => a.stop());
     };
+    // the selection is read once, as the anchor for this layout change: selecting someone
+    // doesn't re-run the springs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, reducedMotion, pos]);
 
   useEffect(() => {

@@ -10,7 +10,7 @@
  */
 import { formatGenDate, type GenDate, parseGenDate } from '../schema/gendate';
 import {
-  type Claim, type ClaimStatus, type Dataset, type Person, type Relationship, type Source, type Tier,
+  type Claim, type ClaimStatus, type Dataset, type Relationship, type Source, type Tier,
   tierRank, TIERS,
 } from '../schema/records';
 
