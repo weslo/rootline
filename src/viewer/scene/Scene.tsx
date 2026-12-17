@@ -162,6 +162,9 @@ export function Scene(props: Props) {
   /** as far out as the view goes: where the whole tree fits */
   const floorK = useRef(0);
   const laidOutOnce = useRef(false);
+  /** the reader is looking at the whole tree (put there by "0", a refit, or a zoom that came to
+   *  rest all the way out): any change to the stone or the layout keeps them there */
+  const wholeView = useRef(false);
   /** works out floorK again for the open stone as it is now (set where the layout is laid out) */
   const floorRef = useRef<() => void>(() => {});
   /** the open stone, less a wide key along its foot: what a view of the whole tree must fit */
@@ -181,6 +184,7 @@ export function Scene(props: Props) {
   };
   /** the whole tree, at the farthest zoom, in the middle of the open stone */
   const fitWhole = (duration?: number) => {
+    wholeView.current = true;
     const cam = cameraRef.current;
     const svg = svgRef.current;
     if (!cam || !svg || !layoutRef.current.nodes.length) return Promise.resolve();
@@ -208,7 +212,7 @@ export function Scene(props: Props) {
   const refit = () => {
     const cam = cameraRef.current;
     if (!cam) return;
-    const wasOut = cam.current().k <= floorK.current * 1.04;
+    const wasOut = wholeView.current || cam.current().k <= floorK.current * 1.04;
     const before = floorK.current;
     floorRef.current();
     const t = cam.current();
@@ -353,6 +357,7 @@ export function Scene(props: Props) {
     const L = layoutRef.current;
     const nodes = members.map((m) => L.byId.get(m)).filter((n): n is LayoutNode => !!n);
     if (!cam || !nodes.length) return;
+    wholeView.current = false;
     const lv = levelsRef.current;
     let k = lv[0] ? lv[0].k * 1.05 : FAR_K * 0.95;
     for (let i = lv.length - 1; i >= 0; i--) {
@@ -626,7 +631,9 @@ export function Scene(props: Props) {
       // a zoom that comes to rest all the way out settles the tree into the middle of the
       // open stone (a drag is the reader's own placing, and is left alone)
       (t, zoomed) => {
-        if (zoomed) centreRef.current(t);
+        if (!zoomed) return;
+        wholeView.current = t.k <= floorK.current * 1.04;
+        centreRef.current(t);
       },
     );
     const first = () => {
@@ -857,7 +864,7 @@ export function Scene(props: Props) {
     floorRef.current = floor;
     // a new layout (an iPad turned past 900px wide gives narrower plates): a view that was all
     // the way out stays all the way out, refitted, as on any other change to the open stone
-    const wasOut = laidOutOnce.current && cam.current().k <= floorK.current * 1.04;
+    const wasOut = laidOutOnce.current && (wholeView.current || cam.current().k <= floorK.current * 1.04);
     floor();
     laidOutOnce.current = true;
     if (wasOut) requestAnimationFrame(() => void fitWhole(450));
@@ -929,7 +936,8 @@ export function Scene(props: Props) {
     // plates: the view moves with the person open, or else the plate nearest the middle of
     // the stone, so the reader keeps their place instead of finding it slid away
     const cam0 = cameraRef.current;
-    if (laidOut.current && cam0) {
+    // (looking at the whole tree, the view refits to it instead: see the zoom limit's effect)
+    if (laidOut.current && cam0 && !wholeView.current) {
       const t = cam0.current();
       const area = openStone();
       const cx = (area.w / 2 - t.x) / t.k;
@@ -1218,6 +1226,7 @@ export function Scene(props: Props) {
         [wx, wy] = [c.x, c.y];
       }
       const k = Math.max(floorK.current, Math.min(MAX_ZOOM_K, t.k * f));
+      wholeView.current = k <= floorK.current * 1.04;
       void cam.flyTo(wx, wy, k, { duration: 260, fx: sx / (svg.clientWidth || 1), fy: sy / (svg.clientHeight || 1) });
     },
     whole: () => void fitWhole(),
@@ -1228,6 +1237,7 @@ export function Scene(props: Props) {
     focus: async (id: string, k = 1.1, instant = false) => {
       const n = layoutRef.current.byId.get(id);
       if (!n || !cameraRef.current) return;
+      wholeView.current = false;
       placed.current = true;
       let kk = Math.max(READABLE_K, k);
       let fx = 0.5;
@@ -1266,6 +1276,7 @@ export function Scene(props: Props) {
       else await cameraRef.current.flyTo(n.x, n.y, kk, { fx, fy });
     },
     fit: async (ids, opts = {}) => {
+      wholeView.current = false;
       const cam = cameraRef.current;
       const L = layoutRef.current;
       const nodesOf = (xs: string[]) => xs.map((id) => L.byId.get(id)).filter(Boolean) as LayoutNode[];
