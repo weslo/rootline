@@ -25,9 +25,41 @@ export interface BuildOptions {
 
 export const VIEWER_DIST = path.join(ENGINE_ROOT, 'dist', 'viewer');
 
+/** The newest modification time of any file under `paths` (files or folders); 0 if none exist. */
+export function newestMtime(paths: string[]): number {
+  let newest = 0;
+  const visit = (p: string) => {
+    if (!fs.existsSync(p)) return;
+    const st = fs.statSync(p);
+    if (st.isDirectory()) for (const e of fs.readdirSync(p)) visit(path.join(p, e));
+    else newest = Math.max(newest, st.mtimeMs);
+  };
+  for (const p of paths) visit(p);
+  return newest;
+}
+
+/**
+ * Whether the prebuilt viewer at `index` is missing or older than any of its sources. Reusing
+ * a stale copy would ship last week's viewer with this week's data, so a checkout where the
+ * viewer source has changed since `pnpm build:viewer` gets a fresh build.
+ */
+export function viewerIsStale(index: string, sources: string[]): boolean {
+  if (!fs.existsSync(index)) return true;
+  return newestMtime(sources) > fs.statSync(index).mtimeMs;
+}
+
+/** What the viewer build reads: the viewer, the schema it imports, and the Vite config. */
+const VIEWER_SOURCES = [
+  path.join(ENGINE_ROOT, 'src', 'viewer'),
+  path.join(ENGINE_ROOT, 'src', 'schema'),
+  path.join(ENGINE_ROOT, 'vite.config.ts'),
+];
+
 export async function ensureViewer(rebuild = false): Promise<string> {
   const index = path.join(VIEWER_DIST, 'index.html');
-  if (!rebuild && fs.existsSync(index)) return VIEWER_DIST;
+  const exists = fs.existsSync(index);
+  if (!rebuild && !viewerIsStale(index, VIEWER_SOURCES)) return VIEWER_DIST;
+  if (!rebuild && exists) console.log(pc.dim('rootline: the viewer source changed since the last viewer build; rebuilding it'));
   const { build } = await import('vite');
   await build({ configFile: path.join(ENGINE_ROOT, 'vite.config.ts'), logLevel: 'warn' });
   return VIEWER_DIST;
