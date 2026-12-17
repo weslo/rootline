@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Evidence-first family tree engine: claims with citations, a validator, and a celebratory time-axis viewer.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/weslo/rootline.git"
+  },
+  "homepage": "https://github.com/weslo/rootline#readme",
+  "bugs": {
+    "url": "https://github.com/weslo/rootline/issues"
+  },
   "type": "module",
   "bin": {
     "rootline": "./bin/rootline.js"
