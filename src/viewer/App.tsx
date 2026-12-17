@@ -402,6 +402,9 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   const [calm, setCalm] = useState(() => safeStorage.get('calm') === 'on');
   const [guideOpen, setGuideOpen] = useState(false);
   const narrow = useMediaQuery('(max-width: 900px)');
+  // a thin screen (not a short one): the header is one row, and search folds out below it
+  const thinHeader = useMediaQuery('(max-width: 900px) and (min-height: 501px)');
+  const [searchShown, setSearchShown] = useState(false);
   const { w: CARD_W, h: CARD_H } = narrow ? PLATE.narrow : PLATE.wide;
   const reducedMotion = prefersReduced || calm;
   const hash = useHash();
@@ -430,6 +433,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
   // naming the link ('' when there is none)
   const [notFound, setNotFound] = useState('');
   const searchRef = useRef<HTMLDivElement>(null);
+  const searchBtnRef = useRef<HTMLButtonElement>(null);
+  // the search folded out: the field takes the keyboard; a stale link's note shows it too
+  useEffect(() => {
+    if (searchShown && thinHeader) inputRef.current?.focus();
+  }, [searchShown, thinHeader]);
+  useEffect(() => {
+    if (notFound) setSearchShown(true);
+  }, [notFound]);
   const inputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<SceneHandle>(null);
   const treeEnd = useRef<HTMLSpanElement>(null);
@@ -453,7 +464,10 @@ function Viewer({ bundle }: { bundle: Bundle }) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"], .lightbox')) return;
-      if (e.key === '/') inputRef.current?.focus();
+      if (e.key === '/') {
+        setSearchShown(true);
+        inputRef.current?.focus();
+      }
       else if (e.key === '+' || e.key === '=') sceneRef.current?.zoomBy(1.5);
       else if (e.key === '-' || e.key === '_') sceneRef.current?.zoomBy(1 / 1.5);
       else if (e.key === '0') sceneRef.current?.whole();
@@ -546,6 +560,8 @@ function Viewer({ bundle }: { bundle: Bundle }) {
     select(id);
     setQuery('');
     setResultsOpen(false);
+    // on a thin screen the search folds away again once it has found someone
+    setSearchShown(false);
     // someone already open: no panel opens to take focus, so put the keyboard away here
     if (id === selectedId) inputRef.current?.blur();
   };
@@ -746,13 +762,14 @@ function Viewer({ bundle }: { bundle: Bundle }) {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
     >
-      <header className="topbar">
+      <header className={`topbar${searchShown ? ' search-open' : ''}`}>
         <div className="brand">
           <OakMark />
           <h1 className="brand-title">{bundle.meta.title}</h1>
         </div>
         <div
           className="search"
+          id="site-search"
           role="search"
           ref={searchRef}
           onBlur={(e) => {
@@ -790,11 +807,16 @@ function Viewer({ bundle }: { bundle: Bundle }) {
                   } else setActive(e.key === 'ArrowDown' ? Math.min(nOptions - 1, active + 1) : Math.max(-1, active - 1));
                 }
                 if (e.key === 'Escape') {
-                  // first the list, then the words (a search field would clear them at once)
+                  // first the list, then the words (a search field would clear them at once), then,
+                  // on a thin screen, the folded-out search itself, back to its button
                   if (resultsOpen && (query.trim() || notFound)) {
                     e.preventDefault();
                     setResultsOpen(false);
-                  } else setQuery('');
+                  } else if (query) setQuery('');
+                  else if (thinHeader && searchShown) {
+                    setSearchShown(false);
+                    searchBtnRef.current?.focus();
+                  }
                   setNotFound('');
                 }
                 if (e.key === 'Enter' && query.trim() && results.length) {
@@ -851,6 +873,17 @@ function Viewer({ bundle }: { bundle: Bundle }) {
           )}
         </div>
         <div className="controls">
+          {/* a thin screen: search folds out below the header from this button */}
+          <button
+            ref={searchBtnRef}
+            className={`hbtn search-btn${searchShown ? ' pressed' : ''}`}
+            aria-expanded={searchShown}
+            aria-controls="site-search"
+            aria-label="Search"
+            onClick={() => setSearchShown((v) => !v)}
+          >
+            <SearchIcon />
+          </button>
           <ViewOptions
             lens={lens}
             onLens={setLens}

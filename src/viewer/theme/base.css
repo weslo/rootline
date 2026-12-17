@@ -679,30 +679,35 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
   .lb-image { max-height: min(50vh, 520px); }
   .lb-text h3 { margin-right: 0; }
 }
+/* the search button shows only on a thin screen, where search folds out below the header */
+.search-btn { display: none; }
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
   .search { order: 3; flex: 1 1 100%; max-width: none; margin-left: 0; }
-  .controls { margin-left: auto; gap: 0; }
-  /* the options drop from the header's right edge, whichever row the button is on */
+  .controls { margin-left: auto; gap: 4px; }
+  /* the options drop from the header's right edge */
   .opts { position: static; }
   .opts-panel { top: calc(100% + 6px); right: 12px; }
 }
+/* a thin screen (not a short one): one row of title and buttons, every button with its icon;
+   search is a button, and the field folds out below the row while it is open */
+@media (max-width: 900px) and (min-height: 501px) {
+  .search-btn { display: inline-flex; justify-content: center; min-width: 44px; padding: 0 10px; border-color: rgba(255, 255, 255, .16); }
+  /* buttons side by side, each edged as Options is */
+  .guide-btn { border-color: rgba(255, 255, 255, .16); }
+  .search-btn.pressed, .search-btn[aria-expanded="true"] { background: var(--slate-800); border-color: color-mix(in srgb, var(--cut) 50%, transparent); }
+  .topbar:not(.search-open) .search { display: none; }
+  .topbar.search-open .search { animation: search-in .18s var(--ease-out); }
+  @keyframes search-in { from { opacity: 0; transform: translateY(-4px); } }
+  /* the title shrinks (and on a phone wraps) so the buttons stay on its row */
+  .brand { flex: 1 1 0; min-width: 0; }
+  .controls { flex: none; }
+}
 @media (max-width: 760px) {
-  /* two rows: title and How to read; search and Options beneath */
-  .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand guide" "search opts"; align-items: center; }
-  .controls { display: contents; }
-  .brand { grid-area: brand; gap: 8px; }
-  .opts { grid-area: opts; }
-  .guide-btn { grid-area: guide; }
-  .search { grid-area: search; }
+  .brand { gap: 8px; }
   .brand-title { font-size: 15px; letter-spacing: .1em; white-space: normal; line-height: 1.2; text-wrap: balance; }
   .brand .oak-mark { width: 26px; height: 26px; }
   .hbtn { padding: 0 10px; }
-  /* words, not icons, on a phone: the search keeps its room */
-  .guide-btn .icon, .opts-btn .icon:first-child { display: none; }
-  /* a button beside Options, not a caption: the same edge */
-  .guide-btn { border-color: rgba(255, 255, 255, .16); }
-  .guide-btn, .opts { justify-self: end; }
   .pane-head h2 { font-size: 28px; }
   .pane { --pane-pad-top: 18px; --pane-pad-x: 18px; }
   .pane-body { padding-bottom: 48px; }
@@ -718,6 +723,12 @@ p.tx-line { min-height: 0; padding: 4px 8px; }
 }
 /* short screens: the tree needs the height. One row of header (title, search, Top, How to
    read), and the panel at the side, at most a little over half the width, with a slimmer band */
+/* a phone: the buttons are their icons alone (their names still read out), so the title keeps its room */
+@media (max-width: 560px) and (min-height: 501px) {
+  .topbar .hbtn .label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topbar .hbtn { min-width: 44px; justify-content: center; }
+  .opts-btn .icon:last-child { display: none; }
+}
 @media (max-height: 500px) {
   :root { --pane-w: min(440px, 55vw); }
   .topbar { display: flex; flex-wrap: nowrap; gap: 10px; min-height: 0; padding: 6px 12px; }
