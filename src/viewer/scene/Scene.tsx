@@ -925,6 +925,10 @@ export function Scene(props: Props) {
   }, [props.lens]);
 
   /* ---- animated positions: new nodes grow out of their child ---- */
+  // the springs below settle after later renders; they call the latest of these, not the
+  // copies from the render that started them (regroup reads the hover, which may have moved)
+  const settleFns = useRef({ regroup, positionEraLabels });
+  settleFns.current = { regroup, positionEraLabels };
   const pos = posRef.current;
   const childOf = new Map<string, string>();
   for (const l of layout.links) if (!l.extra) childOf.set(l.parent, l.child);
@@ -994,14 +998,14 @@ export function Scene(props: Props) {
     const settle = () => {
       if (!live || !cam) return;
       springing.current = false;
-      regroup();
-      positionEraLabels(cam.current());
+      settleFns.current.regroup();
+      settleFns.current.positionEraLabels(cam.current());
     };
     springing.current = anims.length > 0;
     if (anims.length) {
       const follow = () => {
         if (!live || !cam) return;
-        positionEraLabels(cam.current());
+        settleFns.current.positionEraLabels(cam.current());
         raf = requestAnimationFrame(follow);
       };
       raf = requestAnimationFrame(follow);
