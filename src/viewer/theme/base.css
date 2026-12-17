@@ -133,7 +133,12 @@ button { cursor: pointer; }
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(320px, calc(100vw - 24px)); padding: 6px;
   /* never taller than the window below the header: on a short screen it scrolls, so Calm motion is always reachable */
   max-height: calc(100dvh - var(--header-h) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--stone-edge) transparent;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  /* a shadow at the foot while there is more below, gone once scrolled to the end */
+  background:
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, .55), transparent) bottom / 100% 14px no-repeat scroll,
+    var(--surface);
+  color: var(--ink); border: 1px solid var(--stone-edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
   transform-origin: top right; animation: opts-in .18s var(--ease-out);
 }
 .opts-panel[hidden] { display: none; }
@@ -274,38 +279,38 @@ button { cursor: pointer; }
 .lod-far .medal-ring { stroke: var(--cut-dim); }
 /* the people of a group just opened, ringed for a moment in Cut Stone so the eye finds them */
 .lod-far .person[data-found] .dot-ring { opacity: 1; transition: opacity .4s; }
-.face-group { cursor: zoom-in; outline: none; animation: fg-in .18s var(--ease-out); }
-/* a group fades in as the faces it stands for go */
-@keyframes fg-in { from { opacity: 0; } }
+/* a group takes its people's place in the same frame they go (Scene, applyGroups): no fade */
+.face-group { cursor: zoom-in; outline: none; }
 .face-group .fg-body { transform: scale(var(--kinv, 1)); }
 .fg-hit { fill: transparent; }
-/* the medallions behind, a little smaller: more people than the one face shows */
-.fg-back { fill: var(--medal); stroke: var(--cut-dim); stroke-width: 1.5px; }
+/* the medallions behind, a little smaller and a shade lighter: more people than the one face shows */
+.fg-back { fill: var(--slate-800); stroke: var(--cut-dim); stroke-width: 1.5px; }
 .fg-well { fill: var(--medal); }
 .fg-disc { fill: none; stroke: var(--cut-dim); stroke-width: 2px; transition: stroke .15s; }
 /* the count, on a Header Slate pill at the medallion's foot, as "×2" on a plate; under a
    highlight, how many it marks of how many ("3/8"), the pill edged in Ink */
 .fg-pill rect { fill: var(--slate-950); stroke: var(--cut-dim); stroke-width: 1.2px; }
-.fg-pill text { font-family: var(--font-text); font-size: 14px; font-weight: 700; fill: var(--cut); font-variant-numeric: tabular-nums; pointer-events: none; }
-.face-group.marked .fg-pill rect { stroke: var(--ink); stroke-width: 1.6px; }
+.fg-pill text { font-family: var(--font-text); font-size: 16px; font-weight: 700; fill: var(--cut); font-variant-numeric: tabular-nums; pointer-events: none; }
+.face-group:is(.marked, .some-marked) .fg-pill rect { stroke: var(--ink); stroke-width: 1.6px; }
+.fg-focus { fill: none; stroke: var(--cut); stroke-width: 3px; opacity: 0; pointer-events: none; }
+.face-group:focus-visible .fg-focus { opacity: 1; }
 .fg-lift { transition: transform .15s var(--ease-out); }
 @media (hover: hover) { .face-group:hover .fg-lift { transform: scale(1.12); } }
 .face-group:focus-visible .fg-lift { transform: scale(1.12); }
-.face-group:focus-visible .fg-disc { stroke: var(--cut); stroke-width: 3px; }
 /* only other possible parents in it: the dashed ring they wear as faces; some of them: the
    medallions behind are dashed */
 .face-group.ghost .fg-disc, .face-group:is(.ghost, .some-ghosts) .fg-back { stroke: var(--cut-dim); stroke-dasharray: 3 3; }
 .face-group.ghost use { opacity: .55; }
 /* all known only from tradition or legend: the dotted ring their faces wear, the face receding */
-.face-group.told .fg-disc { stroke: var(--tradition); stroke-dasharray: .5 4; stroke-linecap: round; }
+.face-group.told :is(.fg-disc, .fg-back) { stroke: var(--tradition); stroke-dasharray: .5 4; stroke-linecap: round; }
 .face-group.told.tier-legend .fg-disc { stroke: var(--legend); }
 .face-group.told use { opacity: .6; }
 /* under "documents" and "societies", a group with anyone marked wears the Ink ring; the rest recede */
 .face-group.marked .fg-disc { stroke: var(--ink); stroke-width: 2.5px; }
 /* the rest step back as unmarked plates do: the medallions stay whole, rings and face dim */
-.scene:is(.lens-documents, .lens-badges) .face-group:not(.marked):not(.in-path) :is(.fg-disc, .fg-back) { stroke: var(--stone-edge); }
-.scene:is(.lens-documents, .lens-badges) .face-group:not(.marked):not(.in-path) use { opacity: .5; }
-/* under "how sure", the ring of the least sure among them, in the far dashes (stone.css) */
+.scene:is(.lens-documents, .lens-badges) .face-group:not(.marked):not(.some-marked):not(.in-path) :is(.fg-disc, .fg-back) { stroke: var(--stone-edge); }
+.scene:is(.lens-documents, .lens-badges) .face-group:not(.marked):not(.some-marked):not(.in-path) use { opacity: .5; }
+/* under "how sure", the ring of the tier most of them are known by, in the far dashes (stone.css) */
 .lens-confidence .face-group.tier-documented .fg-disc { stroke: var(--documented); stroke-width: 3px; }
 .lens-confidence .face-group.tier-published .fg-disc { stroke: var(--published); }
 .lens-confidence .face-group.tier-compiled .fg-disc { stroke: var(--compiled); stroke-dasharray: 5 3; }

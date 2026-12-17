@@ -23,9 +23,9 @@ describe('groupLevels', () => {
   });
 
   it('keeps to one era, crossing only where faces would still overlap', () => {
-    // 24px apart: close enough to gather within an era, not so close that faces crowd
-    expect(groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 24)], 1, 1)[0].groups).toHaveLength(0);
-    expect(groupLevels([{ id: 'a', x: 0, y: 0, eraIndex: 0 }, { id: 'b', x: 0, y: 24, eraIndex: 0 }], 1, 1)[0].groups).toHaveLength(1);
+    // 28px apart: close enough to gather within an era, not so close that faces crowd
+    expect(groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 28)], 1, 1)[0].groups).toHaveLength(0);
+    expect(groupLevels([{ id: 'a', x: 0, y: 0, eraIndex: 0 }, { id: 'b', x: 0, y: 28, eraIndex: 0 }], 1, 1)[0].groups).toHaveLength(1);
     // 10px apart in two thin layers: the faces would overlap, so they gather, across the line
     const [thin] = groupLevels([...row(1, 10, 0, 0), ...row(1, 10, 1, 10)], 1, 1);
     expect(thin.groups).toHaveLength(1);
@@ -70,6 +70,7 @@ describe('familyWords', () => {
   it('names the families, the commonest first', () => {
     expect(familyWords(['Vey'])).toBe('the Vey family');
     expect(familyWords(['Pike', 'Vey', 'Vey'])).toBe('the Vey and Pike families');
+    expect(familyWords(['Vey', 'Pike', 'Ash'])).toBe('the Ash, Pike and Vey families');
     expect(familyWords(['Vey', 'Vey', 'Pike', 'Ash', 'Quayle'])).toBe('the Vey, Ash and 2 other families');
     expect(familyWords(['', ''])).toBe('');
   });

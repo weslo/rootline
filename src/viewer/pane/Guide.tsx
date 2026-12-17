@@ -57,13 +57,13 @@ function GroupSample() {
       <rect className="kp-ground" width="124" height="52" rx="4" />
       <g className="face-group" transform="translate(62 24)">
         <g className="fg-body">
-          <circle className="fg-back" cx={r * 0.62} cy={-r * 0.5} r={r * 0.86} />
-          <circle className="fg-back" cx={r * 0.32} cy={-r * 0.26} r={r * 0.93} />
+          <circle className="fg-back" cx={r * 0.8} cy={-r * 0.6} r={r * 0.82} />
+          <circle className="fg-back" cx={r * 0.42} cy={-r * 0.34} r={r * 0.9} />
           <circle className="fg-well" r={r} />
           <use href="#face-victorian-U" x={-r} y={-r} width={2 * r} height={2 * r} />
           <circle className="fg-disc" r={r} />
-          <g className="fg-pill" transform={`translate(0,${r * 0.78})`}>
-            <rect x={-12.6} y={-9} width={25.2} height={18} rx={9} />
+          <g className="fg-pill" transform={`translate(${r * 0.72},${r * 0.74})`}>
+            <rect x={-16.4} y={-12} width={32.8} height={24} rx={12} />
             <text textAnchor="middle" dy="0.36em">12</text>
           </g>
         </g>
@@ -183,7 +183,7 @@ export function Guide(props: {
             </li>
             <li>
               <GroupSample />
-              <span><strong>A group.</strong> Far out, people drawn close together gather into one stack: a plain face of their time stands for them all, and the number is how many. Point at it or tap it for who they are; under a highlight the number says how many it marks (3/8), and on the gold line it wears the gold ring.</span>
+              <span><strong>A group.</strong> Far out, people drawn close together gather into one stack: a plain face of their time stands for them all, and the number is how many. Point at it or tap it for who they are; under a highlight the number says how many it marks (3/8), and on the gold line it wears the gold ring. A dotted ring means they are known only from tradition or legend; dashed medallions behind, that some are other possible parents.</span>
             </li>
             <li>
               <PlateSample kind="living" face="face-modern-F" dates="born 1964" />

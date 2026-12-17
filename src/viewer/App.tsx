@@ -314,8 +314,14 @@ function GroupTip({ g, data, era, lens, nearest }: {
       <div className="t-sub">{era}</div>
       {families && <div className="t-sub">{families.charAt(0).toUpperCase() + families.slice(1)}</div>}
       {nearest && <div className="t-kin kinship">{nearest.kin}: {data.people.get(nearest.id)?.name}</div>}
-      {names.length > 0 && <div className="t-meta">{nearest ? 'With ' : ''}{names.join(', ')}{more > 0 ? `, and ${more} more` : ''}</div>}
-      {ghosts > 0 && <div className="t-meta">{ghosts === all.length ? 'All other possible parents' : ghosts === 1 ? '1 is another possible parent' : `${ghosts} are other possible parents`}</div>}
+      {/* names set apart by a dot, for names with commas in them ("Eda, Daughter of the River") */}
+      {names.length > 0 && <div className="t-meta">{nearest ? 'With ' : ''}{names.join(' · ')}{more > 0 ? ` · and ${more} more` : ''}</div>}
+      {marked > 0 && marked <= 3 && <div className="t-meta">{lens === 'documents' ? 'With documents' : 'In a society'}: {all.filter(isMarked).map((p) => p.name).join(' · ')}</div>}
+      {ghosts > 0 && (
+        <div className="t-meta">
+          {ghosts === all.length ? 'All other possible parents' : `Other possible ${ghosts === 1 ? 'parent' : 'parents'}: ${all.filter((p) => p.reach === 'alternate').slice(0, 3).map((p) => p.name).join(' · ')}`}
+        </div>
+      )}
       <div className="t-tap">{g.via === 'touch' ? 'Tap again to zoom in' : g.via === 'key' ? 'Enter to zoom in' : 'Click to zoom in'}</div>
     </>
   );

@@ -317,11 +317,16 @@ export function Scene(props: Props) {
         p?.x.set(c.x);
         p?.y.set(c.y);
       } else {
-        els.get(id)?.removeAttribute('data-grouped');
+        const el = els.get(id);
+        el?.removeAttribute('data-grouped');
         const n = L.byId.get(id);
         if (n && p) {
           p.x.set(n.x);
           p.y.set(n.y);
+          // and drawn there in this same frame: the motion values reach the page a frame later,
+          // and the face would show for one frame at its group's middle
+          const pnode = el?.parentElement as SVGGElement | null | undefined;
+          if (pnode?.classList.contains('pnode')) pnode.style.transform = `translateX(${n.x}px) translateY(${n.y}px)`;
         }
       }
     }
@@ -369,12 +374,28 @@ export function Scene(props: Props) {
     else k = Math.min(k, FAR_K * 0.98);
     placed.current = true;
     await cam.flyTo(cx, cy, k, { fx: area.w / 2 / (svg.clientWidth || 1), fy: (TOP + (area.h - TOP) / 2) / (svg.clientHeight || 1) });
+    // ringed until the view next moves, however long the reader takes to look
     const els = members.map((m) => svg.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(m)}"]`)).filter((e): e is SVGGElement => !!e);
+    clearFound();
     for (const el of els) el.setAttribute('data-found', '');
-    window.setTimeout(() => els.forEach((el) => el.removeAttribute('data-found')), 1600);
-    if (focusId) svg.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(focusId)}"]`)?.focus({ preventScroll: true });
+    found.current = els;
+    if (focusId) {
+      // from the keyboard: the one top left among them, with their note, as a Tab gives
+      const first = [...nodes].sort((a, b) => a.y - b.y || a.x - b.x)[0];
+      const el = svg.querySelector<SVGGElement>(`g.person[data-id="${CSS.escape(first?.id ?? focusId)}"]`);
+      tabbedAt = performance.now();
+      el?.focus({ preventScroll: true });
+    }
   };
   const api = useRef<SceneHandle | null>(null);
+  /** the people of the group last opened, ringed until the view next moves */
+  const found = useRef<Element[]>([]);
+  const clearFound = () => {
+    for (const el of found.current) el.removeAttribute('data-found');
+    found.current = [];
+  };
+  const clearFoundRef = useRef(clearFound);
+  clearFoundRef.current = clearFound;
 
   const measureDock = () => {
     const dock = document.querySelector<HTMLElement>('.stage-dock');
@@ -600,6 +621,7 @@ export function Scene(props: Props) {
       () => {
         onHoverRef.current(undefined);
         onHoverGroupRef.current(undefined);
+        clearFoundRef.current();
       },
       // a zoom that comes to rest all the way out settles the tree into the middle of the
       // open stone (a drag is the reader's own placing, and is left alone)
@@ -702,10 +724,11 @@ export function Scene(props: Props) {
       }
       // and the groups' medallions, larger than a face
       for (const g of applied.current?.groups ?? []) {
-        const gr = groupRadius(g.members.length) + 3;
+        const gr = groupRadius(g.members.length);
         const x = g.x * t.k + t.x;
         const y = g.y * t.k + t.y;
-        obstacles.push([x - gr, y - gr, x + gr, y + gr]);
+        // the medallions fanned up and to the right behind it, and the count's pill below
+        obstacles.push([x - gr - 3, y - gr * 1.4 - 3, x + gr * 1.7 + 14, y + gr * 0.74 + 15]);
       }
     }
     if (dockBox.current) obstacles.push(dockBox.current);
@@ -1179,10 +1202,23 @@ export function Scene(props: Props) {
       if (!cam || !svg) return;
       const t = cam.current();
       const area = openStone();
-      const sx = area.w / 2;
-      const sy = TOP + (area.h - TOP) / 2;
+      // about the plate the keyboard is on, if any; else, all the way out, the tree's middle
+      // (not the empty stone beside it); else the middle of the open stone
+      let sx = area.w / 2;
+      let sy = TOP + (area.h - TOP) / 2;
+      let wx = (sx - t.x) / t.k;
+      let wy = (sy - t.y) / t.k;
+      const focusedId = (document.activeElement as SVGGElement | null)?.closest?.('g.person')?.getAttribute('data-id');
+      const fn = focusedId ? layoutRef.current.byId.get(focusedId) : undefined;
+      if (fn) {
+        [wx, wy] = [fn.x, fn.y];
+        [sx, sy] = [fn.x * t.k + t.x, fn.y * t.k + t.y];
+      } else if (t.k <= floorK.current * 1.04 && f > 1) {
+        const c = treeMiddle();
+        [wx, wy] = [c.x, c.y];
+      }
       const k = Math.max(floorK.current, Math.min(MAX_ZOOM_K, t.k * f));
-      void cam.flyTo((sx - t.x) / t.k, (sy - t.y) / t.k, k, { duration: 260, fx: sx / (svg.clientWidth || 1), fy: sy / (svg.clientHeight || 1) });
+      void cam.flyTo(wx, wy, k, { duration: 260, fx: sx / (svg.clientWidth || 1), fy: sy / (svg.clientHeight || 1) });
     },
     whole: () => void fitWhole(),
     reveal: (id: string) => {
@@ -1666,7 +1702,8 @@ const GroupLayer = memo(function GroupLayer(props: {
         const cls = [
           'face-group',
           `tier-${tier}`,
-          nMarked ? 'marked' : '',
+          // the full Ink ring when most of them are marked; the Ink-edged count alone for a few
+          nMarked * 2 >= n ? 'marked' : nMarked ? 'some-marked' : '',
           g.members.some((m) => props.lit.has(m)) ? 'in-path' : '',
           nGhosts === n ? 'ghost' : nGhosts ? 'some-ghosts' : '',
           told ? 'told' : '',
@@ -1674,7 +1711,7 @@ const GroupLayer = memo(function GroupLayer(props: {
         const families = familyWords(people.map((p) => p.surname ?? ''));
         // how many, or under a highlight how many of them it marks: "3/8"
         const count = nMarked ? `${nMarked}/${n}` : String(n);
-        const pillW = 12 + 8.4 * count.length;
+        const pillW = 14 + 9.4 * count.length;
         return (
           <g
             key={g.key}
@@ -1682,7 +1719,7 @@ const GroupLayer = memo(function GroupLayer(props: {
             transform={`translate(${g.x},${g.y})`}
             role="button"
             tabIndex={0}
-            aria-label={`${n} people${families ? `, ${families}` : ''}, ${eraSpan(layout, g.eras)}${nMarked ? `, ${nMarked} marked` : ''}. Zoom in to see them`}
+            aria-label={`${n} people${n <= 3 ? `: ${people.map((p) => p.name).join('; ')}` : families ? `, ${families}` : ''}, ${eraSpan(layout, g.eras)}${nMarked ? `, ${nMarked} marked` : ''}. Zoom in to see them`}
             onPointerDown={(e) => (touch.current = e.pointerType === 'touch')}
             onPointerEnter={(e) => e.pointerType !== 'touch' && hover(g, r, 'pointer')}
             onPointerLeave={(e) => {
@@ -1716,17 +1753,21 @@ const GroupLayer = memo(function GroupLayer(props: {
               <circle className="fg-hit" r={Math.max(22, r + 4)} />
               {/* grows a little under the pointer, as a hovered face does */}
               <g className="fg-lift">
-              {/* more medallions behind, fanned up and to the right: several people here (one for two) */}
-              {n > 2 && <circle className="fg-back" cx={r * 0.62} cy={-r * 0.5} r={r * 0.86} />}
-              <circle className="fg-back" cx={r * 0.32} cy={-r * 0.26} r={r * 0.93} />
+              {/* more medallions behind, fanned up and to the right, a shade lighter so each reads
+                  as its own: several people here (one behind for two) */}
+              {n > 2 && <circle className="fg-back" cx={r * 0.8} cy={-r * 0.6} r={r * 0.82} />}
+              <circle className="fg-back" cx={r * 0.42} cy={-r * 0.34} r={r * 0.9} />
               <circle className="fg-well" r={r} />
               <use href={`#${face}`} x={-r} y={-r} width={2 * r} height={2 * r} />
               <circle className="fg-disc" r={r} />
               {/* how many, on a pill at its foot, as "×2" sits on a plate */}
-              <g className="fg-pill" transform={`translate(0,${r * 0.8})`}>
-                <rect x={-pillW / 2} y={-11} width={pillW} height={22} rx={11} />
+              {/* the count at its lower right, clear of the face's shoulders */}
+              <g className="fg-pill" transform={`translate(${r * 0.72},${r * 0.74})`}>
+                <rect x={-pillW / 2} y={-12} width={pillW} height={24} rx={12} />
                 <text textAnchor="middle" dy="0.36em">{count}</text>
               </g>
+              {/* keyboard focus: its own ring, outside everything, which no gold can take over */}
+              <circle className="fg-focus" r={r + 6} />
               </g>
             </g>
           </g>
@@ -1738,8 +1779,8 @@ const GroupLayer = memo(function GroupLayer(props: {
 /** the era a group keeps to, or the earliest and latest it reaches: "Medieval to Tudor & Stuart England" */
 export function eraSpan(layout: Layout, [lo, hi]: [number, number]): string {
   const name = (i: number) => layout.bands[i]?.era.label ?? '';
-  // "The harbour boom to the railway years": a "The" after "to" is lower case
-  return lo === hi ? name(lo) : `${name(hi)} to ${name(lo).replace(/^The /, 'the ')}`;
+  // "The harbour boom to the railway years": a "The" or "Our" after "to" is lower case
+  return lo === hi ? name(lo) : `${name(hi)} to ${name(lo).replace(/^(The|Our) /, (w) => w.toLowerCase())}`;
 }
 /** whether a person is drawn only as another possible parent (every place they appear is a ghost) */
 function layoutGhost(data: Indexed, id: string) {

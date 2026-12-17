@@ -174,8 +174,8 @@ function settle(items: Item[], k: number, kept: (it: Item) => boolean, faceR: nu
           for (let gy = cy - 1; gy <= cy + 1; gy++)
             for (const b of grid.get(`${gx}:${gy}`) ?? []) {
               if (b === a || gone.has(b) || kept(b)) continue;
-              // room for the count's pill below a group's medallion, and a little between
-              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 8) {
+              // room for the count's pill and the medallions behind, and a little between
+              if (Math.hypot(b.x - cur.x, b.y - cur.y) * k < radiusOf(cur) + radiusOf(b) + 10) {
                 gone.add(b);
                 cur = merge(cur, b);
                 merged = true;
@@ -198,7 +198,8 @@ export function levelAt(levels: GroupLevel[], k: number): GroupLevel | undefined
   return levels.find((l) => l.k <= k * 1.0001) ?? levels[levels.length - 1];
 }
 
-/** "the Vey family", "the Vey and Pike families", "the Vey, Pike and 2 other families" */
+/** "the Vey family", "the Vey and Pike families", "the Vey, Pike and Quayle families", "the Vey,
+ *  Pike and 2 other families" */
 export function familyWords(surnames: string[]): string {
   const count = new Map<string, number>();
   for (const s of surnames) if (s) count.set(s, (count.get(s) ?? 0) + 1);
@@ -206,6 +207,6 @@ export function familyWords(surnames: string[]): string {
   if (!names.length) return '';
   if (names.length === 1) return `the ${names[0]} family`;
   if (names.length === 2) return `the ${names[0]} and ${names[1]} families`;
-  const rest = names.length - 2;
-  return `the ${names[0]}, ${names[1]} and ${rest} other ${rest === 1 ? 'family' : 'families'}`;
+  if (names.length === 3) return `the ${names[0]}, ${names[1]} and ${names[2]} families`;
+  return `the ${names[0]}, ${names[1]} and ${names.length - 2} other families`;
 }
